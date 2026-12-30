@@ -39,10 +39,14 @@ reopen handouts on their own desktops. Bring your own game materials.
 
 ### Distributed randomness and verifiable dice rolls
 
-TSim can combine randomness from **multiple computers**. Each paired
-entropy agent signs a commitment before revealing its contribution.
-Sources can include physical inputs such as microphone noise. Shake to Roll
-can add motion data from a player's device.
+**Radio static can contribute to a dice roll.** Tune a radio between
+stations and feed its audio into the TSim server's line input. TSim can
+mix fluctuations in the sampled signal with randomness from the operating
+system. [Set up radio noise and check a roll](docs/radio-noise.md).
+
+TSim can also combine contributions from **multiple computers**. Each
+participating entropy agent signs a commitment before revealing its
+contribution. Shake to Roll can add motion data from a player's device.
 
 For a roll with a proof, open **Entropy Admin** to inspect the contributing
 sources, run the integrity checks again or download the receipt. The receipt
