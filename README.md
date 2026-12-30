@@ -12,6 +12,8 @@ desktop into a virtual tabletop for game night.
 
 *Preparing Northwatch in Paint and Notepad.* [Download the Twilight desktop wallpaper](docs/twilight.png).
 
+**[Read the User Guide](docs/guide/README.md)** | [Download PDF](https://github.com/pazuzu216/VellumOS/releases/download/v0.1.0-preview.2/VellumOS-Getting-Started.pdf) | [SHA-256](https://github.com/pazuzu216/VellumOS/releases/download/v0.1.0-preview.2/VellumOS-Getting-Started.pdf.sha256)
+
 ## What can you do with it?
 
 The **General** profile gives you the desktop and its everyday tools:

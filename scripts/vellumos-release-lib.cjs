@@ -128,7 +128,7 @@ function walkFiles(root) {
 function referenceIssues(root, files) {
   const known = new Set(files), issues = [];
   for (const file of files) {
-    if (['README.md', 'docs/vellumos-install-windows.md', 'docs/app-development.md', 'docs/preview-status.md'].includes(file)) {
+    if (file === 'README.md' || (file.startsWith('docs/') && file.endsWith('.md'))) {
       const text = fs.readFileSync(path.join(root, file), 'utf8');
       for (const match of text.matchAll(/\[[^\]\n]*\]\(([^)\s]+)\)/g)) {
         const reference = match[1];

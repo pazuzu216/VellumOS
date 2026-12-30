@@ -14,7 +14,8 @@ the operating system's random bytes for a verifiable roll.
    running TSim, not the player's browser computer. A USB audio interface
    with a line input also works. Check that the operating system's input
    meter responds when you change the signal.
-3. Sign in as GM/admin, open **Lobby > Entropy**, select that input and
+3. Sign in at the server administrator address (not as a game GM),
+   open **Lobby > Entropy**, select that input and
    click **Start**. Check **VOL** for signal level and **NOISE** for the
    noise estimate. Avoid silence or a level pinned at maximum. Use **Stop**
    before changing inputs.
@@ -70,7 +71,9 @@ that the signal was unpredictable.
 
 ## Add independent computers
 
-Pair an [entropy agent](../packages/entropy-agent/README.md) on another
+The preview includes [agent source and build instructions](../packages/entropy-agent/README.md),
+not a prebuilt agent ZIP. The installer buttons require a separately
+prepared package on the server. Pair an entropy agent on another
 computer to contribute separately. Each participating agent signs a
 commitment before revealing its contribution. **Min external** counts
 external sources, and the agent audio quality setting applies to those

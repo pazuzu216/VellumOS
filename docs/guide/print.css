@@ -1,0 +1,26 @@
+@page { size:A4; margin:0 }
+body { margin:0; color:#213142; font:11.5pt/1.45 Arial,sans-serif; counter-reset:pageNo }
+section { box-sizing:border-box; width:210mm; height:296mm; padding:16mm 19mm 18mm; break-before:page; position:relative; counter-increment:pageNo }
+section::after { content:"VellumOS    /    " counter(pageNo); position:absolute; bottom:10mm; right:19mm; font-size:10pt; color:#446174 }
+header { color:#315364; border-bottom:1px solid #95b6b7; padding-bottom:3mm; margin-bottom:8mm }
+header a, nav b { float:right }
+h1 { font: bold 29pt/1.1 Georgia,serif; color:#15394a; margin:2mm 0 6mm }
+h2 { font-size:15pt; color:#155962; margin:6mm 0 2mm }
+p,ul,ol { margin:3mm 0 }
+li { margin-bottom:2mm }
+.number, a { color:#00695f; font-weight:bold }
+img { display:block; margin:4mm auto; max-width:100%; max-height:89mm; object-fit:contain }
+#startup img { max-height:68mm }
+#apps img { max-height:48mm }
+#help img { max-height:65mm }
+#apps td, #help td { padding:1.5mm 2mm }
+table { border-collapse:collapse; width:100%; font-size:10.8pt }
+td,th { padding:2mm 3mm; text-align:left; border-bottom:1px solid #c9dbdf }
+th,pre { background:#e8f3f2 }
+pre { padding:3mm }
+nav a { display:block; border-bottom:1px solid #c9dbdf; padding:4mm 0; text-decoration:none }
+.cover { background:#102e3b; color:white }
+.cover header,.cover::after,.cover h2 { color:#a6e1d5 }
+.cover h1 { color:white; font-size:45pt; margin-top:32mm }
+.cover img { max-height:none; margin:16mm auto }
+.cover p { font-size:14pt }
