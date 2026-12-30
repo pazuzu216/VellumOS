@@ -1,0 +1,21 @@
+.am-panel.release-notes {
+    box-sizing: border-box;
+    left: min(6rem, 2vw); top: 4rem;
+    width: min(40rem, 96vw); min-width: min(18rem, 96vw);
+    height: min(30rem, 75dvh); min-height: min(12rem, 75dvh);
+}
+.release-notes .rn-content { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.release-notes .rn-tools {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .55rem;
+    padding: .55rem .9rem; border-bottom: 1px solid var(--border-color);
+}
+.release-notes .rn-body h3, .release-notes p { margin: 0; }
+.release-notes .rn-body h3 { font-size: 1rem; }
+.release-notes select { max-width: 100%; min-width: 0; }
+.release-notes .rn-tools button { font: inherit; cursor: pointer; }
+.release-notes .rn-body { flex: 1; padding: .8rem .9rem; overflow: auto; overflow-wrap: anywhere; }
+.release-notes section + section { margin-top: .7rem; padding-top: .7rem; border-top: 1px solid var(--border-color); }
+.release-notes small { display: block; margin: .25rem 0; }
+.release-notes ul { margin: .35rem 0; padding-inline-start: 1.3rem; }
+.release-notes li + li { margin-top: .25rem; }
+.release-notes [role=status]:not(:empty) { margin-bottom: .65rem; }

@@ -1,0 +1,43 @@
+{
+  "id": "connection-diagnostics",
+  "name": "Tilkoblingsdiagnose",
+  "icon": "/apps/connection-diagnostics/icon.svg",
+  "iconName": null,
+  "url": "/apps/connection-diagnostics/index.html?v=0.7.0",
+  "version": "0.7.0",
+  "description": "GM-klientmatrise, lavpåvirknings D6-fangst og produksjonsnær belastningstest for Skokk, M0 og D6.",
+  "permissions": [
+    "dice",
+    "network",
+    "storage",
+    "filesystem",
+    "vfs"
+  ],
+  "windowPrefs": {
+    "width": 940,
+    "height": 720
+  },
+  "minSize": {
+    "width": 640,
+    "height": 520
+  },
+  "author": "Gisle Kirkhaug",
+  "license": "GPL 3.0",
+  "categories": [
+    "tools",
+    "admin"
+  ],
+  "package": {
+    "baseUrl": "/apps/connection-diagnostics/",
+    "files": [
+      "index.html",
+      "styles.css",
+      "icon.svg",
+      "host-bridge.js",
+      "diagnostic-core.js",
+      "shadow-transport.js",
+      "repro-player.js",
+      "app.js"
+    ]
+  }
+}

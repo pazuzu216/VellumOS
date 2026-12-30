@@ -1,0 +1,51 @@
+{
+    "name":  "Audiobook Player for Vellum",
+    "icon":  "/apps/audiobook-player-vellum/icon.png",
+    "iconName":  null,
+    "url":  "/apps/audiobook-player-vellum/index.html",
+    "version":  "1.48",
+    "description":  "Persistent audiobook player with sleep timer, skip controls, resumable playback, and library storage on Home or Server.",
+    "permissions":  [
+                        "storage",
+                        "vfs"
+                    ],
+    "startupReadiness":  {
+                             "online":  [
+                                            "vfs",
+                                            "server"
+                                        ],
+                             "offline":  [
+                                             "vfs"
+                                         ],
+                             "timeoutMs":  8000,
+                             "degradedStart":  true
+                         },
+    "windowPrefs":  {
+                        "width":  760,
+                        "height":  860
+                    },
+    "minSize":  {
+                    "width":  520,
+                    "height":  620
+                },
+    "author":  "Gisle Kirkhaug",
+    "license":  "GPL 3.0",
+    "categories":  [
+                       "tools",
+                       "media"
+                   ],
+    "package":  {
+                    "baseUrl":  "/apps/audiobook-player-vellum/",
+                    "files":  [
+                                  "index.html",
+                                  "manifest.json",
+                                  "styles.css",
+                                  "playback-policy.js",
+                                  "playback-source.js",
+                                  "script.js",
+                                  "help.html",
+                                  "icon.png",
+                                  "coc-app-sdk.js"
+                              ]
+                }
+}

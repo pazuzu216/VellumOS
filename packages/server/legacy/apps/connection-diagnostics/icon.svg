@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Tilkoblingsdiagnose">
+  <rect width="64" height="64" rx="8" fill="#171a1f"/>
+  <path d="M13 42h38M17 42V25h30v17M26 49h12" fill="none" stroke="#e7e2d7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M23 31h5l3-7 5 15 3-8h4" fill="none" stroke="#4fc18b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

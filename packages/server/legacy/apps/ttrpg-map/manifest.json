@@ -1,0 +1,65 @@
+{
+  "name": "TTRPG Map",
+  "deploymentProfiles": ["vtt"],
+  "icon": "/apps/ttrpg-map/menu-icon.svg?v=0.7.548",
+  "iconName": null,
+  "url": "/apps/ttrpg-map/index.html?v=0.7.548",
+  "version": "0.7.548",
+  "description": "GM battlemap with live-v3 publishing, transient relay, and a general declarative overlay API with local per-player placement.",
+  "permissions": [
+    "storage",
+    "notifications",
+    "network",
+    "overlay",
+    "vfs",
+    "room-sync",
+    "room-assets"
+  ],
+  "startupReadiness": {
+    "online": [
+      "server"
+    ],
+    "offline": [],
+    "timeoutMs": 2500,
+    "degradedStart": true
+  },
+  "windowPrefs": {
+    "width": 1480,
+    "height": 920
+  },
+  "minSize": {
+    "width": 900,
+    "height": 620
+  },
+  "author": "Gisle Kirkhaug",
+  "license": "GPL 3.0",
+  "categories": [
+    "games",
+    "tools",
+    "media"
+  ],
+  "package": {
+    "baseUrl": "/apps/ttrpg-map/",
+    "files": [
+      "index.html",
+      "manifest.json",
+      "icon.svg",
+      "menu-icon.svg",
+      "coc-app-sdk.js",
+      "assets/d6-planets-v1.jpg",
+      "assets/m0-rust-pitting-tile.jpg",
+      "assets/m0-scratched-paint-tile.jpg",
+      "css/app.css",
+      "js/app.js",
+      "js/map-token-transfer.js",
+      "js/map-confirmation.js",
+      "js/map-lod-worker.js",
+      "js/heightmap-surface-worker.js"
+    ]
+  }
+}
+
+
+
+
+

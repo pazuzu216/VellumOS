@@ -1,0 +1,15 @@
+﻿<svg image-rendering="pixelated" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="bgTrashEmpty" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14fdce"/>
+      <stop offset="1" stop-color="#0c7b46"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="21.5" height="21.5" rx="5.5" fill="url(#bgTrashEmpty)" stroke="#063a21" stroke-opacity="0.5" stroke-width="1"/>
+  <rect x="7" y="8" width="9.5" height="10.5" rx="1" fill="#063a21" stroke="#14fdce" stroke-width="0.5"/>
+  <rect x="9" y="5.5" width="6" height="2" rx="0.5" fill="#14fdce"/>
+  <rect x="6.5" y="6.5" width="11" height="1" rx="0.5" fill="#14fdce"/>
+  <line x1="10" y1="10" x2="10" y2="16.5" stroke="#14fdce" stroke-width="0.5"/>
+  <line x1="12" y1="10" x2="12" y2="16.5" stroke="#14fdce" stroke-width="0.5"/>
+  <line x1="14" y1="10" x2="14" y2="16.5" stroke="#14fdce" stroke-width="0.5"/>
+</svg>

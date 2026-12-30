@@ -1,0 +1,32 @@
+{
+  "name": "Received Handouts",
+  "deploymentProfiles": ["vtt"],
+  "icon": "/apps/player-handouts/icon.svg",
+  "iconName": "handouts-inbox",
+  "url": "/apps/player-handouts/index.html",
+  "version": "1.4",
+  "description": "View, organize, and manage handouts received from your Keeper - images, audio, video, documents, and local media. Syncs live when new handouts arrive.",
+  "permissions": [],
+  "windowPrefs": {
+    "width": 500,
+    "height": 700
+  },
+  "minSize": {
+    "width": 340,
+    "height": 400
+  },
+  "author": "Gisle Kirkhaug",
+  "license": "GPL 3.0",
+  "categories": [
+    "tools"
+  ],
+  "package": {
+    "baseUrl": "/apps/player-handouts/",
+    "files": [
+      "index.html",
+      "icon.svg",
+      "player-handouts.js",
+      "coc-app-sdk.js"
+    ]
+  }
+}

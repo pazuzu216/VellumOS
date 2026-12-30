@@ -1,0 +1,45 @@
+{
+  "name": "@tsim/server",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "vellumos:build": "node ../../scripts/generate-vellumos-build.cjs",
+    "predev": "npm run vellumos:build",
+    "dev": "ts-node-dev --respawn --transpile-only --require tsconfig-paths/register --no-rs src/index.ts",
+    "prebuild": "npm run vellumos:build",
+    "build": "tsc -p tsconfig.json",
+    "preserve": "npm run vellumos:build",
+    "serve": "node -r ./room-manifest-overwrite-shim.cjs -r ts-node/register/transpile-only -r tsconfig-paths/register src/index.ts",
+    "serve:dist": "node dist/packages/server/src/index.js",
+    "lint": "eslint src --ext .ts",
+    "test": "echo \"(tests pending)\""
+  },
+  "dependencies": {
+    "@tsim/shared": "file:../shared",
+    "async-mutex": "^0.5.0",
+    "bcrypt": "^6.0.0",
+    "compression": "1.8.2",
+    "cors": "^2.8.6",
+    "express": "^4.22.3",
+    "express-session": "^1.19.0",
+    "memorystore": "^1.6.9",
+    "multer": "2.5.0",
+    "webdav-server": "^2.6.3",
+    "ws": "^8.21.0"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/compression": "^1.8.1",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/express-session": "^1.18.2",
+    "@types/multer": "^2.0.0",
+    "@types/ws": "^8.18.1"
+  },
+  "optionalDependencies": {
+    "naudiodon": "^2.3.6"
+  },
+  "license": "GPL-3.0-only"
+}

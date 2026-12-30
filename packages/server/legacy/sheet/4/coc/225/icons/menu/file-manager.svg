@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5bc0eb"/>
+      <stop offset="1" stop-color="#1a3a6a"/>
+    </linearGradient>
+  </defs>
+  <rect x="1.2" y="1.2" width="21.6" height="21.6" rx="5.5" fill="url(#g)" stroke="#0b2a5a" stroke-opacity="0.35" stroke-width="0.8"/>
+  <rect x="3" y="5" width="8" height="14" rx="1" fill="#000080" stroke="#00cccc" stroke-width="0.6"/>
+  <rect x="13" y="5" width="8" height="14" rx="1" fill="#000080" stroke="#00cccc" stroke-width="0.6"/>
+  <line x1="5" y1="8" x2="9" y2="8" stroke="#00ffff" stroke-width="0.7"/>
+  <line x1="5" y1="10.5" x2="9" y2="10.5" stroke="#00ffff" stroke-width="0.7"/>
+  <line x1="5" y1="13" x2="9" y2="13" stroke="#ffff00" stroke-width="0.7"/>
+  <line x1="5" y1="15.5" x2="9" y2="15.5" stroke="#00ffff" stroke-width="0.7"/>
+  <line x1="15" y1="8" x2="19" y2="8" stroke="#ffffff" stroke-width="0.7"/>
+  <line x1="15" y1="10.5" x2="19" y2="10.5" stroke="#00ffff" stroke-width="0.7"/>
+  <line x1="15" y1="13" x2="19" y2="13" stroke="#00ffff" stroke-width="0.7"/>
+  <line x1="15" y1="15.5" x2="19" y2="15.5" stroke="#00ffff" stroke-width="0.7"/>
+</svg>

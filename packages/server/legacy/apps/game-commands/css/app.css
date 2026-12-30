@@ -1,0 +1,486 @@
+:root {
+    --bg: #eef2f7;
+    --panel: #ffffff;
+    --panel-soft: #f7f9fc;
+    --text: #1f2937;
+    --muted: #627084;
+    --border: #d0d8e4;
+    --accent: #2468d8;
+    --accent-dark: #164fa8;
+    --green: #198754;
+    --orange: #a96a00;
+    --red: #c93636;
+    --code-bg: #111827;
+    --code-text: #dbe7f5;
+}
+
+body.dark-mode {
+    --bg: #151a23;
+    --panel: #202735;
+    --panel-soft: #19202b;
+    --text: #eef3fb;
+    --muted: #a2afc0;
+    --border: #3b4658;
+    --accent: #70a8ff;
+    --accent-dark: #9ac2ff;
+    --green: #38c477;
+    --orange: #dda045;
+    --red: #ff7373;
+    --code-bg: #0b1119;
+    --code-text: #e8f0fb;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+button {
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+input,
+select {
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--panel);
+    color: var(--text);
+    outline: none;
+    padding: 7px 8px;
+}
+
+input:focus,
+select:focus {
+    border-color: var(--accent);
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 58px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+}
+
+h1,
+h2 {
+    margin: 0;
+}
+
+h1 {
+    font-size: 18px;
+}
+
+h2 {
+    font-size: 14px;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.identity,
+.head-actions,
+.create-row,
+.advanced-form,
+.checkline,
+.row-actions,
+.inline-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.identity label {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 25px;
+    padding: 3px 9px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--muted);
+    background: var(--panel-soft);
+    white-space: nowrap;
+}
+
+.pill.gm {
+    color: var(--green);
+    border-color: var(--green);
+}
+
+.lobby-grid {
+    display: grid;
+    grid-template-columns: minmax(380px, 1.25fr) minmax(300px, 0.75fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 10px;
+    height: calc(100% - 58px);
+    min-height: 0;
+    padding: 10px;
+}
+
+.panel {
+    min-width: 0;
+    min-height: 0;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--panel);
+    overflow: hidden;
+}
+
+.games-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.detail-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.advanced-panel {
+    grid-column: 1 / -1;
+    min-height: auto;
+    padding: 8px 10px;
+}
+
+.panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 42px;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel-soft);
+}
+
+.primary-button,
+.secondary-button,
+.danger-button,
+.success-button,
+.warning-button {
+    border: 1px solid transparent;
+    padding: 7px 10px;
+    font-weight: 700;
+}
+
+.primary-button {
+    background: var(--accent);
+    color: #fff;
+}
+
+.primary-button:hover:not(:disabled) {
+    background: var(--accent-dark);
+}
+
+.secondary-button {
+    border-color: var(--border);
+    background: var(--panel);
+    color: var(--text);
+}
+
+.secondary-button:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent-dark);
+}
+
+.danger-button {
+    border-color: var(--red);
+    background: transparent;
+    color: var(--red);
+}
+
+.success-button {
+    border-color: var(--green);
+    background: transparent;
+    color: var(--green);
+}
+
+.warning-button {
+    border-color: var(--orange);
+    background: transparent;
+    color: var(--orange);
+}
+
+.create-row {
+    padding: 10px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+}
+
+#newGameName {
+    flex: 1;
+}
+
+#newGameSystem {
+    width: 130px;
+}
+
+.notice {
+    margin: 0 10px 10px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--panel-soft);
+    color: var(--muted);
+    font-weight: 700;
+}
+
+.notice.ok {
+    border-color: color-mix(in srgb, var(--green), var(--border) 35%);
+    color: var(--green);
+}
+
+.notice.error {
+    border-color: color-mix(in srgb, var(--red), var(--border) 35%);
+    color: var(--red);
+}
+
+.notice.busy {
+    border-color: color-mix(in srgb, var(--accent), var(--border) 35%);
+    color: var(--accent-dark);
+}
+
+.game-list,
+.detail-body {
+    overflow: auto;
+    min-height: 0;
+}
+
+.game-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+.game-row.selected {
+    background: color-mix(in srgb, var(--accent), transparent 90%);
+}
+
+.game-row.active {
+    box-shadow: inset 3px 0 0 var(--green);
+}
+
+.game-main {
+    min-width: 0;
+}
+
+.game-name {
+    font-size: 14px;
+    font-weight: 800;
+    word-break: break-word;
+}
+
+.game-meta,
+.player-meta,
+.small-note {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.row-actions {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.row-actions button,
+.detail-actions button,
+.player-row button {
+    padding: 5px 8px;
+    font-size: 12px;
+}
+
+.empty {
+    padding: 12px;
+    color: var(--muted);
+    font-style: italic;
+}
+
+.detail-section {
+    padding: 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+.detail-section:last-child {
+    border-bottom: 0;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.detail-cell {
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--panel-soft);
+}
+
+.detail-cell span {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.detail-cell strong {
+    display: block;
+    margin-top: 4px;
+    word-break: break-word;
+}
+
+.player-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.player-row:last-child {
+    border-bottom: 0;
+}
+
+.player-name {
+    font-weight: 700;
+}
+
+.form-stack {
+    display: grid;
+    gap: 8px;
+}
+
+.form-stack label {
+    display: grid;
+    gap: 4px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.two-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.advanced-panel summary {
+    cursor: pointer;
+    font-weight: 800;
+}
+
+.advanced-form {
+    margin-top: 9px;
+}
+
+.advanced-output {
+    margin: 9px 0 0;
+    max-height: 120px;
+    overflow: auto;
+    padding: 8px;
+    border-radius: 5px;
+    background: var(--code-bg);
+    color: var(--code-text);
+    font: 12px/1.45 Consolas, "SFMono-Regular", Menlo, monospace;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.advanced-output:empty {
+    display: none;
+}
+
+#advancedCommand {
+    width: 155px;
+}
+
+#advancedParams {
+    flex: 1;
+}
+
+.hidden {
+    display: none !important;
+}
+
+@media (max-width: 760px) {
+    .topbar,
+    .identity,
+    .create-row,
+    .advanced-form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    #newGameSystem,
+    #advancedCommand {
+        width: 100%;
+    }
+
+    .lobby-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(260px, 1fr) minmax(260px, 1fr) auto;
+    }
+
+    .advanced-panel {
+        grid-column: auto;
+    }
+
+    .game-row,
+    .player-row,
+    .detail-grid,
+    .two-cols {
+        grid-template-columns: 1fr;
+    }
+
+    .row-actions {
+        justify-content: flex-start;
+    }
+}

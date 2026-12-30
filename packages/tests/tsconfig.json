@@ -1,0 +1,15 @@
+﻿{
+    "extends":  "../../tsconfig.base.json",
+    "compilerOptions":  {
+                            "outDir":  "dist",
+                            "types":  [
+                                          "jest",
+                                          "node"
+                                      ],
+                            "moduleResolution":  "node"
+                        },
+    "include":  [
+                    "src",
+                    "**/*.test.ts"
+                ]
+}

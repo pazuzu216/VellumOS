@@ -1,0 +1,63 @@
+name: VellumOS Release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.24.0'
+          package-manager-cache: false
+      - run: node scripts/check-public-readiness.cjs
+      - run: npm install --global npm@10.8.1
+      - run: npm ci
+      - run: npm run vellumos:build
+      - run: npm run build
+      - run: npx playwright install chromium
+      - name: Require reproducible tracked files
+        if: hashFiles('vellumos-release.json') != ''
+        run: git diff --exit-code --stat HEAD
+      - name: Real browser profile persistence and unreadable-file protection
+        shell: pwsh
+        run: |
+          node scripts/vellumos-candidate-browser-profile.cjs "--root=$env:GITHUB_WORKSPACE" "--report=$env:RUNNER_TEMP\browser-profile.json"
+      - name: Package verified source without installed modules or runtime files
+        if: hashFiles('vellumos-release.json') != ''
+        shell: pwsh
+        run: |
+          $source = Join-Path $env:RUNNER_TEMP 'snapshot'
+          $out = Join-Path $env:RUNNER_TEMP 'artifacts'
+          New-Item -ItemType Directory -Path $source | Out-Null
+          git archive --format=tar "--output=$env:RUNNER_TEMP/snapshot.tar" HEAD
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          tar.exe -xf "$env:RUNNER_TEMP/snapshot.tar" -C $source
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node scripts/windows-package.cjs $source $out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: hashFiles('vellumos-release.json') != ''
+        with:
+          name: VellumOS-Windows-Preview
+          path: |
+            ${{ runner.temp }}/artifacts/VellumOS-Source.zip
+            ${{ runner.temp }}/artifacts/VellumOS-Windows-Preview.zip
+            ${{ runner.temp }}/artifacts/VellumOS-Installation-Guide.pdf
+            ${{ runner.temp }}/artifacts/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7

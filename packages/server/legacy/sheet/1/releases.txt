@@ -1,0 +1,10 @@
+{
+  "defined": false,
+  "system": 1,
+  "GM": {
+    "subsystem": []
+  },
+  "Player": {
+    "subsystem": []
+  }
+}

@@ -1,0 +1,20 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#dcfce7"/>
+    </linearGradient>
+    <linearGradient id="banner" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#86efac"/>
+      <stop offset="1" stop-color="#22c55e"/>
+    </linearGradient>
+  </defs>
+  <rect x="3.5" y="3" width="15" height="18" rx="2" fill="url(#paper)" stroke="#94a3b8" stroke-width="0.6"/>
+  <rect x="3.5" y="3" width="15" height="4" rx="2" fill="url(#banner)"/>
+  <rect x="6" y="9.2" width="9" height="1.6" rx="0.8" fill="#86efac"/>
+  <rect x="6" y="12" width="9" height="1.6" rx="0.8" fill="#86efac"/>
+  <rect x="6" y="14.8" width="6.5" height="1.6" rx="0.8" fill="#86efac"/>
+  <rect x="6" y="17.2" width="5" height="1.4" rx="0.7" fill="#bbf7d0"/>
+  <rect x="15.8" y="10.5" width="4.6" height="4.6" rx="1" fill="#10b981" stroke="#064e3b" stroke-width="0.5"/>
+  <path d="M16.6 12.8h3" stroke="#ecfdf5" stroke-width="1.2" stroke-linecap="round"/>
+</svg>

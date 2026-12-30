@@ -1,0 +1,21 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#dbeafe"/>
+    </linearGradient>
+    <linearGradient id="banner" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#93c5fd"/>
+      <stop offset="1" stop-color="#3b82f6"/>
+    </linearGradient>
+  </defs>
+  <rect x="3.5" y="3" width="15" height="18" rx="2" fill="url(#paper)" stroke="#94a3b8" stroke-width="0.6"/>
+  <rect x="3.5" y="3" width="15" height="4" rx="2" fill="url(#banner)"/>
+  <circle cx="9.2" cy="10.2" r="2.1" fill="#93c5fd" stroke="#60a5fa" stroke-width="0.4"/>
+  <rect x="6.3" y="13" width="7.5" height="1.6" rx="0.8" fill="#60a5fa"/>
+  <rect x="6.3" y="15.6" width="7.5" height="1.2" rx="0.6" fill="#93c5fd"/>
+  <rect x="6.3" y="17.6" width="5.8" height="1.1" rx="0.55" fill="#93c5fd"/>
+  <circle cx="17.8" cy="16.5" r="3.1" fill="#1d4ed8" stroke="#0f172a" stroke-width="0.5"/>
+  <path d="M17.8 13.6l2.4 1.6-2.4 4-2.4-4z" fill="#93c5fd" opacity="0.95"/>
+  <circle cx="17.8" cy="16.2" r="0.7" fill="#0f172a"/>
+</svg>

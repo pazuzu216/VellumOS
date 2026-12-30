@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="../vellum-app-lifecycle.js?v=1.4.0"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121310">
+  <title>Shake to Roll</title>
+  <link rel="stylesheet" href="styles.css?v=0.3.0">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">Mobile entropy</p>
+        <h1>Shake to Roll</h1>
+      </div>
+      <span id="connectionLight" class="connection-light" aria-label="Connection status" title="Connection status"></span>
+    </header>
+
+    <section class="control-band" aria-labelledby="modeTitle">
+      <div class="mode-copy">
+        <h2 id="modeTitle">Use this phone as a shake source</h2>
+        <p id="modeDescription">Your rolls wait for a shake, casting stroke and controlled stop.</p>
+        <div class="shake-effort-control">
+          <div class="shake-effort-heading">
+            <label for="shakeEffort">Shake required</label>
+            <output id="shakeEffortValue" for="shakeEffort">Normal</output>
+          </div>
+          <input id="shakeEffort" type="range" min="1" max="5" step="1" value="3"
+            aria-label="Shake required" aria-valuetext="Normal">
+        </div>
+      </div>
+      <label class="switch">
+        <input id="enabledToggle" type="checkbox" aria-label="Use this phone as my shake source">
+        <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+      </label>
+    </section>
+
+    <section id="motionStage" class="motion-stage" data-state="idle" aria-live="polite">
+      <div class="motion-rings" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+        <div class="phone-mark">
+          <i></i>
+        </div>
+      </div>
+      <div class="stage-copy">
+        <p id="stageLabel" class="stage-label">Starting</p>
+        <p id="rollExpression" class="roll-expression"></p>
+      </div>
+      <div class="motion-meter" aria-hidden="true">
+        <span id="motionMeterFill"></span>
+      </div>
+    </section>
+
+    <section class="status-grid" aria-label="Status">
+      <div>
+        <span class="status-label">Server</span>
+        <strong id="serverStatus">Connecting</strong>
+      </div>
+      <div>
+        <span class="status-label">Shake source</span>
+        <strong id="sensorStatus">Inactive</strong>
+      </div>
+      <div>
+        <span class="status-label">Pending rolls</span>
+        <strong id="queueStatus">0</strong>
+      </div>
+      <div>
+        <span class="status-label">Entropy role</span>
+        <strong>Supplemental</strong>
+      </div>
+    </section>
+
+    <p id="errorMessage" class="error-message" role="alert" hidden></p>
+  </main>
+  <script src="app.js?v=0.3.0"></script>
+</body>
+</html>

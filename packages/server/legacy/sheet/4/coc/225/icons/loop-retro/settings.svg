@@ -1,0 +1,10 @@
+<svg image-rendering="pixelated" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="gear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff5d6"/>
+      <stop offset="1" stop-color="#ed7012"/>
+    </linearGradient>
+  </defs>
+  <path d="M12 3l1 2 2.5-.2.7 2.5 2.4.7-.2 2.5 2 1.2-1.4 2 1.5 2.1-2.2 1.2.2 2.5-2.4.7-.7 2.4-2.5-.2L12 21l-1.2-2.2-2.5.2-.7-2.4-2.4-.7.2-2.5L3 12l1.4-2.1L3 7.8l2.2-1.2-.2-2.5 2.4-.7.7-2.4 2.5.2z" fill="url(#gear)" stroke="#3152a4" stroke-width="0.5"/>
+  <circle cx="12" cy="12" r="3" fill="#ffd45c" stroke="#3152a4" stroke-width="0.5"/>
+</svg>

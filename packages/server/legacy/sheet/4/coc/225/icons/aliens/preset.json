@@ -1,0 +1,15 @@
+﻿{
+  "id": "aliens",
+  "name": "Aliens",
+  "description": "Aliens CRT phosphor icon pack with the Aliens room branding assets.",
+  "branding": {
+    "browserTitle": "",
+    "favicon": "icons/aliens/favicon.ico",
+    "startIcon": "icons/aliens/favicon32.png",
+    "splashImage": "icons/aliens/usmc.svg",
+    "systemIcon": "icons/aliens/usmc.svg"
+  },
+  "iconPack": {
+    "basePath": "icons/aliens"
+  }
+}

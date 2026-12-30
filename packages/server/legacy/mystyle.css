@@ -1,0 +1,67 @@
+button {
+	font-family: inherit;
+}
+
+input,
+textarea,
+select {
+	font-family: inherit;
+}
+
+.output {
+	font-family: "mycoriolis";
+	font-size: 10pt;
+	color: black;
+	padding-left: 3px;
+	padding-top: 3px;
+	border: 1px solid #000000;
+	width: 100px;
+	background: #fff;
+}
+
+.shadow {
+	width"02px;
+ position: relative;
+	top: -2px;
+	left: 2px;
+	background: #555;
+}
+
+.shadow div {
+	position: relative;
+	top: -2px;
+	left: -2px;
+}
+
+table {
+	border-width: 0px 0px 0px 0px;
+	padding: 0px;
+	border-spacing: 0px;
+	border: 0px;
+	padding-top: 0px;
+	padding-right: 0px;
+	padding-bottom: 0px;
+	padding-left: 0px;
+	border-collapse: collapse;
+}
+
+table.block {
+	border-width: 0px 0px 0px 0px;
+	padding: 0px;
+	border-spacing: 0px;
+	border: 0px;
+	padding-top: 0px;
+	padding-right: 0px;
+	padding-bottom: 0px;
+	padding-left: 0px;
+	border-collapse: collapse;
+}
+
+th,
+td {
+	padding: 0;
+}
+
+div {
+	padding: 0px;
+}

@@ -1,0 +1,24 @@
+{
+  "name": "Entropy Admin",
+  "deploymentProfiles": ["vtt"],
+  "icon": "icon.svg",
+  "iconName": "entropy",
+  "url": "/apps/entropy-admin/index.html",
+  "version": "1.0.34",
+  "description": "Monitor and manage TSim verifiable entropy agents, quorum policy, and proof logs.",
+  "permissions": [],
+  "windowPrefs": {
+    "width": 760,
+    "height": 680
+  },
+  "minSize": {
+    "width": 520,
+    "height": 460
+  },
+  "author": "Gisle Kirkhaug",
+  "license": "GPL 3.0",
+  "categories": [
+    "tools",
+    "admin"
+  ]
+}

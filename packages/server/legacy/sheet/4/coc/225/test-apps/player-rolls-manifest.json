@@ -1,0 +1,37 @@
+{
+    "name": "Player Rolls",
+    "deploymentProfiles": ["vtt"],
+    "icon": "/apps/player-rolls/icon.svg",
+    "url": "/apps/player-rolls/index.html",
+    "version": "1.5",
+    "description": "Live dice roll feed with color-coded results, crit/fumble detection, and player identification.",
+    "permissions": ["dice"],
+    "suppressDicePopups": true,
+    "windowPrefs": {
+        "width": 380,
+        "height": 550
+    },
+    "minSize": {
+        "width": 280,
+        "height": 300
+    },
+    "author": "Gisle Kirkhaug",
+    "license": "GPL 3.0",
+    "categories": ["games"],
+    "package": {
+        "baseUrl": "/apps/player-rolls/",
+        "files": [
+            "index.html",
+            "coc-app-sdk.js",
+            "icon.svg"
+        ],
+        "integrity": {
+            "algorithm": "sha256",
+            "files": {
+                "index.html": "sha256:09f00ceb13e283bae4cdc6db3889597eaec6b9c04c7a61eaa3ed3250575e3fc2",
+                "coc-app-sdk.js": "sha256:e5701e37e17cebeb361e853b43c02675a6d0c73e1f8620038fae356e08c6b925",
+                "icon.svg": "sha256:61ce4aabcda5de13276e8be5142d6abe2493ac00f139e860a6f6f0524ccb76f9"
+            }
+        }
+    }
+}

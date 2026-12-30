@@ -1,0 +1,11 @@
+<svg image-rendering="pixelated" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="e" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff5d6"/>
+      <stop offset="1" stop-color="#ed7012"/>
+    </linearGradient>
+  </defs>
+  <circle cx="12" cy="12" r="7.5" fill="url(#e)" stroke="#3152a4" stroke-width="0.5"/>
+  <path d="M12 6.8c-2 0-3.2 1-3.2 2.5 0 1.5 1 2 2.5 3 1 0.5 1.5 1 1.5 1.7v0.5" fill="none" stroke="#17183f" stroke-width="1.5" stroke-linecap="square"/>
+  <circle cx="12" cy="17" r="1" fill="#17183f"/>
+</svg>

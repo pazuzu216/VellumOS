@@ -1,0 +1,32 @@
+{
+  "name": "Handout Archive",
+  "deploymentProfiles": ["vtt"],
+  "icon": "test-apps/keeper-handouts/icon.svg",
+  "iconName": "handouts-archive",
+  "url": "test-apps/keeper-handouts/index.html",
+  "version": "1.1",
+  "description": "Keeper's handout library - upload, organize by campaign/adventure/chapter, and distribute images, audio, video, and documents to players.",
+  "permissions": [],
+  "windowPrefs": {
+    "width": 520,
+    "height": 720
+  },
+  "minSize": {
+    "width": 360,
+    "height": 420
+  },
+  "author": "Gisle Kirkhaug",
+  "license": "GPL 3.0",
+  "categories": [
+    "tools"
+  ],
+  "package": {
+    "baseUrl": "test-apps/keeper-handouts/",
+    "files": [
+      "index.html",
+      "icon.svg",
+      "keeper-handouts.js",
+      "coc-app-sdk.js"
+    ]
+  }
+}

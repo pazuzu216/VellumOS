@@ -1,0 +1,46 @@
+{
+  "deploymentProfile": "vtt",
+  "playerPort": 8081,
+  "gmPort": 8082,
+  "accountStore": true,
+  "defaultGmName": "SL",
+  "legacyRoot": "./legacy",
+  "dataRoot": "./data",
+  "usersRoot": "./users",
+  "googleDrive": {
+    "enabled": false,
+    "clientId": "",
+    "clientSecret": "",
+    "redirectUri": "",
+    "rootFolderName": "VellumOS"
+  },
+  "udpRng": {
+    "enabled": false,
+    "host": "127.0.0.1",
+    "port": 90,
+    "localPort": 91,
+    "timeoutMs": 1000,
+    "blockSize": 64,
+    "bufferTarget": 512
+  },
+  "audioEntropy": {
+    "autoStart": false,
+    "deviceId": -1
+  },
+  "verifiableEntropy": {
+    "enabled": false,
+    "required": false,
+    "minSources": 2,
+    "minExternalSources": 1,
+    "allowDegradedSlFallback": false,
+    "allowCryptoOnlyFallback": false,
+    "minAudioQualityToCount": "none",
+    "serverSeedSourceMode": "crypto-plus-audio-preferred",
+    "serverAudioFallbackMode": "progressive",
+    "commitTimeoutMs": 1000,
+    "revealTimeoutMs": 1000,
+    "maxRounds": 3,
+    "contributionBytes": 32,
+    "agents": []
+  }
+}

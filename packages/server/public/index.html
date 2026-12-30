@@ -1,0 +1,47 @@
+﻿<!doctype html>
+<html>
+  <head>
+    <meta charset='utf-8' />
+    <title>TSim Node Port Sandbox</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 2rem; line-height: 1.4; }
+      section { margin-bottom: 1.5rem; }
+      input, button { font-size: 1rem; padding: 0.3rem 0.5rem; }
+      form { margin-top: 0.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+      code { background: #f3f3f3; padding: 0.15rem 0.35rem; border-radius: 4px; }
+    </style>
+  </head>
+  <body>
+    <h1>TSim Node Port Sandbox</h1>
+    <p>Temporary helpers to exercise the shared services while the Delphi API is ported.</p>
+
+    <section>
+      <h2>Dice</h2>
+      <p>GET <code>/api/dice?count=2&amp;sides=6</code></p>
+      <form action='/api/dice' method='get'>
+        <label>count <input type='number' name='count' min='1' value='2' /></label>
+        <label>sides <input type='number' name='sides' min='2' value='6' /></label>
+        <button type='submit'>Roll</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Cards</h2>
+      <p>Create a deck, then pull/push cards. Inspect decks via <code>/api/cards</code>.</p>
+      <form action='/api/cards/demo' method='post'>
+        <label>min <input type='number' name='min' value='1' /></label>
+        <label>max <input type='number' name='max' value='10' /></label>
+        <button type='submit'>Create deck "demo"</button>
+      </form>
+      <form action='/api/cards/demo/pull' method='post'>
+        <label>nr <input type='number' name='nr' value='0' /></label>
+        <label>pid <input type='number' name='pid' value='42' /></label>
+        <button type='submit'>Pull</button>
+      </form>
+      <form action='/api/cards/demo/push' method='post'>
+        <label>card <input type='number' name='card' value='1' /></label>
+        <button type='submit'>Push</button>
+      </form>
+    </section>
+  </body>
+</html>

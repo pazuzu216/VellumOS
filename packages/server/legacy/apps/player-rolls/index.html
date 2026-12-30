@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script src="../vellum-app-lifecycle.js?v=1.4.0"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Player Rolls</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        font-family: -apple-system, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: white;
+        color: #333;
+        height: 100vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    body.dark-mode {
+        background: #1a2030;
+        color: #e0e6f0;
+    }
+
+    /* Rolls list - matches .keeper-rolls-list from PWA */
+    .keeper-rolls-list {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 10px;
+        width: calc(100% - 14px);
+        margin-right: 14px;
+        scrollbar-gutter: stable;
+        box-sizing: border-box;
+    }
+
+    body.dark-mode .keeper-rolls-list {
+        background: #1a2030;
+    }
+
+    .keeper-rolls-list::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .keeper-rolls-list::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .keeper-rolls-list::-webkit-scrollbar-thumb {
+        background: #ccc;
+        border-radius: 4px;
+    }
+
+    body.dark-mode .keeper-rolls-list::-webkit-scrollbar-thumb {
+        background: #444;
+    }
+
+    /* Roll item - matches .keeper-roll-item from PWA */
+    .keeper-roll-item {
+        padding: 12px;
+        margin-bottom: 8px;
+        background: #f5f5f5;
+        border-left: 4px solid #4CAF50;
+        border-radius: 5px;
+        font-size: 13px;
+        cursor: help;
+        word-break: break-word;
+    }
+
+    .keeper-roll-item:hover {
+        opacity: 0.85;
+    }
+
+    .keeper-roll-item.new {
+        background: #e8f5e9;
+        animation: highlightRoll 1s ease;
+    }
+
+    .keeper-roll-item.keeper-own-roll {
+        margin-left: auto;
+        margin-right: 0;
+        text-align: right;
+        max-width: 85%;
+    }
+
+    @keyframes highlightRoll {
+        0% { background: #FFD700; }
+        100% { background: #e8f5e9; }
+    }
+
+    .keeper-roll-player {
+        font-weight: bold;
+        color: #2196F3;
+        margin-bottom: 4px;
+    }
+
+    .keeper-roll-details {
+        color: #666;
+        font-size: 13px;
+    }
+    .feed-tools { display: flex; gap: 6px; padding: 6px 10px; border-bottom: 1px solid #ccc; flex-shrink: 0; }
+    .feed-tools button { font: inherit; padding: 3px 8px; cursor: pointer; }
+    #feedError { padding: 8px 10px; background: #fff0d2; color: #692b00; font-size: 12px; overflow-wrap: anywhere; flex-shrink: 0; }
+</style>
+</head>
+<body>
+<div class="feed-tools">
+    <button id="reconnectFeed" type="button" title="Reconnect the roll feed">Reconnect</button>
+    <button id="downloadFeedReport" type="button" title="Download roll feed diagnostics">Diagnostic Report</button>
+</div>
+<div id="feedError" role="alert" hidden></div>
+<div class="keeper-rolls-list" id="keeperRollsList">
+    <div id="emptyState" style="text-align:center;padding:40px 20px;color:#999;font-size:13px;">Waiting for dice rolls...</div>
+</div>
+
+<script src="coc-app-sdk.js"></script>
+<script>
+(function () {
+    'use strict';
+
+    var sdk = new CocAppSDK();
+    var rollsList = document.getElementById('keeperRollsList');
+
+    var unreadCount = 0;
+    var hasFocus = true;
+    var seenTimestamps = Object.create(null);
+    var subscribed = false;
+    var connecting = null;
+    var lastFeedStatus = null;
+    var receivedCount = 0;
+    var feedEvents = [];
+    var errorBox = document.getElementById('feedError');
+    var reconnectButton = document.getElementById('reconnectFeed');
+
+    function recordFeedEvent(stage, detail) {
+        feedEvents.push({ at: new Date().toISOString(), stage: stage, detail: String(detail || '').slice(0, 240) });
+        if (feedEvents.length > 40) feedEvents.shift();
+    }
+
+    function showFeedError(error) {
+        var message = String(error && error.message || error || 'Roll feed unavailable').slice(0, 240);
+        errorBox.textContent = message;
+        errorBox.hidden = false;
+        recordFeedEvent('failed', message);
+    }
+
+    function connectFeed() {
+        if (connecting) return connecting;
+        reconnectButton.disabled = true;
+        recordFeedEvent(subscribed ? 'replay-requested' : 'subscribe-requested');
+        connecting = Promise.resolve().then(function () {
+            return subscribed ? null : sdk.ipc.subscribe('player-rolls').then(function (reply) {
+                if (reply && reply.success === false) throw new Error(reply.error || 'Roll feed subscription failed');
+                subscribed = true;
+            });
+        }).then(function () {
+            return sdk.dice.replayHistory();
+        }).then(function (reply) {
+            lastFeedStatus = reply && reply.diceFeed || null;
+            recordFeedEvent('connected');
+            if (lastFeedStatus && lastFeedStatus.lastError && lastFeedStatus.replayedCount === 0 && lastFeedStatus.historyCount > 0) {
+                showFeedError('Host received ' + lastFeedStatus.historyCount + ' rolls: ' + lastFeedStatus.lastError);
+            } else {
+                errorBox.hidden = true;
+            }
+        }).catch(function (error) {
+            showFeedError(error);
+        }).finally(function () {
+            connecting = null;
+            reconnectButton.disabled = false;
+        });
+        return connecting;
+    }
+
+    reconnectButton.addEventListener('click', function () {
+        subscribed = false;
+        connectFeed();
+    });
+    document.getElementById('downloadFeedReport').addEventListener('click', function () {
+        sdk.window.getInfo().catch(function (error) {
+            recordFeedEvent('report-host-unavailable', error && error.message);
+            return {};
+        }).then(function (info) {
+            var report = {
+                app: 'player-rolls', version: '1.5', capturedAt: new Date().toISOString(),
+                installedVersion: info.version, appId: info.appId, safeMode: info.safeMode === true,
+                subscribed: subscribed, receivedCount: receivedCount,
+                host: info.diceFeed || lastFeedStatus, events: feedEvents.slice()
+            };
+            var url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
+            var link = document.createElement('a');
+            link.href = url;
+            link.download = 'player-rolls-feed-' + new Date().toISOString().replace(/[:.]/g, '-') + '.json';
+            link.click();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        }).catch(showFeedError);
+    });
+
+    // --- Window title ---
+    sdk.setTitle('Player Rolls');
+
+    // --- Theme support ---
+    function applyTheme(theme) {
+        if (theme === 'dark') {
+            document.body.classList.add('dark-mode');
+        } else {
+            document.body.classList.remove('dark-mode');
+        }
+    }
+
+    sdk.getTheme().then(applyTheme).catch(function () {});
+    sdk.on('theme', applyTheme);
+
+    // --- Focus / blur for badge ---
+    sdk.on('focus', function () {
+        hasFocus = true;
+        unreadCount = 0;
+        sdk.setBadge(0);
+        if (!subscribed || !errorBox.hidden) connectFeed();
+    });
+
+    sdk.on('blur', function () {
+        hasFocus = false;
+    });
+
+    // --- Subscribe to IPC channel ---
+    connectFeed();
+
+    // --- Receive rolls via IPC channel ---
+    sdk.on('channel', function (msg) {
+        if (msg.channel !== 'player-rolls') return;
+        var roll = msg.data;
+        if (!roll || roll.type !== 'roll') return;
+        receivedCount++;
+        errorBox.hidden = true;
+
+        // Deduplicate
+        var key = roll.rollId || roll.timestamp + '|' + (roll.playerName || roll.displayName) + '|' + roll.expression + '|' + roll.displayResult;
+        var fingerprint = JSON.stringify([roll.displayName, roll.expression, roll.displayResult, roll.bgColor, roll.textColor,
+            roll.emoji, !!roll.isOwnRoll, !!roll.isKeeperRoll, !!roll.isGameGMRoll]);
+        var previous = seenTimestamps[key];
+        if (previous && previous.fingerprint === fingerprint) return;
+
+        // Remove empty state on first roll
+        var emptyState = document.getElementById('emptyState');
+        if (emptyState) emptyState.remove();
+
+        var item = renderRoll(roll, !previous && roll.isNew, previous && previous.item);
+        item._rollFeedKey = key;
+        seenTimestamps[key] = { fingerprint: fingerprint, item: item };
+    });
+
+    // --- Create avatar (colored circle with initial, same algorithm as PWA) ---
+    function createAvatar(playerName, displayName) {
+        var avatar = document.createElement('div');
+        avatar.style.cssText = 'width:16px;height:16px;border-radius:50%;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;';
+
+        var initial = (displayName || playerName || '?').charAt(0).toUpperCase();
+        var hue = 0;
+        for (var i = 0; i < playerName.length; i++) {
+            hue += playerName.charCodeAt(i);
+        }
+        hue = hue % 360;
+        avatar.style.background = 'hsl(' + hue + ',50%,40%)';
+        avatar.style.color = 'white';
+        avatar.style.fontSize = '9px';
+        avatar.style.fontWeight = 'bold';
+        avatar.textContent = initial;
+
+        return avatar;
+    }
+
+    // --- Render a roll item (identical to displayPlayerRoll() output in the PWA) ---
+    function renderRoll(roll, animate, previousItem) {
+        var item = document.createElement('div');
+        item.className = 'keeper-roll-item' + (animate ? ' new' : '') + (roll.isKeeperRoll || roll.isGameGMRoll && roll.isOwnRoll ? ' keeper-own-roll' : '');
+
+        // Inline styles matching displayPlayerRoll() output
+        item.style.background = roll.bgColor || '#4CAF50';
+        item.style.color = roll.textColor || 'white';
+        item.style.padding = '8px 12px';
+        item.style.margin = '2px 0';
+        item.style.borderRadius = '4px';
+        item.style.fontSize = '13px';
+        item.style.fontWeight = '500';
+        item.style.cursor = 'help';
+
+        // Metadata
+        item.dataset.timestamp = roll.timestamp;
+
+        // Tooltip
+        if (roll.timestamp) {
+            var d = new Date(roll.timestamp);
+            item.title = 'Rolled: ' + d.toLocaleDateString() + ' ' + d.toLocaleTimeString() + ' | Character: ' + (roll.displayName || 'Unknown');
+        }
+
+        // Build content matching the real panel layout
+        if (roll.isOwnRoll && !roll.isKeeperRoll && !roll.isGameGMRoll) {
+            // Player's own roll - no avatar, no name
+            item.textContent = (roll.emoji ? roll.emoji + ' ' : '') +
+                (roll.expression ? roll.expression + ' = ' : '') +
+                (roll.displayResult || roll.rawResult || '?');
+        } else if (!roll.isOwnRoll) {
+            // Other player's roll - avatar + [DisplayName]
+            item.style.display = 'flex';
+            item.style.alignItems = 'center';
+            item.style.gap = '4px';
+
+            var avatar = createAvatar(roll.playerName || roll.displayName || 'Unknown', roll.displayName);
+            item.appendChild(avatar);
+
+            var rollText = document.createElement('span');
+            rollText.textContent = (roll.emoji ? roll.emoji + ' ' : '') +
+                '[' + (roll.isGameGMRoll ? 'GM: ' : '') + (roll.displayName || 'Unknown') + '] ' +
+                (roll.expression ? roll.expression + ' = ' : '') +
+                (roll.displayResult || roll.rawResult || '?');
+            item.appendChild(rollText);
+        } else {
+            // Keeper's own roll
+            item.style.display = 'flex';
+            item.style.alignItems = 'center';
+            item.style.gap = '4px';
+
+            var rollText2 = document.createElement('span');
+            rollText2.textContent = (roll.emoji ? roll.emoji + ' ' : '') +
+                (roll.isGameGMRoll ? '[GM: ' + (roll.displayName || 'Unknown') + '] ' : '[Keeper] ') +
+                (roll.expression ? roll.expression + ' = ' : '') +
+                (roll.displayResult || roll.rawResult || '?');
+            item.appendChild(rollText2);
+        }
+
+        // Insert newest at top
+        if (previousItem && previousItem.parentNode === rollsList) rollsList.replaceChild(item, previousItem);
+        else rollsList.insertBefore(item, rollsList.firstChild);
+
+        // Badge for unfocused window
+        if (animate && !hasFocus) {
+            unreadCount++;
+            sdk.setBadge(unreadCount);
+        }
+
+        // Cap at 200 items
+        while (rollsList.children.length > 200) {
+            if (rollsList.lastChild._rollFeedKey) delete seenTimestamps[rollsList.lastChild._rollFeedKey];
+            rollsList.removeChild(rollsList.lastChild);
+        }
+
+        // Auto-scroll to top if near top
+        if (rollsList.scrollTop < 50) {
+            rollsList.scrollTop = 0;
+        }
+        return item;
+    }
+})();
+</script>
+</body>
+</html>

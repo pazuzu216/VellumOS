@@ -1,0 +1,7 @@
+﻿<svg image-rendering="pixelated" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8fff1"/><stop offset="1" stop-color="#00cca0"/></linearGradient></defs>
+  <path d="M6 5h8l4 4v10H6z" fill="url(#g)" stroke="#0c7b46" stroke-width="0.5"/>
+  <path d="M14 5v4h4" fill="#14fdce"/>
+  <path d="M9 13h6" stroke="#0c7b46" stroke-width="1"/>
+  <path d="M9 16h5" stroke="#0c7b46" stroke-width="1"/>
+</svg>

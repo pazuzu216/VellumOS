@@ -1,0 +1,3240 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TSim - Lobby</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #000;
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        #starfield {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+        }
+        .lobby {
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #fff;
+            font-size: 1.5em;
+        }
+        h1 img.logo { width: 28px; height: 28px; vertical-align: middle; margin-right: 8px; }
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .nav-buttons a {
+            display: inline-block;
+            padding: 10px 28px;
+            background: rgba(22, 33, 62, 0.85);
+            color: #4fc3f7;
+            text-decoration: none;
+            border: 1px solid #4fc3f7;
+            border-radius: 4px;
+            font-size: 1em;
+            cursor: pointer;
+        }
+        .nav-buttons a:hover { background: rgba(15, 52, 96, 0.9); }
+        .nav-buttons a.secondary { color: #ccc; border-color: #888; }
+        .nav-buttons a.secondary:hover { border-color: #ccc; }
+        .nav-buttons a.warning { color: #ffb74d; border-color: #ffb74d; }
+        .nav-buttons a.warning:hover { background: rgba(96, 52, 15, 0.9); }
+        .nav-buttons a.danger { color: #ef9a9a; border-color: #ef9a9a; }
+        .nav-buttons a.danger:hover { background: rgba(96, 15, 15, 0.9); }
+        .nav-buttons a.hidden { display: none; }
+        .section {
+            background: rgba(22, 33, 62, 0.85);
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .section h2 {
+            font-size: 1.1em;
+            color: #4fc3f7;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 6px;
+        }
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 6px;
+        }
+        .section-header h2 {
+            margin-bottom: 0;
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .section-toggle {
+            padding: 4px 12px;
+            border: 1px solid #4fc3f7;
+            border-radius: 3px;
+            background: #1a1a2e;
+            color: #4fc3f7;
+            cursor: pointer;
+            font-size: 0.85em;
+        }
+        .section-toggle:hover { background: #0f3460; }
+        .section.collapsed { padding-bottom: 12px; }
+        .section.collapsed .section-header { margin-bottom: 0; }
+        .section-body.hidden { display: none; }
+        .game-row, .sheet-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #222;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        .game-row:last-child, .sheet-row:last-child { border-bottom: none; }
+        .game-info, .sheet-info {
+            flex: 1;
+            min-width: 200px;
+        }
+        .game-role { color: #aaa; font-size: 0.9em; }
+        .game-role.gm { color: #ffb74d; }
+        .game-role.invited { color: #81c784; }
+        .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .actions button {
+            padding: 4px 12px;
+            border: 1px solid #555;
+            border-radius: 3px;
+            background: #1a1a2e;
+            color: #e0e0e0;
+            cursor: pointer;
+            font-size: 0.85em;
+        }
+        .actions button:hover { background: #0f3460; border-color: #4fc3f7; }
+        .actions button.enter { border-color: #4fc3f7; color: #4fc3f7; }
+        .actions button.accept { border-color: #81c784; color: #81c784; }
+        .actions button.decline { border-color: #e57373; color: #e57373; }
+        .actions button.delete { border-color: #e57373; color: #e57373; }
+        .actions button.invite { border-color: #81c784; color: #81c784; }
+        .actions button.leave { border-color: #e57373; color: #e57373; }
+        .actions button.info { border-color: #aaa; color: #aaa; }
+        .empty { color: #777; font-style: italic; padding: 8px 0; }
+        .create-game { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+        .create-game input, .create-game select {
+            padding: 5px 8px; border: 1px solid #555; border-radius: 3px;
+            background: #1a1a2e; color: #e0e0e0; font-size: 0.85em;
+        }
+        .create-game button {
+            padding: 5px 14px; border: 1px solid #4fc3f7; border-radius: 3px;
+            background: #1a1a2e; color: #4fc3f7; cursor: pointer; font-size: 0.85em;
+        }
+        .create-game button:hover { background: #0f3460; }
+        .game-detail { padding: 4px 0 4px 16px; font-size: 0.85em; color: #bbb; }
+        .game-detail .player-row { display: flex; align-items: center; gap: 6px; padding: 2px 0; }
+        .game-detail .player-status { color: #aaa; font-size: 0.9em; }
+        .game-detail .player-status.invited { color: #81c784; }
+        .game-detail .player-status.active { color: #4fc3f7; }
+        .game-detail button { padding: 2px 8px; border: 1px solid #555; border-radius: 3px; background: #1a1a2e; color: #e0e0e0; cursor: pointer; font-size: 0.8em; }
+        .game-detail button:hover { background: #0f3460; }
+        .invite-row { display: flex; gap: 6px; align-items: center; padding: 4px 0; }
+        .invite-row input { padding: 3px 6px; border: 1px solid #555; border-radius: 3px; background: #1a1a2e; color: #e0e0e0; font-size: 0.85em; }
+        .invite-row button { padding: 3px 10px; border: 1px solid #81c784; border-radius: 3px; background: #1a1a2e; color: #81c784; cursor: pointer; font-size: 0.85em; }
+        .invite-row button:hover { background: #0f3460; }
+        #sheetList { display: flex; flex-wrap: wrap; gap: 6px; }
+        .sheet-row { display: inline-block; }
+        .sheet-row button.enter {
+            width: 100%;
+            padding: 10px 16px;
+            border: 1px solid #4fc3f7;
+            border-radius: 4px;
+            background: #1a1a2e;
+            color: #4fc3f7;
+            cursor: pointer;
+            font-size: 0.95em;
+            text-align: left;
+            white-space: nowrap;
+        }
+        .sheet-row button.enter:hover { background: #0f3460; }
+        .sheet-row button.enter img.sheet-icon { width: 16px; height: 16px; vertical-align: middle; margin-right: 6px; }
+        .sheet-system { color: #ffb74d; font-size: 0.85em; }
+        .loading { color: #777; padding: 8px 0; }
+        .user-info { text-align: center; color: #888; margin-bottom: 16px; font-size: 0.9em; }
+        /* Entropy section — full GM view */
+        .entropy-section { display: none; }
+        .entropy-status { font-size: 0.9em; margin-bottom: 8px; line-height: 1.6; }
+        .entropy-status .running { color: #81c784; font-weight: bold; }
+        .entropy-status .stopped { color: #e57373; font-weight: bold; }
+        .entropy-status .paused { color: #ffb74d; font-weight: bold; }
+        .entropy-bars { margin: 10px 0; }
+        .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.85em; }
+        .bar-label { width: 50px; text-align: right; color: #aaa; font-weight: bold; }
+        .bar-track { flex: 1; height: 16px; background: #111; border: 1px solid #333; border-radius: 3px; overflow: hidden; }
+        .bar-fill { height: 100%; transition: width 0.5s ease, background-color 0.5s ease; border-radius: 2px; }
+        .bar-value { width: 120px; font-size: 0.85em; color: #ccc; }
+        .bar-fill.green { background: #4caf50; }
+        .bar-fill.yellow { background: #cc9900; }
+        .bar-fill.red { background: #e53935; }
+        .entropy-info { font-size: 0.8em; color: #888; margin-bottom: 10px; }
+        .entropy-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+        .entropy-controls select {
+            padding: 5px 8px; border: 1px solid #555; border-radius: 3px;
+            background: #1a1a2e; color: #e0e0e0; font-size: 0.85em;
+        }
+        .entropy-controls button {
+            padding: 5px 14px; border: 1px solid #555; border-radius: 3px;
+            background: #1a1a2e; color: #e0e0e0; cursor: pointer; font-size: 0.85em;
+        }
+        .entropy-controls button:hover { background: #0f3460; border-color: #4fc3f7; }
+        .entropy-controls button:disabled, .entropy-field input:disabled, .entropy-field select:disabled, .entropy-key-input:disabled { opacity: 0.55; cursor: not-allowed; }
+        .entropy-controls button.start { border-color: #81c784; color: #81c784; }
+        .entropy-controls button.stop { border-color: #e57373; color: #e57373; }
+        .entropy-subpanel { margin-top: 12px; padding-top: 10px; border-top: 1px solid #333; }
+        .entropy-subpanel h3 { margin: 0 0 8px 0; color: #4fc3f7; font-size: 1em; }
+        .entropy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 8px 0; }
+        .entropy-field { display: flex; flex-direction: column; gap: 3px; font-size: 0.82em; color: #aaa; }
+        .entropy-field input, .entropy-field select { padding: 5px 7px; border: 1px solid #555; border-radius: 3px; background: #1a1a2e; color: #e0e0e0; }
+        .entropy-checks { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 8px 0; font-size: 0.85em; }
+        .entropy-table { width: 100%; border-collapse: collapse; font-size: 0.82em; margin-top: 6px; }
+        .entropy-table th, .entropy-table td { border-bottom: 1px solid #2a2a3d; padding: 5px 6px; text-align: left; vertical-align: top; }
+        .entropy-table th { color: #aaa; font-weight: bold; }
+        .entropy-tag { display: inline-block; padding: 1px 5px; border-radius: 3px; border: 1px solid #555; color: #ccc; font-size: 0.85em; }
+        .entropy-tag.good { color: #81c784; border-color: #4caf50; }
+        .entropy-tag.info { color: #9fb8c4; border-color: #6f8792; }
+        .entropy-tag.warn { color: #ffb74d; border-color: #cc9900; }
+        .entropy-tag.bad { color: #e57373; border-color: #e53935; }
+        .entropy-message { min-height: 18px; margin-top: 6px; color: #aaa; font-size: 0.82em; }
+        .entropy-key { word-break: break-all; font-family: Consolas, monospace; color: #999; }
+        .entropy-key-input { min-height: 64px; resize: vertical; padding: 5px 7px; border: 1px solid #555; border-radius: 3px; background: #1a1a2e; color: #e0e0e0; font-family: Consolas, monospace; }
+        .entropy-command-input { width: 100%; min-height: 58px; resize: vertical; box-sizing: border-box; padding: 6px 8px; border: 1px solid #555; border-radius: 3px; background: #101522; color: #dff6ff; font-family: Consolas, monospace; }
+        .entropy-small-button { padding: 3px 8px; border: 1px solid #555; border-radius: 3px; background: #1a1a2e; color: #e0e0e0; cursor: pointer; font-size: 0.82em; }
+        .entropy-small-button:hover { background: #0f3460; border-color: #4fc3f7; }
+        .section.quality-paused { border-color: #e53935; }
+        /* Entropy compact player strip */
+        .entropy-compact { display: none; font-size: 0.8em; color: #888; text-align: center; padding: 6px 0; margin-bottom: 10px; }
+        .entropy-compact .ec-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+        .entropy-compact .ec-dot.green { background: #4caf50; }
+        .entropy-compact .ec-dot.yellow { background: #cc9900; }
+        .entropy-compact .ec-dot.red { background: #e53935; }
+        .entropy-compact .ec-dot.off { background: #555; }
+        .entropy-compact .ec-bar { display: inline-block; width: 40px; height: 6px; background: #111; border: 1px solid #333; border-radius: 3px; overflow: hidden; vertical-align: middle; margin: 0 3px; }
+        .entropy-compact .ec-bar-fill { display: block; height: 100%; border-radius: 2px; transition: width 0.5s ease, background-color 0.5s ease; }
+        .entropy-agent-toggle {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #333;
+        }
+.entropy-agent-toggle .entropy-info { margin-bottom: 0; }
+.entropy-proof-card {
+            border: 1px solid #2f405c;
+            border-radius: 6px;
+            background: #101522;
+            padding: 10px;
+            margin: 8px 0;
+        }
+.entropy-proof-card.good { border-color: #4caf50; }
+.entropy-proof-card.warn { border-color: #cc9900; }
+.entropy-proof-card.bad { border-color: #e53935; }
+.entropy-proof-title { display: flex; align-items: center; gap: 8px; font-weight: bold; margin-bottom: 4px; }
+.entropy-proof-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin: 8px 0; }
+.entropy-proof-box { border: 1px solid #2a2a3d; border-radius: 5px; padding: 7px; background: #111827; font-size: 0.82em; }
+.entropy-proof-label { color: #aaa; font-size: 0.8em; margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.03em; }
+.entropy-proof-check { display: grid; grid-template-columns: 22px 1fr; gap: 6px; align-items: start; padding: 6px 0; border-bottom: 1px solid #252a3d; font-size: 0.84em; }
+.entropy-proof-check:last-child { border-bottom: 0; }
+.entropy-proof-check .mark { font-weight: bold; text-align: center; }
+.entropy-proof-check.pass .mark { color: #81c784; }
+.entropy-proof-check.info .mark { color: #9fb8c4; }
+.entropy-proof-check.warn .mark { color: #ffb74d; }
+.entropy-proof-check.fail .mark { color: #e57373; }
+.entropy-proof-check .detail { color: #888; font-size: 0.92em; margin-top: 2px; }
+.entropy-proof-sources { display: grid; gap: 6px; margin: 8px 0; }
+.entropy-proof-source { border: 1px solid #2a2a3d; border-radius: 5px; padding: 7px; background: #111827; font-size: 0.82em; }
+.entropy-proof-advanced summary { cursor: pointer; color: #4fc3f7; margin: 8px 0; }
+    </style>
+</head>
+<body>
+<canvas id="starfield"></canvas>
+<div class="lobby">
+    <h1><img src="/favicon.ico" alt="" class="logo">TSim <small style="font-size:0.5em;color:#666;">v7.04 Nestor</small></h1>
+    <div style="text-align:center;font-size:0.7em;color:#555;margin-top:-16px;margin-bottom:12px;">by Gisle Kirkhaug, GPL 3.0</div>
+    <div class="user-info" id="userInfo"></div>
+
+    <div class="nav-buttons" id="navButtons"></div>
+
+    <div class="entropy-compact" id="entropyCompact">
+        <span class="ec-dot off" id="ecDot"></span>
+        <span id="ecLabel">Entropy</span>
+        &nbsp;VOL <span class="ec-bar"><span class="ec-bar-fill" id="ecVolBar" style="width:0%"></span></span><span id="ecVolPct">-</span>
+        &nbsp;NOISE <span class="ec-bar"><span class="ec-bar-fill" id="ecNoiseBar" style="width:0%"></span></span><span id="ecNoisePct">-</span>
+    </div>
+
+    <div class="section entropy-section" id="entropySection">
+        <h2>Entropy</h2>
+        <div class="entropy-status" id="entropyStatus">Loading...</div>
+        <div class="entropy-bars">
+            <div class="bar-row">
+                <span class="bar-label">VOL</span>
+                <div class="bar-track"><div class="bar-fill" id="volBar" style="width:0%"></div></div>
+                <span class="bar-value" id="volValue">-</span>
+            </div>
+            <div class="bar-row">
+                <span class="bar-label">NOISE</span>
+                <div class="bar-track"><div class="bar-fill" id="noiseBar" style="width:0%"></div></div>
+                <span class="bar-value" id="noiseValue">-</span>
+            </div>
+        </div>
+        <div class="entropy-info" id="entropyInfo"></div>
+        <div class="entropy-controls" id="entropyControls" style="display:none">
+            <select id="entropyDevice"><option value="-1">Default device</option></select>
+            <button class="start" onclick="entropyStart()">Start</button>
+            <button class="stop" onclick="entropyStop()">Stop</button>
+            <button onclick="entropyResetAvg()">Reset Avg</button>
+        </div>
+        <div class="entropy-agent-toggle" id="veAgentToggleBar">
+            <span class="entropy-info" id="veAgentToggleSummary">Entropy agent install and proofs are hidden.</span>
+            <button type="button" class="section-toggle" id="veAgentToggleButton" onclick="return toggleVerifiableAgentPanel()">Show entropy agent / proofs</button>
+        </div>
+        <div class="entropy-subpanel" id="verifiableEntropyPanel">
+            <h3>Verifiable Multi-Source Entropy</h3>
+            <div class="entropy-status" id="veStatus">Loading...</div>
+            <div class="entropy-controls" id="veQuickAddControls">
+                <button id="veQuickPairAgentButton" onclick="focusVerifiablePairAgent()">Pair New Agent</button>
+                <button id="veQuickAddAgentButton" onclick="focusVerifiableAddAgent()">Advanced Manual Agent</button>
+                <button id="veQuickProofsButton" onclick="focusVerifiableProofs()">Proofs</button>
+                <button onclick="loadEntropy()">Refresh Status</button>
+            </div>
+            <div id="vePolicyControls">
+                <div class="entropy-checks">
+                    <label><input type="checkbox" id="veEnabled" disabled> Enabled</label>
+                    <label><input type="checkbox" id="veRequired" disabled> Required</label>
+                    <label><input type="checkbox" id="veAllowDegradedSlFallback" disabled> Allow degraded SL-only fallback</label>
+                </div>
+                <h4>TSim Default Source Fallback</h4>
+                <div class="entropy-checks">
+                    <label><input type="checkbox" id="veAllowCryptoOnlyFallback" disabled> Allow TSim primary / crypto-only degraded fallback</label>
+                </div>
+                <div class="entropy-grid">
+                    <label class="entropy-field">TSim primary source mode<select id="veServerSeedSourceMode" disabled><option value="crypto-plus-audio-preferred">Crypto + TSim audio preferred</option><option value="crypto-only">Crypto only</option><option value="audio-required">TSim audio required</option></select></label>
+                    <label class="entropy-field">TSim audio fallback<select id="veServerAudioFallbackMode" disabled><option value="progressive">Progressive: good -> usable -> weak -> crypto</option><option value="usable-only">Use usable/good audio only</option><option value="good-only">Use good audio only</option></select></label>
+                </div>
+                <div class="entropy-info">These fields are for the built-in/default TSim source. Agent audio quality below is only for external agents.</div>
+                <div class="entropy-controls">
+                    <button class="start" id="veSavePrimarySourceButton" onclick="saveVerifiablePrimarySourcePolicy()" disabled>Save TSim Default Source</button>
+                </div>
+                <h4>External Agents / Quorum</h4>
+                <div class="entropy-grid">
+                    <label class="entropy-field">Min sources<input type="number" id="veMinSources" min="1" max="16" step="1" disabled></label>
+                    <label class="entropy-field">Min external<input type="number" id="veMinExternalSources" min="0" max="16" step="1" disabled></label>
+                    <label class="entropy-field">Min agent audio quality<select id="veMinAudioQualityToCount" disabled><option value="none">None / agent OS crypto counts</option><option value="weak">Weak or better</option><option value="usable">Usable or better</option><option value="good">Good only</option></select></label>
+                    <label class="entropy-field">Max rounds<input type="number" id="veMaxRounds" min="1" max="10" step="1" disabled></label>
+                    <label class="entropy-field">Commit timeout ms<input type="number" id="veCommitTimeoutMs" min="50" max="30000" step="50" disabled></label>
+                    <label class="entropy-field">Reveal timeout ms<input type="number" id="veRevealTimeoutMs" min="50" max="30000" step="50" disabled></label>
+                </div>
+                <div class="entropy-info">TSim primary source starts with server OS crypto and can mix TSim audio entropy when enabled. Agent audio quality applies to external agents only. The crypto-only fallback checkbox allows degraded completion with the TSim primary source when full external quorum is unavailable.</div>
+                <div class="entropy-controls">
+                    <button class="start" id="veSavePolicyButton" onclick="saveVerifiablePolicy()" disabled>Save Policy</button>
+                    <button onclick="loadEntropy()">Refresh</button>
+                </div>
+            </div>
+            <div id="vePairAgent">
+                <div class="entropy-subpanel">
+                    <h3>Pair New Entropy Agent</h3>
+                    <div class="entropy-info">Recommended: create a one-time code, run the paired installer on the agent PC, and TSim registers the key automatically.</div>
+                    <div class="entropy-grid">
+                        <label class="entropy-field">Label<input type="text" id="vePairLabel" placeholder="SL laptop, room PC"></label>
+                        <label class="entropy-field">Role<select id="vePairRole"><option value="node-high">Node high-security</option><option value="sl-node-high">SL Node fallback</option><option value="browser-low">Browser/Vellum low-assurance</option></select></label>
+                        <label class="entropy-field">Expires in minutes<input type="number" id="vePairTtlMinutes" min="1" max="1440" step="1" value="10"></label>
+                    </div>
+                    <div class="entropy-controls"><button id="veCreatePairingButton" onclick="createVerifiablePairing()">Create Pairing</button></div>
+                    <div id="vePairingResult" class="entropy-info"></div>
+                    <div id="vePairings"></div>
+                </div>
+            </div>
+            <div id="veRegisterAgent">
+                <div class="entropy-subpanel">
+                    <h3>Advanced: Manual Add Entropy Agent</h3>
+                    <div class="entropy-grid">
+                        <label class="entropy-field">Agent id<input type="text" id="veNewAgentId" placeholder="entropy-pc-1"></label>
+                        <label class="entropy-field">Role<select id="veNewAgentRole"><option value="node-high">Node high-security</option><option value="sl-node-high">SL Node fallback</option><option value="browser-low">Browser/Vellum low-assurance</option></select></label>
+                        <label class="entropy-field">Public key<textarea class="entropy-key-input" id="veNewAgentKey" placeholder="-----BEGIN PUBLIC KEY-----"></textarea></label>
+                    </div>
+                    <div class="entropy-controls"><button id="veAddAgentButton" onclick="registerVerifiableAgent()">Add / Replace Agent</button></div>
+                </div>
+            </div>
+            <div class="entropy-subpanel" id="veDeployAgent">
+                <h3>Deploy Agent</h3>
+                <div class="entropy-info">Easiest path: download and run the CMD installer on the Windows PC that should contribute entropy. It downloads the current agent package from this TSim server, creates settings with this server as default when missing, repairs native audio modules, and starts the local agent GUI with an initial connect attempt. An SL/Admin must pair and enable the agent before it counts as a verified source.</div>
+                <textarea class="entropy-command-input" id="veInstallCommand" readonly onclick="this.select()"></textarea>
+                <div class="entropy-info" id="veInstallCommandHint"></div>
+                <div class="entropy-controls">
+                    <button onclick="selectVerifiableInstallCommand()">Select Command</button>
+                    <button onclick="copyVerifiableInstallCommand()">Copy Install Command</button>
+                    <a id="veDownloadCmdInstaller" href="/api/entropy/agent-install.cmd">Download CMD Installer</a>
+                    <a id="veDownloadPsInstaller" href="/api/entropy/agent-install.ps1" target="_blank">Download Installer Script</a>
+                    <a id="veDownloadZip" href="/api/entropy/agent-package.zip">Download ZIP</a>
+                </div>
+            </div>
+            <div id="veAdminHint" class="entropy-info" style="display:none"></div>
+            <div id="veAgents"></div>
+            <div class="entropy-subpanel" id="veProofsPanel">
+                <h3>Proofs</h3>
+                <div id="veProofs"></div>
+            </div>
+            <div id="veProofDetail"></div>
+            <div class="entropy-message" id="veMessage"></div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>My Games</h2>
+        <div class="create-game" id="createGameForm">
+            <input type="text" id="newGameName" placeholder="Game name" maxlength="30">
+            <select id="newGameSystem">
+                <option value="0">General</option><option value="1">D6</option><option value="2">GURPS</option>
+                <option value="3">Mutant</option><option value="4">TL</option><option value="5">B5</option>
+                <option value="6">WoD</option><option value="7">WoDv2</option><option value="8">Loop</option>
+                <option value="9">Mutant0</option><option value="10">Labyrinth</option><option value="11">SS</option>
+            </select>
+            <button type="button" onclick="return createGame(event)">Create</button>
+        </div>
+        <div id="gameList"><div class="loading">Loading...</div></div>
+    </div>
+
+    <div class="section collapsed" id="sheetSection">
+        <div class="section-header">
+            <h2>Character Sheets</h2>
+            <button type="button" class="section-toggle" id="sheetSectionToggle" onclick="return toggleSheetSection()">Show</button>
+        </div>
+        <div class="section-body hidden" id="sheetSectionBody">
+            <div id="sheetList"><div class="loading">Loading...</div></div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Starfield
+(function() {
+    var canvas = document.getElementById('starfield');
+    var ctx = canvas.getContext('2d');
+    var stars = [];
+    var NUM_STARS = 300;
+    var SPEED = 0.005;
+
+    function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function initStar(s) {
+        s.x = (Math.random() - 0.5) * 4;
+        s.y = (Math.random() - 0.5) * 4;
+        s.z = Math.random();
+        return s;
+    }
+
+    for (var i = 0; i < NUM_STARS; i++) {
+        stars.push(initStar({}));
+    }
+
+    function draw() {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        var cx = canvas.width / 2;
+        var cy = canvas.height / 2;
+
+        for (var i = 0; i < stars.length; i++) {
+            var s = stars[i];
+            s.z -= SPEED;
+            if (s.z <= 0.001) initStar(s);
+
+            var sx = (s.x / s.z) * cx + cx;
+            var sy = (s.y / s.z) * cy + cy;
+            var r = (1 - s.z) * 2;
+            var brightness = Math.floor((1 - s.z) * 255);
+
+            if (sx < 0 || sx > canvas.width || sy < 0 || sy > canvas.height) {
+                initStar(s);
+                continue;
+            }
+
+            ctx.beginPath();
+            ctx.arc(sx, sy, r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(' + brightness + ',' + brightness + ',' + (brightness + 40) + ',1)';
+            ctx.fill();
+        }
+        requestAnimationFrame(draw);
+    }
+    draw();
+})();
+</script>
+
+<script src="/sheet/4/coc/225/js/modules/vellum-storage-bootstrap.js?v=1.4.0"></script>
+<script src="/shared/operation-layer.js?v=c55a135111a6"></script>
+<script>
+var lobbyUser = '';
+var lobbyLoginUsername = '';
+var lobbyIsGM = false;
+var lobbyIsAccountGM = false;
+var lobbyBrowserTag = 'lobby_' + Date.now();
+try {
+    lobbyBrowserTag = sessionStorage.getItem('browsertag') || lobbyBrowserTag;
+    sessionStorage.setItem('browsertag', lobbyBrowserTag);
+} catch (browserTagStorageError) {}
+
+function getLobbyStorageStatus() {
+    try {
+        return window.VellumStorageBootstrap && window.VellumStorageBootstrap.getStatus
+            ? window.VellumStorageBootstrap.getStatus()
+            : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+function appendVolatileStorageMode(url) {
+    // Storage recovery is handled inside VellumOS. Encoding a transient lobby
+    // failure in the destination URL makes volatile mode impossible to leave.
+    return url;
+}
+
+(function reportLobbyStoragePressure() {
+    var status = getLobbyStorageStatus();
+    if (!status || (!status.forcedVolatile && (!status.quotaExceeded || status.writable))) return;
+    var journeyId = '';
+    try { journeyId = String(sessionStorage.getItem('tsim_journey_id_v1') || ''); } catch (e) {}
+    if (!/^[a-zA-Z0-9_-]{8,120}$/.test(journeyId)) {
+        journeyId = 'j_storage_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 12);
+    }
+    var top = Array.isArray(status.largestEntries) ? status.largestEntries.slice(0, 5) : [];
+    var detail = 'bootstrap=' + String(window.VellumStorageBootstrap.version || '') +
+        ';entries=' + Number(status.entryCount || 0) +
+        ';bytes=' + Number(status.estimatedBytes || 0) +
+        ';top=' + top.map(function(entry) {
+            return String(entry.key || '').slice(0, 60) + ':' + Number(entry.bytes || 0);
+        }).join(',');
+    fetch('/api/vellumos/journey-event', {
+        method: 'POST',
+        credentials: 'include',
+        cache: 'no-store',
+        keepalive: true,
+        headers: { 'X-TSim-Request': '1', 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            journeyId: journeyId,
+            stage: 'failed',
+            outcome: 'failed',
+            code: 'LOCAL_STORAGE_PRESSURE',
+            detail: detail.slice(0, 300)
+        })
+    }).catch(function() { return false; });
+})();
+(function persistMdvcLaunchContext() {
+    try {
+        var params = new URLSearchParams(window.location.search || '');
+        var keys = ['server', 'mdvcversion', 'clienthash', 'navn', 'room', 'room_manifest'];
+        var stored = {};
+        var hasValue = false;
+        for (var i = 0; i < keys.length; i++) {
+            var value = String(params.get(keys[i]) || '').trim();
+            if (!value) continue;
+            stored[keys[i]] = value;
+            hasValue = true;
+        }
+        if (hasValue) {
+            localStorage.setItem('coc_mdvc_launch_context', JSON.stringify(stored));
+        }
+    } catch (e) {}
+})();
+
+var SYSTEM_NAMES = ['General','D6','GURPS','Mutant','TL','B5','WoD','WoDv2','Loop','Mutant0','Labyrinth','SS'];
+var SYSTEM_VALUES = ['generelt','d6','gurps','mutant','tl','b5','wod','wodv2','loop','m0','labyrinth','ss'];
+var SHEET_SECTION_COLLAPSED_KEY = 'coc_lobby_sheet_section_collapsed';
+var VERIFIABLE_AGENT_PANEL_COLLAPSED_KEY = 'coc_lobby_verifiable_agent_panel_collapsed';
+var LAUNCH_TARGET_KEY = 'coc_login_launch_target';
+var sheetSectionLoaded = false;
+var lastVerifiableEntropyIsAdmin = false;
+
+function normalizeLaunchTarget(value) {
+    var raw = String(value || '').trim().toLowerCase();
+    return raw === 'vellumos' ? 'vellumos' : 'vtt';
+}
+
+function readLaunchTargetCookie() {
+    try {
+        var parts = String(document.cookie || '').split(';');
+        for (var i = 0; i < parts.length; i++) {
+            var pair = parts[i].trim();
+            if (pair.indexOf('coc_launch_target=') !== 0) continue;
+            return normalizeLaunchTarget(decodeURIComponent(pair.substring('coc_launch_target='.length)));
+        }
+    } catch (e) {}
+    return '';
+}
+
+function writeLaunchTargetCookie(target) {
+    var normalized = normalizeLaunchTarget(target);
+    var maxAge = 60 * 60 * 24 * 365;
+    document.cookie = 'coc_launch_target=' + encodeURIComponent(normalized) + '; Max-Age=' + maxAge + '; Path=/; SameSite=Lax';
+}
+
+function readLaunchTargetPreference() {
+    var stored = '';
+    try {
+        stored = String(localStorage.getItem(LAUNCH_TARGET_KEY) || '').trim();
+    } catch (e) {}
+    if (stored) {
+        var normalizedStored = normalizeLaunchTarget(stored);
+        writeLaunchTargetCookie(normalizedStored);
+        return normalizedStored;
+    }
+    return readLaunchTargetCookie() || 'vellumos';
+}
+
+function shouldAutoOpenVellumFromLobby() {
+    try {
+        var params = new URLSearchParams(window.location.search || '');
+        var launch = String(params.get('launch') || '').trim().toLowerCase();
+        if (launch === 'vtt' || launch === 'lobby' || params.get('stay') === '1') return false;
+        if (launch === 'vellumos') return true;
+    } catch (e) {}
+    return false;
+}
+
+function isSheetSectionCollapsed() {
+    try {
+        var raw = localStorage.getItem(SHEET_SECTION_COLLAPSED_KEY);
+        if (raw === '0') return false;
+        if (raw === '1') return true;
+    } catch (e) {}
+    return true;
+}
+
+function applySheetSectionState() {
+    var section = document.getElementById('sheetSection');
+    var body = document.getElementById('sheetSectionBody');
+    var toggle = document.getElementById('sheetSectionToggle');
+    if (!section || !body || !toggle) return;
+    var collapsed = isSheetSectionCollapsed();
+    section.classList.toggle('collapsed', collapsed);
+    body.classList.toggle('hidden', collapsed);
+    toggle.textContent = collapsed ? 'Show' : 'Hide';
+    toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    if (!collapsed && !sheetSectionLoaded) {
+        sheetSectionLoaded = true;
+        loadSheets();
+    }
+}
+
+function toggleSheetSection() {
+    var collapsed = !isSheetSectionCollapsed();
+    try {
+        localStorage.setItem(SHEET_SECTION_COLLAPSED_KEY, collapsed ? '1' : '0');
+    } catch (e) {}
+    applySheetSectionState();
+    return false;
+}
+
+function isVerifiableAgentPanelCollapsed() {
+    try {
+        var raw = localStorage.getItem(VERIFIABLE_AGENT_PANEL_COLLAPSED_KEY);
+        if (raw === '0') return false;
+        if (raw === '1') return true;
+    } catch (e) {}
+    return true;
+}
+
+function setVerifiableAgentPanelCollapsed(collapsed) {
+    try {
+        localStorage.setItem(VERIFIABLE_AGENT_PANEL_COLLAPSED_KEY, collapsed ? '1' : '0');
+    } catch (e) {}
+}
+
+function getVerifiableAgentToggleSummary(v) {
+    v = v || {};
+    var policy = v.policy || {};
+    var connected = typeof v.connectedAgentCount === 'number' ? v.connectedAgentCount : (v.connectedAgents || []).length;
+    var highConnected = typeof v.highAssuranceConnectedCount === 'number' ? v.highAssuranceConnectedCount : 0;
+    if (!v.highAssuranceConnectedCount && v.agentDetails) {
+        for (var i = 0; i < v.agentDetails.length; i++) {
+            if (v.agentDetails[i].connected && v.agentDetails[i].highAssurance) highConnected++;
+        }
+    }
+    var proofCount = (v.recentProofs || []).length;
+    var state = v.enabled ? 'enabled' : 'disabled';
+    return 'Entropy agent: ' + state + ', sources ' + connected + ', high ' + highConnected + '/' + (policy.minExternalSources || 0) + ', proofs ' + proofCount + '.';
+}
+
+function applyVerifiableAgentPanelVisibility(isAdmin, v) {
+    lastVerifiableEntropyIsAdmin = !!isAdmin;
+    var bar = document.getElementById('veAgentToggleBar');
+    var panel = document.getElementById('verifiableEntropyPanel');
+    var button = document.getElementById('veAgentToggleButton');
+    var summary = document.getElementById('veAgentToggleSummary');
+    if (!panel) return;
+    if (isAdmin) {
+        if (bar) bar.style.display = 'none';
+        panel.style.display = 'block';
+        return;
+    }
+    var collapsed = isVerifiableAgentPanelCollapsed();
+    if (bar) bar.style.display = 'flex';
+    panel.style.display = collapsed ? 'none' : 'block';
+    if (button) {
+        button.textContent = collapsed ? 'Show entropy agent / proofs' : 'Hide entropy agent / proofs';
+        button.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    }
+    if (summary) summary.textContent = getVerifiableAgentToggleSummary(v);
+}
+
+function toggleVerifiableAgentPanel() {
+    setVerifiableAgentPanelCollapsed(!isVerifiableAgentPanelCollapsed());
+    var v = (lastVerifiableEntropy && lastVerifiableEntropy.verifiable) || null;
+    applyVerifiableAgentPanelVisibility(lastVerifiableEntropyIsAdmin, v);
+    return false;
+}
+
+function readMdvcLaunchContext() {
+    var keys = ['server', 'mdvcversion', 'clienthash', 'navn', 'room', 'room_manifest'];
+    var stored = {};
+    var hasValue = false;
+    try {
+        var params = new URLSearchParams(window.location.search || '');
+        for (var i = 0; i < keys.length; i++) {
+            var currentValue = String(params.get(keys[i]) || '').trim();
+            if (!currentValue) continue;
+            stored[keys[i]] = currentValue;
+            hasValue = true;
+        }
+        if (hasValue) return stored;
+    } catch (e) {}
+    try {
+        var raw = localStorage.getItem('coc_mdvc_launch_context');
+        if (!raw) return null;
+        var parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return null;
+        for (var j = 0; j < keys.length; j++) {
+            var storedValue = String(parsed[keys[j]] || '').trim();
+            if (!storedValue) continue;
+            stored[keys[j]] = storedValue;
+            hasValue = true;
+        }
+    } catch (e2) {}
+    return hasValue ? stored : null;
+}
+
+function appendMdvcContextToUrl(url) {
+    var ctx = readMdvcLaunchContext();
+    try {
+        var target = new URL(url, window.location.href);
+        if (target.origin === window.location.origin &&
+            /^\/sheet\//i.test(target.pathname) &&
+            /\/index\.html$/i.test(target.pathname)) {
+            target.pathname = target.pathname.replace(/\/index\.html$/i, '/');
+        }
+        if (!ctx) return target.toString();
+        var keys = ['server', 'mdvcversion', 'clienthash', 'navn', 'room', 'room_manifest'];
+        for (var i = 0; i < keys.length; i++) {
+            if (!target.searchParams.has(keys[i]) && ctx[keys[i]]) {
+                target.searchParams.set(keys[i], ctx[keys[i]]);
+            }
+        }
+        return target.toString();
+    } catch (e) {
+        return url;
+    }
+}
+
+function xhrGet(url, cb, timeoutMs) {
+    var req = new XMLHttpRequest();
+    req.open('GET', url, true);
+    if (timeoutMs) req.timeout = timeoutMs;
+    req.onload = function() { cb(req.status, req.responseText); };
+    req.onerror = function() { cb(0, ''); };
+    req.ontimeout = function() { cb(0, ''); };
+    req.send();
+}
+
+function xhrPost(url, body, cb, timeoutMs) {
+    var req = new XMLHttpRequest();
+    req.open('POST', url, true);
+    req.setRequestHeader('X-TSim-Request', '1');
+    req.setRequestHeader('Content-Type', 'application/json');
+    if (timeoutMs) req.timeout = timeoutMs;
+    req.onload = function() { cb(req.status, req.responseText); };
+    req.onerror = function() { cb(0, ''); };
+    req.ontimeout = function() { cb(0, ''); };
+    req.send(JSON.stringify(body || {}));
+}
+
+function formatApiError(status, text) {
+    var parsed = null;
+    try { parsed = text ? JSON.parse(text) : null; } catch(e) {}
+    var message = parsed && parsed.error ? parsed.error : (text || status || 'request failed');
+    if (status === 401) {
+        return message + '. TSim session is expired or missing. Reload the lobby and log in as SL/GM again.';
+    }
+    if (status === 403) {
+        var s = parsed && parsed.session ? parsed.session : {};
+        var who = s.username || s.displayName || '-';
+        return message + '. Current session: ' + who + ' (admin: no). Use an SL/GM login.';
+    }
+    return message;
+}
+
+function getLobbyCommandUser() {
+    return lobbyLoginUsername || lobbyUser || 'unknown';
+}
+
+function isLobbyIdentity(value) {
+    var target = String(value || '').trim().toLowerCase();
+    if (!target) return false;
+    return target === String(lobbyLoginUsername || '').trim().toLowerCase() ||
+        target === String(lobbyUser || '').trim().toLowerCase();
+}
+
+function portUrl(port) {
+    return window.location.protocol + '//' + window.location.hostname + ':' + port;
+}
+
+function initLobby() {
+    xhrGet('/terning.html?kom=CHECKSESSION&tid=' + Date.now(), function(status, text) {
+        if (status !== 200) {
+            xhrPost('/terning.html?kom=REFRESHSESSION&tid=' + Date.now(), {}, function(refreshStatus) {
+                if (refreshStatus === 200) {
+                    window.location.href = appendMdvcContextToUrl('/lobby');
+                    return;
+                }
+                window.location.href = appendMdvcContextToUrl('/');
+            }, 8000);
+            return;
+        }
+        var parts = text.split('|');
+        lobbyUser = parts[1] || 'unknown';
+        lobbyLoginUsername = parts[4] || lobbyUser;
+        lobbyIsGM = (parts[2] === 'GM');
+        var isAccountGM = (parts[3] === '1');
+        lobbyIsAccountGM = isAccountGM;
+        document.getElementById('userInfo').textContent = lobbyLoginUsername && lobbyLoginUsername !== lobbyUser
+            ? ('Logged in as: ' + lobbyUser + ' (TSim: ' + lobbyLoginUsername + ')')
+            : ('Logged in as: ' + lobbyUser);
+
+        var isGmPort = (typeof LOBBY_IS_GM_PORT !== 'undefined') && LOBBY_IS_GM_PORT;
+        // Compute sibling port from actual browser port + configured offset
+        var cfgPlayerPort = (typeof LOBBY_PLAYER_PORT !== 'undefined') ? LOBBY_PLAYER_PORT : 18081;
+        var cfgGmPort = (typeof LOBBY_GM_PORT !== 'undefined') ? LOBBY_GM_PORT : 18082;
+        var portOffset = cfgGmPort - cfgPlayerPort; // typically 1
+        var currentPort = parseInt(window.location.port) || (window.location.protocol === 'https:' ? 443 : 80);
+        var playerPort = isGmPort ? (currentPort - portOffset) : currentPort;
+        var gmPort = isGmPort ? currentPort : (currentPort + portOffset);
+        var vellumOsUrl = appendMdvcContextToUrl('/sheet/4/coc/225/?tsim_entry=lobby');
+
+        if (shouldAutoOpenVellumFromLobby()) {
+            window.location.href = vellumOsUrl;
+            return;
+        }
+
+        // Only account-level GM gets redirected to GM lobby (not game GMs)
+        if (!isGmPort && isAccountGM) {
+            if (window.listenerOrigins && !window.listenerOrigins.admin) return;
+            window.location.href = appendMdvcContextToUrl((window.listenerOrigins ? window.listenerOrigins.admin : portUrl(gmPort)) + '/lobby?launch=vtt');
+            return;
+        }
+
+        var nav = document.getElementById('navButtons');
+        var html = '';
+        if (isGmPort) {
+            html += '<a href="/?terminal=1">GM Console</a>';
+            html += '<a href="' + escAttr(appendMdvcContextToUrl((window.listenerOrigins ? window.listenerOrigins.player : portUrl(playerPort)) + '/lobby?launch=vtt')) + '">Player Lobby</a>';
+        } else {
+            html += '<a href="/?terminal=1">Terminal</a>';
+        }
+        html += '<a href="' + escAttr(vellumOsUrl) + '">VellumOS</a>';
+        html += '<a href="#" class="secondary" onclick="return logoutLobby()">Logout</a>';
+        html += '<a href="#" class="danger" onclick="return forgetRememberedDevice()">Forget Device</a>';
+        nav.innerHTML = html;
+
+        loadGames();
+        applySheetSectionState();
+        if (isGmPort || lobbyIsGM || isAccountGM) {
+            document.getElementById('entropySection').style.display = 'block';
+            installVerifiablePolicyDirtyTracking();
+            if (isGmPort) {
+                document.getElementById('entropyControls').style.display = 'flex';
+                loadDevices();
+            }
+        } else {
+            document.getElementById('entropyCompact').style.display = 'block';
+        }
+        loadEntropy();
+    });
+}
+
+function logoutLobby() {
+    if (!confirm('Log out of the current session?\n\nThis device will stay remembered until you choose Forget Device.')) {
+        return false;
+    }
+    xhrPost('/terning.html?kom=LOGOUT&navn=' + encodeURIComponent(lobbyLoginUsername || lobbyUser || 'unknown') + '&system=generelt&browsertag=' + lobbyBrowserTag + '&tid=' + Date.now(), null, function() {
+        window.location.href = '/?loggedout=1';
+    }, 8000);
+    return false;
+}
+
+function forgetRememberedDevice() {
+    if (!confirm('Forget this device for automatic login and end the current session?')) {
+        return false;
+    }
+    xhrPost('/terning.html?kom=FORGETDEVICE&tid=' + Date.now(), {}, function(status, text) {
+        if (status !== 200 && status !== 401) {
+            alert(text || 'Failed to forget device.');
+            return;
+        }
+        xhrPost('/terning.html?kom=LOGOUT&navn=' + encodeURIComponent(lobbyLoginUsername || lobbyUser || 'unknown') + '&system=generelt&browsertag=' + lobbyBrowserTag + '&tid=' + Date.now(), null, function() {
+            window.location.href = '/?forgotdevice=1';
+        }, 8000);
+    }, 8000);
+    return false;
+}
+
+// --- Entropy GUI ---
+var entropyTimer = null;
+var lastVerifiableEntropy = null;
+var entropyStatusFailures = 0;
+var lastEntropyStatusSuccessAt = 0;
+var verifiableDashboardInFlight = false;
+var verifiableDashboardFailures = 0;
+var lastVerifiableDashboardSuccessAt = 0;
+var verifiablePolicyDirtyFields = {};
+var verifiablePolicyDirtyTrackingInstalled = false;
+var verifiableDashboardGeneration = 0;
+var pendingVerifiablePrimarySourcePolicy = null;
+var latestVerifiablePairingSecret = '';
+var verifiablePolicyControlIds = [
+    'veEnabled',
+    'veRequired',
+    'veAllowDegradedSlFallback',
+    'veAllowCryptoOnlyFallback',
+    'veServerSeedSourceMode',
+    'veServerAudioFallbackMode',
+    'veMinSources',
+    'veMinExternalSources',
+    'veMinAudioQualityToCount',
+    'veMaxRounds',
+    'veCommitTimeoutMs',
+    'veRevealTimeoutMs'
+];
+var verifiablePrimarySourcePolicyControlIds = [
+    'veAllowCryptoOnlyFallback',
+    'veServerSeedSourceMode',
+    'veServerAudioFallbackMode'
+];
+
+function installVerifiablePolicyDirtyTracking() {
+    if (verifiablePolicyDirtyTrackingInstalled) return;
+    verifiablePolicyDirtyTrackingInstalled = true;
+    verifiablePolicyControlIds.forEach(function(id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        var mark = function() {
+            verifiablePolicyDirtyFields[id] = true;
+            if (verifiablePrimarySourcePolicyControlIds.indexOf(id) !== -1) pendingVerifiablePrimarySourcePolicy = null;
+        };
+        el.addEventListener('input', mark);
+        el.addEventListener('change', mark);
+    });
+}
+
+function clearVerifiablePolicyDirty(ids) {
+    ids.forEach(function(id) { delete verifiablePolicyDirtyFields[id]; });
+}
+
+function snapshotVerifiablePolicyControls(ids) {
+    var snapshot = {};
+    ids.forEach(function(id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        snapshot[id] = el.type === 'checkbox' ? { checked: el.checked } : { value: el.value };
+    });
+    return snapshot;
+}
+
+function restoreVerifiablePolicyControls(snapshot) {
+    Object.keys(snapshot || {}).forEach(function(id) {
+        var el = document.getElementById(id);
+        var item = snapshot[id];
+        if (!el || !item) return;
+        if (Object.prototype.hasOwnProperty.call(item, 'checked')) {
+            el.checked = !!item.checked;
+        } else {
+            el.value = String(item.value);
+        }
+    });
+}
+
+function nonPrimaryVerifiablePolicyControlIds() {
+    return verifiablePolicyControlIds.filter(function(id) {
+        return verifiablePrimarySourcePolicyControlIds.indexOf(id) === -1;
+    });
+}
+
+function markVerifiablePrimarySourcePolicyDirty() {
+    verifiablePrimarySourcePolicyControlIds.forEach(function(id) {
+        verifiablePolicyDirtyFields[id] = true;
+    });
+}
+
+function setVerifiablePrimarySourcePolicyControls(policy) {
+    setChecked('veAllowCryptoOnlyFallback', !!(policy && policy.allowCryptoOnlyFallback));
+    setValue('veServerSeedSourceMode', (policy && policy.serverSeedSourceMode) || 'crypto-plus-audio-preferred');
+    setValue('veServerAudioFallbackMode', (policy && policy.serverAudioFallbackMode) || 'progressive');
+}
+
+function verifiablePrimarySourcePolicyMatches(policy, expected) {
+    if (!policy || !expected) return false;
+    return !!policy.allowCryptoOnlyFallback === !!expected.allowCryptoOnlyFallback &&
+        String(policy.serverSeedSourceMode || 'crypto-plus-audio-preferred') === String(expected.serverSeedSourceMode || 'crypto-plus-audio-preferred') &&
+        String(policy.serverAudioFallbackMode || 'progressive') === String(expected.serverAudioFallbackMode || 'progressive');
+}
+
+function isVerifiableCryptoFallbackAllowed() {
+    var v = (lastVerifiableEntropy && lastVerifiableEntropy.verifiable) || {};
+    var policy = v.policy || {};
+    return !!policy.allowCryptoOnlyFallback;
+}
+
+function isAudioCryptoFallbackAllowed(d) {
+    return !!(d && d.cryptoFallbackAllowed) || isVerifiableCryptoFallbackAllowed();
+}
+
+function setVerifiableCheckedFromServer(id, value) {
+    if (verifiablePolicyDirtyFields[id]) return;
+    setChecked(id, value);
+}
+
+function setVerifiableValueFromServer(id, value) {
+    if (verifiablePolicyDirtyFields[id]) return;
+    setValue(id, value);
+}
+
+function scheduleEntropy() {
+    if (entropyTimer) clearTimeout(entropyTimer);
+    entropyTimer = setTimeout(loadEntropy, 2000);
+}
+
+function entropyStatusAge(timestamp) {
+    if (!timestamp) return 'unknown';
+    return Math.max(1, Math.round((Date.now() - timestamp) / 1000)) + 's';
+}
+
+function markEntropyCompactDelayed() {
+    var dot = document.getElementById('ecDot');
+    var label = document.getElementById('ecLabel');
+    if (dot) dot.className = 'ec-dot yellow';
+    if (label) label.textContent = 'Entropy status delayed';
+}
+
+function showEntropyStatusFailure(status, text) {
+    entropyStatusFailures++;
+    var statusEl = document.getElementById('entropyStatus');
+    var infoEl = document.getElementById('entropyInfo');
+    if (status === 401 || status === 403) {
+        statusEl.innerHTML = '<span class="stopped">Entropy login expired</span>';
+        if (infoEl) infoEl.textContent = formatApiError(status, text);
+        updateEntropyCompact(null);
+        return;
+    }
+    if (lastEntropyStatusSuccessAt && entropyStatusFailures < 3) {
+        statusEl.innerHTML = '<span class="paused">Entropy status delayed</span>';
+        if (infoEl) infoEl.textContent = 'Displayed levels are last known; last update ' + entropyStatusAge(lastEntropyStatusSuccessAt) + ' ago.';
+        markEntropyCompactDelayed();
+        return;
+    }
+    statusEl.innerHTML = '<span class="stopped">Entropy status unavailable</span>';
+    if (infoEl) infoEl.textContent = formatApiError(status, text);
+    updateEntropyCompact(null);
+}
+
+function loadEntropy() {
+    var isGmPort = (typeof LOBBY_IS_GM_PORT !== 'undefined') && LOBBY_IS_GM_PORT;
+    xhrGet('/terning.html?kom=ENTROPY&action=statusjson&navn=' + encodeURIComponent(lobbyUser || 'SL') + '&system=generelt&browsertag=' + lobbyBrowserTag, function(status, text) {
+        if (status !== 200) {
+            showEntropyStatusFailure(status, text);
+            loadVerifiableEntropy(isGmPort);
+            scheduleEntropy();
+            return;
+        }
+        var d;
+        try { d = JSON.parse(text); } catch(e) {
+            showEntropyStatusFailure(0, 'Invalid entropy status response');
+            loadVerifiableEntropy(isGmPort);
+            scheduleEntropy();
+            return;
+        }
+        entropyStatusFailures = 0;
+        lastEntropyStatusSuccessAt = Date.now();
+
+        if (d.available === false) {
+            document.getElementById('entropyStatus').innerHTML = '<span class="stopped">Audio entropy service not available</span>';
+            document.getElementById('entropyInfo').textContent = '';
+            updateEntropyCompact(null);
+            loadVerifiableEntropy(isGmPort);
+            scheduleEntropy();
+            // No hardware — don't poll
+            return;
+        }
+
+        // Update compact player strip
+        updateEntropyCompact(d);
+
+        // Full GM view
+        var statusHtml = '';
+        if (d.captureStalled) {
+            statusHtml = '<span class="stopped">STALLED</span> - no fresh audio samples';
+            if (typeof d.sampleAgeMs === 'number') statusHtml += ' for ' + Math.max(1, Math.round(d.sampleAgeMs / 1000)) + 's';
+        } else if (d.running) {
+            statusHtml = '<span class="running">RUNNING</span>';
+            if (d.deviceName) statusHtml += ' on "' + escHtml(d.deviceName) + '"';
+            statusHtml += ' (' + d.sampleRate + ' Hz)';
+        } else {
+            statusHtml = '<span class="stopped">STOPPED</span>';
+            if (d.errorMessage) statusHtml += ' - ' + escHtml(d.errorMessage);
+        }
+        if (d.qualityGateEnabled) {
+            if (d.qualityPaused) {
+                if (isAudioCryptoFallbackAllowed(d)) {
+                    statusHtml += '<br>Quality Gate: <span class="running">AUDIO LOW - crypto fallback active</span>';
+                } else {
+                    statusHtml += '<br>Quality Gate: <span class="paused">PAUSED (poor quality)</span>';
+                }
+            } else {
+                statusHtml += '<br>Quality Gate: <span class="running">OK</span>';
+            }
+        }
+        document.getElementById('entropyStatus').innerHTML = statusHtml;
+
+        var vol = d.volumePercent || 0;
+        var noise = d.noisePercent || 0;
+        var volBar = document.getElementById('volBar');
+        var noiseBar = document.getElementById('noiseBar');
+        volBar.style.width = Math.min(vol, 100) + '%';
+        noiseBar.style.width = Math.min(noise, 100) + '%';
+        volBar.className = 'bar-fill ' + volColor(vol);
+        noiseBar.className = 'bar-fill ' + noiseColor(noise);
+
+        document.getElementById('volValue').textContent = vol + '% (avg: ' + (d.volumeAverage || 0) + '%)';
+        document.getElementById('noiseValue').textContent = noise + '%';
+
+        var bytes = d.bytesExtracted || 0;
+        var buf = d.bufferLevel || 0;
+        var info = 'Buffer: ' + formatBytes(buf) + ' | Extracted: ' + formatBytes(bytes);
+        if (d.captureStalled) info += ' | Capture: stalled';
+        if (d.meterActive) info += ' | Meter: active';
+        document.getElementById('entropyInfo').textContent = info;
+
+        var section = document.getElementById('entropySection');
+        if (d.captureStalled || (d.qualityPaused && !isAudioCryptoFallbackAllowed(d))) {
+            section.classList.add('quality-paused');
+        } else {
+            section.classList.remove('quality-paused');
+        }
+
+        loadVerifiableEntropy(isGmPort);
+        scheduleEntropy();
+    }, 8000);
+}
+
+function loadVerifiableEntropy(isGmPort) {
+    if (verifiableDashboardInFlight) return;
+    verifiableDashboardInFlight = true;
+    var generation = ++verifiableDashboardGeneration;
+    xhrGet('/api/entropy/dashboard?tid=' + Date.now(), function(status, text) {
+        verifiableDashboardInFlight = false;
+        if (generation !== verifiableDashboardGeneration) return;
+        var statusEl = document.getElementById('veStatus');
+        if (!statusEl) return;
+        if (status !== 200) {
+            verifiableDashboardFailures++;
+            if (status !== 401 && status !== 403 && lastVerifiableDashboardSuccessAt && verifiableDashboardFailures < 3) {
+                statusEl.innerHTML = '<span class="paused">Verifiable entropy status delayed</span><br><span class="entropy-info">Last update ' + escHtml(entropyStatusAge(lastVerifiableDashboardSuccessAt)) + ' ago.</span>';
+            } else {
+                statusEl.innerHTML = '<span class="stopped">Verifiable entropy unavailable</span><br><span class="entropy-info">' + escHtml(formatApiError(status, text)) + '</span>';
+                renderVerifiableAgents(null, false);
+                setVerifiableAdminControlsEnabled(false);
+                applyVerifiableAgentPanelVisibility(false, null);
+                updateEntropyCompactWithVerifiable(null);
+            }
+            return;
+        }
+        var d;
+        try { d = JSON.parse(text); } catch(e) {
+            verifiableDashboardFailures++;
+            statusEl.innerHTML = '<span class="paused">Verifiable entropy status delayed</span><br><span class="entropy-info">Invalid dashboard response.</span>';
+            return;
+        }
+        verifiableDashboardFailures = 0;
+        lastVerifiableDashboardSuccessAt = Date.now();
+        lastVerifiableEntropy = d;
+        var v = d.verifiable || {};
+        var policy = v.policy || {};
+        var entropyUiIsAdmin = !!d.isAdmin;
+        var connectedCount = typeof v.connectedAgentCount === 'number' ? v.connectedAgentCount : (v.connectedAgents || []).length;
+        var configuredCount = typeof v.configuredAgentCount === 'number' ? v.configuredAgentCount : (v.configuredAgents || []).length;
+        var highConnected = typeof v.highAssuranceConnectedCount === 'number' ? v.highAssuranceConnectedCount : 0;
+        var agentDetails = v.agentDetails || [];
+        if (!v.highAssuranceConnectedCount) {
+            for (var ai = 0; ai < agentDetails.length; ai++) {
+                if (agentDetails[ai].connected && agentDetails[ai].highAssurance) highConnected++;
+            }
+        }
+        var ok = v.enabled && highConnected >= (policy.minExternalSources || 0);
+        var statusHtml = v.enabled
+            ? '<span class="' + (ok ? 'running' : 'paused') + '">ENABLED</span>'
+            : '<span class="stopped">DISABLED</span>';
+        var primarySource = v.primarySource || {};
+        var entropySession = d.session || {};
+        var entropySessionName = entropySession.username || entropySession.displayName || '-';
+        if (entropyUiIsAdmin) {
+            statusHtml += ' | high external agents: ' + highConnected + '/' + (policy.minExternalSources || 0);
+            statusHtml += ' | connected: ' + connectedCount;
+            statusHtml += ' | configured: ' + configuredCount;
+            if (v.required) statusHtml += ' | <span class="paused">required</span>';
+            if (policy.allowDegradedSlFallback) statusHtml += ' | <span class="paused">SL fallback allowed</span>';
+            if (policy.allowCryptoOnlyFallback) statusHtml += ' | <span class="paused">TSim primary fallback allowed</span>';
+            statusHtml += ' | min agent audio: ' + escHtml(policy.minAudioQualityToCount || 'none');
+            statusHtml += '<br>Server key: <span class="entropy-key">' + escHtml(v.serverPublicKeyFingerprint || '-') + '</span>';
+            statusHtml += '<br>TSim primary source: <span class="entropy-tag good">' + escHtml(primarySource.entropySources || 'os') + '</span> <span class="entropy-info">' + escHtml(formatVerifiablePrimarySummary(primarySource)) + '</span>';
+            if (v.runtimeConfigFile) statusHtml += '<br>Runtime config: <span class="entropy-key">' + escHtml(v.runtimeConfigFile) + '</span>';
+            if (v.runtimeConfigDiagnostics) statusHtml += '<br>Persistence: <span class="' + (v.runtimeConfigDiagnostics.fileMatchesMemory ? 'running' : 'stopped') + '">' + (v.runtimeConfigDiagnostics.fileMatchesMemory ? 'saved' : 'NOT SAVED') + '</span>';
+            if (v.apiVersion) statusHtml += '<br>Entropy API: <span class="entropy-key">' + escHtml(v.apiVersion) + '</span>';
+            statusHtml += '<br>Session: ' + escHtml(entropySessionName) + ' | admin: yes';
+            statusHtml += '<br><span class="entropy-info">Policy status does not block adding agents.</span>';
+        } else {
+            statusHtml += ' | connected sources: ' + connectedCount;
+            statusHtml += ' | high external: ' + highConnected + '/' + (policy.minExternalSources || 0);
+            if (policy.allowCryptoOnlyFallback) statusHtml += ' | <span class="paused">fallback allowed</span>';
+            statusHtml += '<br>TSim primary source: <span class="entropy-tag good">' + escHtml(primarySource.entropySources || 'os') + '</span>';
+            statusHtml += '<br><span class="entropy-info">You can install the CMD agent here. An SL/Admin must pair and enable it before it counts as a verified source.</span>';
+        }
+        statusEl.innerHTML = statusHtml;
+
+        installVerifiablePolicyDirtyTracking();
+        var controls = document.getElementById('vePolicyControls');
+        if (controls) controls.style.display = entropyUiIsAdmin ? 'block' : 'none';
+        var registerPanel = document.getElementById('veRegisterAgent');
+        if (registerPanel) registerPanel.style.display = entropyUiIsAdmin ? 'block' : 'none';
+        var pairPanel = document.getElementById('vePairAgent');
+        if (pairPanel) pairPanel.style.display = entropyUiIsAdmin ? 'block' : 'none';
+        var agentsPanel = document.getElementById('veAgents');
+        if (agentsPanel) agentsPanel.style.display = entropyUiIsAdmin ? 'block' : 'none';
+        var pairQuickButton = document.getElementById('veQuickPairAgentButton');
+        if (pairQuickButton) pairQuickButton.style.display = entropyUiIsAdmin ? '' : 'none';
+        var addQuickButton = document.getElementById('veQuickAddAgentButton');
+        if (addQuickButton) addQuickButton.style.display = entropyUiIsAdmin ? '' : 'none';
+        var psInstallerLink = document.getElementById('veDownloadPsInstaller');
+        if (psInstallerLink) psInstallerLink.style.display = entropyUiIsAdmin ? '' : 'none';
+        var zipInstallerLink = document.getElementById('veDownloadZip');
+        if (zipInstallerLink) zipInstallerLink.style.display = entropyUiIsAdmin ? '' : 'none';
+        var adminHint = document.getElementById('veAdminHint');
+        if (adminHint) {
+            adminHint.style.display = entropyUiIsAdmin ? 'none' : 'block';
+            adminHint.textContent = 'Agent pairing, policy and trust controls are SL/Admin only. Current session: ' + entropySessionName + '.';
+        }
+        if (entropyUiIsAdmin) {
+            setVerifiableCheckedFromServer('veEnabled', !!v.enabled);
+            setVerifiableCheckedFromServer('veRequired', !!v.required);
+            setVerifiableCheckedFromServer('veAllowDegradedSlFallback', !!policy.allowDegradedSlFallback);
+            setVerifiableCheckedFromServer('veAllowCryptoOnlyFallback', !!policy.allowCryptoOnlyFallback);
+            setVerifiableValueFromServer('veServerSeedSourceMode', policy.serverSeedSourceMode || 'crypto-plus-audio-preferred');
+            setVerifiableValueFromServer('veServerAudioFallbackMode', policy.serverAudioFallbackMode || 'progressive');
+            if (pendingVerifiablePrimarySourcePolicy) {
+                if (verifiablePrimarySourcePolicyMatches(policy, pendingVerifiablePrimarySourcePolicy)) {
+                    pendingVerifiablePrimarySourcePolicy = null;
+                    clearVerifiablePolicyDirty(verifiablePrimarySourcePolicyControlIds);
+                } else {
+                    markVerifiablePrimarySourcePolicyDirty();
+                    setVerifiablePrimarySourcePolicyControls(pendingVerifiablePrimarySourcePolicy);
+                }
+            }
+            setVerifiableValueFromServer('veMinSources', policy.minSources || 2);
+            setVerifiableValueFromServer('veMinExternalSources', policy.minExternalSources || 1);
+            setVerifiableValueFromServer('veMinAudioQualityToCount', policy.minAudioQualityToCount || 'none');
+            setVerifiableValueFromServer('veMaxRounds', policy.maxRounds || 3);
+            setVerifiableValueFromServer('veCommitTimeoutMs', policy.commitTimeoutMs || 1000);
+            setVerifiableValueFromServer('veRevealTimeoutMs', policy.revealTimeoutMs || 1000);
+        }
+        setVerifiableAdminControlsEnabled(entropyUiIsAdmin);
+        renderVerifiableDeployCommand();
+        if (entropyUiIsAdmin) {
+            renderVerifiablePairings(v.pairings || [], entropyUiIsAdmin);
+            renderVerifiableAgents(v, entropyUiIsAdmin);
+        }
+        renderVerifiableProofs(v);
+        applyVerifiableAgentPanelVisibility(entropyUiIsAdmin, v);
+        updateEntropyCompactWithVerifiable(v);
+    }, 8000);
+}
+
+function setVerifiableAdminControlsEnabled(enabled) {
+    var ids = [
+        'veEnabled',
+        'veRequired',
+        'veAllowDegradedSlFallback',
+        'veAllowCryptoOnlyFallback',
+        'veQuickPairAgentButton',
+        'veQuickAddAgentButton',
+        'veServerSeedSourceMode',
+        'veServerAudioFallbackMode',
+        'veSavePrimarySourceButton',
+        'veMinSources',
+        'veMinExternalSources',
+        'veMinAudioQualityToCount',
+        'veMaxRounds',
+        'veCommitTimeoutMs',
+        'veRevealTimeoutMs',
+        'veSavePolicyButton',
+        'vePairLabel',
+        'vePairRole',
+        'vePairTtlMinutes',
+        'veCreatePairingButton',
+        'veNewAgentId',
+        'veNewAgentRole',
+        'veNewAgentKey',
+        'veAddAgentButton',
+    ];
+    for (var i = 0; i < ids.length; i++) {
+        var el = document.getElementById(ids[i]);
+        if (el) el.disabled = !enabled;
+    }
+}
+
+function focusVerifiableAddAgent() {
+    var panel = document.getElementById('veRegisterAgent');
+    if (panel && typeof panel.scrollIntoView === 'function') {
+        panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    var input = document.getElementById('veNewAgentId');
+    if (input && !input.disabled) input.focus();
+}
+
+function focusVerifiablePairAgent() {
+    var panel = document.getElementById('vePairAgent');
+    if (panel && typeof panel.scrollIntoView === 'function') {
+        panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    var input = document.getElementById('vePairLabel');
+    if (input && !input.disabled) input.focus();
+}
+
+function focusVerifiableProofs() {
+    var panel = document.getElementById('veProofsPanel');
+    if (panel && typeof panel.scrollIntoView === 'function') {
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+
+function buildVerifiableInstallCommand(pairingSecret) {
+    var scriptUrl = window.location.origin + '/api/entropy/agent-install.ps1' + (pairingSecret ? '?pairing=' + encodeURIComponent(pairingSecret) : '');
+    return "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$u='" + scriptUrl + "'; $f=Join-Path $env:TEMP 'install-tsim-entropy-agent.ps1'; Invoke-WebRequest -UseBasicParsing -Uri $u -OutFile $f; & powershell -NoProfile -ExecutionPolicy Bypass -File $f\"";
+}
+
+function renderVerifiableDeployCommand() {
+    var el = document.getElementById('veInstallCommand');
+    if (!el) return;
+    el.value = buildVerifiableInstallCommand(latestVerifiablePairingSecret);
+    var suffix = latestVerifiablePairingSecret ? '?pairing=' + encodeURIComponent(latestVerifiablePairingSecret) : '';
+    var links = document.querySelectorAll('#veDeployAgent a[href^="/api/entropy/agent-install."]');
+    for (var li = 0; li < links.length; li++) {
+        if (links[li].href.indexOf('agent-install.cmd') !== -1) links[li].href = '/api/entropy/agent-install.cmd' + suffix;
+        if (links[li].href.indexOf('agent-install.ps1') !== -1) links[li].href = '/api/entropy/agent-install.ps1' + suffix;
+    }
+    var hint = document.getElementById('veInstallCommandHint');
+    if (hint) {
+        var local = /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(window.location.hostname || '');
+        hint.innerHTML = local
+            ? '<span class="paused">This command uses localhost. For another PC, open this lobby with the TSim server IP/hostname first, then copy the command.</span>'
+            : 'Uses this page origin: <span class="entropy-key">' + escHtml(window.location.origin) + '</span>';
+    }
+}
+
+function selectVerifiableInstallCommand() {
+    var el = document.getElementById('veInstallCommand');
+    if (!el) return;
+    el.focus();
+    el.select();
+    setVeMessage('Command selected. Press Ctrl+C if browser clipboard is blocked.');
+}
+
+function copyVerifiableInstallCommand() {
+    var command = buildVerifiableInstallCommand(latestVerifiablePairingSecret);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(command).then(function() {
+            setVeMessage('Install command copied.');
+        }).catch(function() {
+            setVeMessage('Clipboard failed. Select the command manually.');
+        });
+        return;
+    }
+    var ta = document.createElement('textarea');
+    ta.value = command;
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+        document.execCommand('copy');
+        setVeMessage('Install command copied.');
+    } catch (e) {
+        setVeMessage('Clipboard failed. Select the command manually.');
+    }
+    ta.remove();
+}
+
+function renderVerifiablePairings(pairings, isAdmin) {
+    var container = document.getElementById('vePairings');
+    if (!container) return;
+    if (!pairings || !pairings.length) {
+        container.innerHTML = '<div class="entropy-info">No pairing sessions yet.</div>';
+        return;
+    }
+    var html = '<table class="entropy-table"><thead><tr><th>Pairing</th><th>Label / Role</th><th>Status</th><th>Claimed</th><th>Action</th></tr></thead><tbody>';
+    for (var i = 0; i < Math.min(pairings.length, 10); i++) {
+        var p = pairings[i] || {};
+        var cls = p.status === 'pending' ? 'warn' : (p.status === 'used' ? 'good' : 'bad');
+        html += '<tr><td><span class="entropy-key">' + escHtml(p.pairingId || '-') + '</span><br><span class="entropy-info">expires ' + escHtml(p.expiresAt || '-') + '</span></td>';
+        html += '<td>' + escHtml(p.label || '-') + '<br><span class="entropy-tag">' + escHtml(p.role || 'node-high') + '</span></td>';
+        html += '<td><span class="entropy-tag ' + cls + '">' + escHtml(p.status || '-') + '</span></td>';
+        html += '<td>' + escHtml(p.claimedAgentId || '-') + (p.claimedFingerprint ? '<br><span class="entropy-key">' + escHtml(p.claimedFingerprint) + '</span>' : '') + '</td><td>';
+        if (isAdmin && p.status === 'pending') html += '<button class="entropy-small-button" onclick="cancelVerifiablePairing(\'' + escAttr(p.pairingId || '') + '\')">Cancel</button>';
+        else html += '-';
+        html += '</td></tr>';
+    }
+    html += '</tbody></table>';
+    container.innerHTML = html;
+}
+
+function createVerifiablePairing() {
+    setVeMessage('Creating pairing code...');
+    xhrPost('/api/entropy/pairings', {
+        label: getValue('vePairLabel'),
+        role: getValue('vePairRole') || 'node-high',
+        ttlMinutes: getNumberValue('vePairTtlMinutes', 10)
+    }, function(status, text) {
+        if (status !== 200) {
+            setVeMessage('Create pairing failed: ' + formatApiError(status, text));
+            return;
+        }
+        var d;
+        try { d = JSON.parse(text); } catch(e) { setVeMessage('Create pairing returned invalid JSON.'); return; }
+        latestVerifiablePairingSecret = d.pairingCode || d.pairingSecret || '';
+        var install = d.install || {};
+        var result = document.getElementById('vePairingResult');
+        if (result) {
+            result.innerHTML = '<div><span class="entropy-tag good">Pairing code</span> <span class="entropy-key">' + escHtml(latestVerifiablePairingSecret) + '</span></div>' +
+                '<textarea class="entropy-command-input" readonly onclick="this.select()">' + escHtml(install.installCommand || buildVerifiableInstallCommand(latestVerifiablePairingSecret)) + '</textarea>' +
+                '<div class="entropy-controls"><a href="' + escAttr(install.cmdUrl || ('/api/entropy/agent-install.cmd?pairing=' + encodeURIComponent(latestVerifiablePairingSecret))) + '">Download Paired CMD Installer</a> ' +
+                '<a href="' + escAttr(install.psUrl || ('/api/entropy/agent-install.ps1?pairing=' + encodeURIComponent(latestVerifiablePairingSecret))) + '" target="_blank">Download Paired Script</a></div>';
+        }
+        renderVerifiableDeployCommand();
+        setVeMessage('Pairing created. Run the paired installer on the agent PC.');
+        loadEntropy();
+    });
+}
+
+function cancelVerifiablePairing(pairingId) {
+    if (!pairingId) return;
+    xhrPost('/api/entropy/pairings/' + encodeURIComponent(pairingId) + '/cancel', {}, function(status, text) {
+        if (status !== 200) {
+            setVeMessage('Cancel pairing failed: ' + formatApiError(status, text));
+            return;
+        }
+        setVeMessage('Pairing cancelled.');
+        loadEntropy();
+    });
+}
+
+function renderVerifiableAgents(v, isAdmin) {
+    var container = document.getElementById('veAgents');
+    if (!container) return;
+    if (!v) {
+        container.innerHTML = '';
+        return;
+    }
+    var agents = v.agentDetails || [];
+    if (!agents.length) {
+        container.innerHTML = '<div class="entropy-info">No entropy agents configured. Generate an agent key and add its public key to server config.</div>' + renderVerifiableRecentAuthFailures(v.recentAuthFailures || [], isAdmin);
+        return;
+    }
+    var html = '<table class="entropy-table"><thead><tr><th>Agent</th><th>Status</th><th>Role</th><th>Fingerprint</th><th>Action</th></tr></thead><tbody>';
+    for (var i = 0; i < agents.length; i++) {
+        var a = agents[i];
+        var tagClass = a.connected ? 'good' : (a.enabled ? 'warn' : 'bad');
+        var status = a.connected ? 'connected' : (a.enabled ? 'waiting' : 'disabled');
+        html += '<tr>';
+        html += '<td>' + escHtml(a.id || '') + '</td>';
+        html += '<td><span class="entropy-tag ' + tagClass + '">' + status + '</span></td>';
+        html += '<td>' + renderVerifiableAgentRole(a, isAdmin) + '<br><span class="entropy-tag ' + (a.highAssurance ? 'good' : 'warn') + '">' + escHtml(a.assurance || 'high') + '</span>' + renderVerifiableLastContribution(a.lastContribution) + '</td>';
+        html += '<td><span class="entropy-key">' + escHtml(a.fingerprint || '-') + '</span>' + renderVerifiableAgentAuthFailure(a.lastAuthFailure, isAdmin) + '</td>';
+        html += '<td>';
+        if (isAdmin) {
+            html += '<button class="entropy-small-button" onclick="setVerifiableAgentEnabled(\'' + escAttr(a.id || '') + '\',' + (!a.enabled) + ')">' + (a.enabled ? 'Disable' : 'Enable') + '</button>';
+        } else {
+            html += '-';
+        }
+        html += '</td></tr>';
+    }
+    html += '</tbody></table>';
+    html += renderVerifiableRecentAuthFailures(v.recentAuthFailures || [], isAdmin);
+    container.innerHTML = html;
+}
+
+function renderVerifiableAgentAuthFailure(failure, isAdmin) {
+    if (!failure) return '';
+    var html = '<br><span class="entropy-tag bad">Last auth failure: ' + escHtml(failure.reason || 'unknown') + '</span>';
+    if (failure.expectedFingerprint) html += '<br><span class="entropy-info">expected <span class="entropy-key">' + escHtml(failure.expectedFingerprint) + '</span></span>';
+    if (failure.receivedFingerprint) html += '<br><span class="entropy-info">received <span class="entropy-key">' + escHtml(failure.receivedFingerprint) + '</span></span>';
+    if (isAdmin && failure.receivedPublicKey) html += '<br><button class="entropy-small-button" onclick="trustVerifiableReceivedAgentKey(\'' + escAttr(failure.agentId || '') + '\')">Replace key from latest attempt</button>';
+    if (failure.at) html += '<br><span class="entropy-info">' + escHtml(failure.at) + '</span>';
+    return html;
+}
+
+function renderVerifiableLastContribution(contribution) {
+    if (!contribution) return '<br><span class="entropy-info">no roll contribution yet</span>';
+    var quality = contribution.audioQuality || 'none';
+    var tier = contribution.fallbackTier || contribution.entropySources || 'unknown';
+    var cls = quality === 'good' ? 'good' : ((quality === 'usable' || quality === 'weak') ? 'warn' : 'bad');
+    var noise = contribution.audioNoisePercent == null ? '-' : String(contribution.audioNoisePercent);
+    var avg = contribution.audioVolumeAverage == null ? '-' : String(contribution.audioVolumeAverage);
+    var paused = contribution.audioQualityPaused ? ', paused' : '';
+    return '<br><span class="entropy-tag ' + cls + '">' + escHtml(tier) + '</span> <span class="entropy-info">audio ' + escHtml(quality) + ', RMS ' + escHtml(contribution.audioRmsPercent == null ? '-' : String(contribution.audioRmsPercent)) + '%, VOLavg ' + escHtml(avg) + '%, NOISE ' + escHtml(noise) + '%' + paused + '</span>';
+}
+
+function formatVerifiablePrimarySummary(primary) {
+    primary = primary || {};
+    var policy = primary.seedPolicy || {};
+    var audio = primary.audioStatus || {};
+    return [
+        'mode ' + (policy.seedSourceMode || '-'),
+        'fallback ' + (policy.audioFallbackMode || '-'),
+        'audio ' + (primary.audioQuality || audio.audioQuality || 'none'),
+        'VOL ' + (audio.volumePercent == null ? '-' : audio.volumePercent) + '%',
+        'NOISE ' + (audio.noisePercent == null ? '-' : audio.noisePercent) + '%',
+        'buffer ' + (audio.bufferLevel == null ? '-' : audio.bufferLevel) + ' B'
+    ].join(' | ');
+}
+
+function renderVerifiableRecentAuthFailures(failures, isAdmin) {
+    if (!failures || !failures.length) return '';
+    var html = '<h4>Recent auth failures</h4><table class="entropy-table"><thead><tr><th>Agent</th><th>Reason</th><th>Fingerprints</th><th>Action</th></tr></thead><tbody>';
+    for (var i = 0; i < Math.min(5, failures.length); i++) {
+        var f = failures[i];
+        html += '<tr><td>' + escHtml(f.agentId || '-') + '<br><span class="entropy-info">' + escHtml(f.at || '') + '</span></td>';
+        html += '<td><span class="entropy-tag bad">' + escHtml(f.reason || 'unknown') + '</span></td>';
+        html += '<td>';
+        if (f.expectedFingerprint) html += 'expected <span class="entropy-key">' + escHtml(f.expectedFingerprint) + '</span><br>';
+        if (f.receivedFingerprint) html += 'received <span class="entropy-key">' + escHtml(f.receivedFingerprint) + '</span>';
+        html += '</td><td>';
+        if (isAdmin && f.receivedPublicKey) html += '<button class="entropy-small-button" onclick="trustVerifiableReceivedAgentKey(\'' + escAttr(f.agentId || '') + '\')">Replace key</button>';
+        else html += '-';
+        html += '</td></tr>';
+    }
+    html += '</tbody></table>';
+    return html;
+}
+
+function renderVerifiableAgentRole(agent, isAdmin) {
+    var role = String(agent.role || 'node-high');
+    if (!isAdmin) return escHtml(role);
+    var id = escAttr(agent.id || '');
+    var options = [
+        ['node-high', 'Node high'],
+        ['sl-node-high', 'SL Node'],
+        ['browser-low', 'Browser low']
+    ];
+    var html = '<select onchange="setVerifiableAgentRole(\'' + id + '\',this.value)">';
+    for (var i = 0; i < options.length; i++) {
+        html += '<option value="' + escAttr(options[i][0]) + '"' + (role === options[i][0] ? ' selected' : '') + '>' + escHtml(options[i][1]) + '</option>';
+    }
+    html += '</select>';
+    return html;
+}
+
+function renderVerifiableProofs(v) {
+    var container = document.getElementById('veProofs');
+    if (!container) return;
+    var proofs = (v && v.recentProofs) || [];
+    if (!proofs.length) {
+        container.innerHTML = '<div class="entropy-info">No proof log entries yet.</div>';
+        return;
+    }
+    var html = '<table class="entropy-table"><thead><tr><th>Recent proof</th><th>Status</th><th>Sources</th><th>Bytes</th><th>Action</th></tr></thead><tbody>';
+    for (var i = 0; i < Math.min(proofs.length, 5); i++) {
+        var p = proofs[i];
+        var proofView = p.proofView || (p.redacted ? 'redacted' : 'full');
+        var expressionText = p.expression || (proofView === 'redacted' ? 'Redacted proof' : '');
+        var proofKind = p.proofKind || (p.protocol === 'tsim-shake-entropy-v1' ? 'Shake to Roll' : 'Multi-source');
+        var level = p.securityLevel || p.status || '';
+        var supplemental = p.supplementalEntropy || p.protocol === 'tsim-shake-entropy-v1' || level === 'low-assurance';
+        var failed = p.status === 'failed' || level === 'failed';
+        var levelLabel = failed
+            ? level
+            : (supplemental
+                ? (level === 'verified' ? 'verified + supplemental' : (level === 'degraded' ? 'degraded + supplemental' : 'TSim + supplemental'))
+                : level);
+        var levelClass = failed ? 'bad' : (level === 'verified' ? 'good' : (supplemental ? 'info' : 'warn'));
+        html += '<tr>';
+        html += '<td><span class="entropy-key">' + escHtml(p.rollId || '') + '</span><br>' + escHtml(expressionText) + '<br><span class="entropy-info">' + escHtml(proofKind) + '</span></td>';
+        html += '<td>' + escHtml(p.status || '') + '<br><span class="entropy-tag ' + levelClass + '">' + escHtml(levelLabel) + '</span></td>';
+        html += '<td>' + escHtml(String(p.sourceCount || 0)) + ' (' + escHtml(String(p.highAssuranceExternalSourceCount || 0)) + ' high ext)</td>';
+        html += '<td>' + escHtml(String(p.byteConsumption || 0)) + '</td>';
+        html += '<td><button class="entropy-small-button" onclick="openVerifiableProof(\'' + escAttr(p.rollId || '') + '\')">Open</button></td>';
+        html += '</tr>';
+    }
+    html += '</tbody></table>';
+    container.innerHTML = html;
+}
+
+var currentVerifiableProof = null;
+var currentVerifiableProofVerification = null;
+
+function openVerifiableProof(rollId) {
+    xhrGet('/api/entropy/proofs/' + encodeURIComponent(rollId), function(status, text) {
+        if (status !== 200) {
+            setVeMessage('Could not open proof: ' + (text || status));
+            return;
+        }
+        try { currentVerifiableProof = JSON.parse(text); } catch(e) { setVeMessage('Invalid proof JSON'); return; }
+        currentVerifiableProofVerification = { pending: true };
+        renderVerifiableProofDetail(currentVerifiableProof, currentVerifiableProofVerification);
+        verifyCurrentVerifiableProof();
+    }, 8000);
+}
+
+function getProofView(proof) {
+    return proof.proofView || (proof.redacted || !proof.transcript ? 'redacted' : 'full');
+}
+
+function isShakeProof(proof) {
+    return !!proof && proof.protocol === 'tsim-shake-entropy-v1';
+}
+
+function hasSupplementalBrowserEntropy(proof) {
+    if (!proof) return false;
+    if (isShakeProof(proof) || proof.supplementalEntropy) return true;
+    var reveals = getProofValidReveals(proof);
+    for (var i = 0; i < reveals.length; i++) {
+        if (reveals[i] && (reveals[i].supplementalProtocol === 'tsim-shake-entropy-v1' || reveals[i].role === 'browser-low')) return true;
+    }
+    return false;
+}
+
+function getProofValidReveals(proof) {
+    if (proof && proof.validReveals && proof.validReveals.length) return proof.validReveals;
+    var reveals = [];
+    var rounds = (proof && proof.rounds) || [];
+    for (var i = 0; i < rounds.length; i++) {
+        var roundReveals = rounds[i].validReveals || [];
+        for (var j = 0; j < roundReveals.length; j++) reveals.push(roundReveals[j]);
+    }
+    return reveals;
+}
+
+function proofDisplayTitle(proof, verification) {
+    if (verification && verification.pending) return 'Verifying';
+    if (verification && verification.ok === false) return 'Failed';
+    if (isShakeProof(proof) && verification && verification.ok === true) return 'Integrity verified';
+    if (isShakeProof(proof) && proof.status === 'failed') return 'Roll failed';
+    if (isShakeProof(proof)) return 'Shake proof';
+    if (getProofView(proof) === 'redacted') return 'Redacted';
+    if (proof.securityLevel === 'verified' && hasSupplementalBrowserEntropy(proof)) return 'Verified + supplemental';
+    if (proof.securityLevel === 'degraded' && hasSupplementalBrowserEntropy(proof)) return 'Degraded + supplemental';
+    if (proof.securityLevel === 'degraded') return 'Degraded';
+    if (proof.securityLevel === 'verified') return 'Verified';
+    if (proof.status === 'failed') return 'Failed';
+    return 'Proof';
+}
+
+function proofDisplayClass(proof, verification) {
+    var title = proofDisplayTitle(proof, verification).toLowerCase();
+    if (title === 'verified' || title === 'integrity verified' || title === 'verified + supplemental') return 'good';
+    if (title === 'failed') return 'bad';
+    return 'warn';
+}
+
+function proofExplanation(proof, verification) {
+    var revealCount = getProofValidReveals(proof).length;
+    var externalCount = 0;
+    var seen = {};
+    var reveals = getProofValidReveals(proof);
+    for (var i = 0; i < reveals.length; i++) {
+        var sourceId = String(reveals[i].sourceId || '');
+        if (sourceId && sourceId !== 'server' && !seen[sourceId]) {
+            seen[sourceId] = true;
+            externalCount += 1;
+        }
+    }
+    if (verification && verification.pending) return isShakeProof(proof)
+        ? 'Checking the TSim and phone commitments, both one-time contributions, the derived roll stream and the signed result receipt.'
+        : 'Checking signatures, commitments and the per-roll derivation from the stored proof.';
+    if (verification && verification.ok === false) return 'The proof did not verify. See the failed checks below.';
+    if (isShakeProof(proof)) return 'The committed phone contribution was combined with the other one-time inputs used for this roll. Browser attestation affects quorum eligibility, not whether its verified bytes contribute.';
+    if (getProofView(proof) === 'redacted') return 'This verifies entropy integrity from signed commits/reveals, but hidden roll content is not shown to this user.';
+    if (proof.securityLevel === 'degraded') return 'The ordinary sources completed through an allowed fallback: ' + (proof.degradedReason || 'degraded policy') + (hasSupplementalBrowserEntropy(proof) ? '. Verified phone entropy was also added; it did not cause the fallback.' : '.');
+    if (proof.securityLevel === 'verified' && hasSupplementalBrowserEntropy(proof)) return 'The configured trusted quorum remained verified, and the committed phone contribution was added as extra entropy without replacing any ordinary source.';
+    return 'The roll used ' + revealCount + ' signed entropy reveal(s), including ' + externalCount + ' external source(s), and can be replay-verified.';
+}
+
+function proofIntegrityMeaning(proof, verification) {
+    if (verification && verification.pending) {
+        return { label: 'Checking', className: 'warn', detail: 'Cryptographic proof checks are still running.' };
+    }
+    if (verification && verification.ok === false) {
+        return { label: 'Failed', className: 'bad', detail: 'At least one stored commitment, signature, per-roll derivation or result check did not match.' };
+    }
+    if (verification && verification.ok === true) {
+        return {
+            label: 'Verified',
+            className: 'good',
+            detail: isShakeProof(proof)
+                ? 'The phone and TSim commitments, one-time contributions, derived roll stream and signed result receipt all match.'
+                : 'The stored signatures, commitments, contributions, per-roll derivation and result data match.'
+        };
+    }
+    if (proof.status === 'failed' || proof.securityLevel === 'failed') {
+        return { label: 'Failed', className: 'bad', detail: 'The roll or proof did not complete successfully.' };
+    }
+    return { label: 'Not checked', className: 'warn', detail: 'Run verification before trusting the stored receipt.' };
+}
+
+function proofEntropyContributionMeaning(proof, verification) {
+    if (verification && verification.pending) {
+        return { label: 'Checking contribution', className: 'info', detail: 'Confirming that every committed source was included when this roll stream was derived.' };
+    }
+    if (verification && verification.ok === false) {
+        return { label: 'Cannot confirm', className: 'bad', detail: 'The failed proof cannot establish which entropy contribution produced the result.' };
+    }
+    if (hasSupplementalBrowserEntropy(proof) || proof.securityLevel === 'low-assurance' || proof.assurance === 'low') {
+        return {
+            label: 'Included in roll derivation',
+            className: 'good',
+            detail: 'Committed phone bytes were included as an additional one-time input when this roll stream was derived. They do not replace or reduce any other entropy contribution.'
+        };
+    }
+    if (proof.finalSeedHash || proof.securityLevel === 'verified' || proof.securityLevel === 'degraded') {
+        return {
+            label: 'Sources combined',
+            className: 'good',
+            detail: 'The accepted one-time source contributions were combined to derive this roll\'s deterministic random stream.'
+        };
+    }
+    return { label: 'Pending', className: 'info', detail: 'No final entropy-contribution conclusion is recorded yet.' };
+}
+
+function proofSourceAttestationMeaning(proof) {
+    if (proof.securityLevel === 'verified' && hasSupplementalBrowserEntropy(proof) && !isShakeProof(proof)) {
+        return {
+            label: 'Trusted quorum + browser',
+            className: 'good',
+            detail: 'The attested sources met policy. The additional browser source is auditable but deliberately excluded from that trust count.'
+        };
+    }
+    if (proof.securityLevel === 'degraded' && hasSupplementalBrowserEntropy(proof) && !isShakeProof(proof)) {
+        return {
+            label: 'Allowed fallback + browser',
+            className: 'warn',
+            detail: 'The ordinary source set used an allowed fallback. The browser contribution was still added and did not cause or worsen that fallback.'
+        };
+    }
+    if (isShakeProof(proof) || proof.securityLevel === 'low-assurance' || proof.assurance === 'low') {
+        return {
+            label: 'Browser, not attested',
+            className: 'info',
+            detail: 'The contribution is auditable. Only the physical motion, browser integrity and device independence are not independently attested.'
+        };
+    }
+    if (proof.securityLevel === 'verified') {
+        return {
+            label: 'Trusted signed sources',
+            className: 'good',
+            detail: 'The configured policy for trusted, signed external entropy sources was met.'
+        };
+    }
+    if (proof.securityLevel === 'degraded') {
+        return {
+            label: 'Allowed fallback',
+            className: 'warn',
+            detail: 'The proof used an explicitly allowed fallback instead of the configured high-assurance quorum.'
+        };
+    }
+    if (proof.status === 'failed' || proof.securityLevel === 'failed') {
+        return { label: 'Unavailable', className: 'bad', detail: 'No successful source-assurance conclusion is available.' };
+    }
+    return { label: 'Pending', className: 'info', detail: 'The receipt has no final source-attestation conclusion yet.' };
+}
+
+function proofQuorumEligibilityMeaning(proof) {
+    if (proof.securityLevel === 'verified' && !isShakeProof(proof)) {
+        return {
+            label: 'Policy quorum met',
+            className: 'good',
+            detail: hasSupplementalBrowserEntropy(proof)
+                ? 'Trusted sources met policy without counting the browser contribution. The phone entropy is an additional plus.'
+                : 'The roll reached the external-source quorum required by its policy.'
+        };
+    }
+    if (proof.securityLevel === 'degraded' && !isShakeProof(proof)) {
+        return {
+            label: 'Fallback accepted',
+            className: 'warn',
+            detail: hasSupplementalBrowserEntropy(proof)
+                ? 'The ordinary source set used an allowed fallback; the extra browser entropy neither counts against nor repairs that quorum.'
+                : 'The configured quorum was not met, but policy allowed the roll to continue.'
+        };
+    }
+    if (isShakeProof(proof) || proof.securityLevel === 'low-assurance' || proof.assurance === 'low') {
+        return {
+            label: 'Supplemental only',
+            className: 'info',
+            detail: 'This source adds entropy but is not counted as a trusted external Node/SL quorum source. It does not subtract from the quorum or weaken other sources.'
+        };
+    }
+    if (proof.status === 'failed' || proof.securityLevel === 'failed') {
+        return { label: 'Not met', className: 'bad', detail: 'The roll did not obtain an acceptable source set.' };
+    }
+    return { label: 'Pending', className: 'info', detail: 'No final quorum decision is recorded yet.' };
+}
+
+function renderProofMeaningBoxes(proof, verification) {
+    var meanings = [
+        { title: 'Proof integrity', value: proofIntegrityMeaning(proof, verification) },
+        { title: 'Entropy contribution', value: proofEntropyContributionMeaning(proof, verification) },
+        { title: 'Source attestation', value: proofSourceAttestationMeaning(proof) },
+        { title: 'Quorum eligibility', value: proofQuorumEligibilityMeaning(proof) }
+    ];
+    var html = '';
+    for (var i = 0; i < meanings.length; i++) {
+        var meaning = meanings[i];
+        html += '<div class="entropy-proof-box"><div class="entropy-proof-label">' + escHtml(meaning.title) + '</div>';
+        html += '<span class="entropy-tag ' + meaning.value.className + '">' + escHtml(meaning.value.label) + '</span><br>';
+        html += escHtml(meaning.value.detail) + '</div>';
+    }
+    return html;
+}
+
+function renderProofResultBox(proof) {
+    var proofView = getProofView(proof);
+    if (proofView === 'redacted') {
+        return '<div class="entropy-proof-box"><div class="entropy-proof-label">Result</div><span class="entropy-tag warn">Hidden</span><br><span class="entropy-info">Roll expression and result are hidden by broadcast/privacy rules.</span></div>';
+    }
+    var transcript = proof.transcript || {};
+    var expression = transcript.displayExpression || transcript.normalizedDiceExpr || transcript.rawDiceExpr || '';
+    var player = transcript.player || transcript.loginUsername || '';
+    var result = proof.result || '';
+    return '<div class="entropy-proof-box"><div class="entropy-proof-label">Result</div>' +
+        (player ? '<strong>' + escHtml(player) + '</strong><br>' : '') +
+        (expression ? escHtml(expression) + '<br>' : '') +
+        '<span class="entropy-key">' + escHtml(result || 'No result recorded yet') + '</span></div>';
+}
+
+function revealMeetsProofAudioPolicy(reveal, proof) {
+    var min = String((proof.policy && proof.policy.minAudioQualityToCount) || 'none');
+    if (min === 'none') return true;
+    var ranks = { none: 0, weak: 1, usable: 2, good: 3 };
+    var quality = String(reveal.audioQuality || 'none');
+    return (ranks[quality] || 0) >= (ranks[min] || 0);
+}
+
+function renderProofSources(proof) {
+    var reveals = getProofValidReveals(proof);
+    var bySource = {};
+    for (var i = 0; i < reveals.length; i++) {
+        var sourceId = String(reveals[i].sourceId || 'unknown');
+        if (!bySource[sourceId]) bySource[sourceId] = { reveal: reveals[i], count: 0 };
+        bySource[sourceId].reveal = reveals[i];
+        bySource[sourceId].count += 1;
+    }
+    var ids = Object.keys(bySource).sort(function(a, b) {
+        if (a === 'server') return -1;
+        if (b === 'server') return 1;
+        return a.localeCompare(b);
+    });
+    if (!ids.length) return '<div class="entropy-info">No valid source reveals in this proof.</div>';
+    var html = '<div class="entropy-proof-sources">';
+    for (var j = 0; j < ids.length; j++) {
+        var item = bySource[ids[j]];
+        var reveal = item.reveal || {};
+        var role = reveal.role || (ids[j] === 'server' ? 'server' : 'agent');
+        var assurance = reveal.assurance || (ids[j] === 'server' ? 'high' : '');
+        var quorumText = ids[j] === 'server'
+            ? 'TSim source'
+            : (assurance === 'high' && role !== 'browser-low' && revealMeetsProofAudioPolicy(reveal, proof) ? 'quorum source' : 'supplemental entropy');
+        var attestationText = assurance === 'low' ? 'browser, not attested' : (assurance || '-');
+        var sourceLabel = ids[j] === 'server' ? 'TSim server' : (ids[j] === 'shake-browser' ? 'Phone browser' : ids[j]);
+        html += '<div class="entropy-proof-source"><strong>' + escHtml(sourceLabel) + '</strong> ';
+        html += '<span class="entropy-tag ' + (quorumText === 'supplemental entropy' ? 'info' : 'good') + '">' + escHtml(quorumText) + '</span><br>';
+        html += 'Role: ' + escHtml(role) + ' | source attestation: ' + escHtml(attestationText) + ' | reveal rounds: ' + escHtml(String(item.count)) + '<br>';
+        var audioBits = [];
+        if (reveal.audioRmsPercent !== undefined && reveal.audioRmsPercent !== null) audioBits.push('RMS ' + escHtml(String(reveal.audioRmsPercent)) + '%');
+        if (reveal.audioVolumeAverage !== undefined && reveal.audioVolumeAverage !== null) audioBits.push('VOLavg ' + escHtml(String(reveal.audioVolumeAverage)) + '%');
+        if (reveal.audioNoisePercent !== undefined && reveal.audioNoisePercent !== null) audioBits.push('NOISE ' + escHtml(String(reveal.audioNoisePercent)) + '%');
+        if (reveal.audioQualityPaused === true) audioBits.push('paused');
+        html += 'Seed tier: ' + escHtml(reveal.fallbackTier || reveal.entropySources || '-') + ' | audio: ' + escHtml(reveal.audioQuality || '-') + (audioBits.length ? ' (' + audioBits.join(', ') + ')' : '') + '<br>';
+        html += '<span class="entropy-key">' + escHtml(reveal.sourceFingerprint || '') + '</span></div>';
+    }
+    html += '</div>';
+    return html;
+}
+
+function renderProofChecks(verification) {
+    var checks = [];
+    if (verification && verification.pending) {
+        checks = [{ label: 'Verification running', status: 'warn', detail: 'Waiting for /api/entropy/verify.' }];
+    } else if (verification && verification.checks && verification.checks.length) {
+        checks = verification.checks;
+    } else {
+        checks = [{ label: 'Verification not run', status: 'warn', detail: 'Open or press Verify to check this proof.' }];
+    }
+    var html = '';
+    for (var i = 0; i < checks.length; i++) {
+        var check = checks[i] || {};
+        var status = check.status || 'warn';
+        var mark = status === 'pass' ? 'OK' : (status === 'fail' ? '!' : '?');
+        html += '<div class="entropy-proof-check ' + escAttr(status) + '"><div class="mark">' + mark + '</div><div><strong>' + escHtml(check.label || check.id || 'Check') + '</strong>';
+        if (check.detail) html += '<div class="detail">' + escHtml(check.detail) + '</div>';
+        html += '</div></div>';
+    }
+    if (verification && verification.errors && verification.errors.length) {
+        html += '<pre>' + escHtml(verification.errors.join('\n')) + '</pre>';
+    }
+    return html;
+}
+
+function currentProofAssurance(proof, verification) {
+    var verificationPending = !!(verification && verification.pending);
+    if (verification && verification.ok === false) {
+        return {
+            status: 'fail',
+            label: 'This receipt: verification failed',
+            detail: 'A failed integrity check overrides the recorded assurance label. Do not treat this receipt as valid.'
+        };
+    }
+    if (proof.status === 'failed' || proof.securityLevel === 'failed') {
+        return {
+            status: 'fail',
+            label: 'This receipt: Failed',
+            detail: 'The roll or proof did not complete successfully. Read the failed checks below for the exact cause.'
+        };
+    }
+    var supplemental = hasSupplementalBrowserEntropy(proof);
+    if (proof.securityLevel === 'verified' && supplemental && !isShakeProof(proof)) {
+        return {
+            status: verificationPending ? 'warn' : 'pass',
+            label: verificationPending
+                ? 'This receipt: Verified quorum + extra entropy (checking)'
+                : (verification && verification.ok === true
+                    ? 'This receipt: Verified quorum + supplemental browser entropy'
+                    : 'This receipt: Quorum + supplemental entropy recorded (not checked)'),
+            detail: 'The trusted quorum is evaluated without the browser. The verified phone contribution is then included as an independent extra input in this roll\'s derivation.'
+        };
+    }
+    if (proof.securityLevel === 'degraded' && supplemental && !isShakeProof(proof)) {
+        return {
+            status: 'warn',
+            label: 'This receipt: Verified fallback + supplemental browser entropy',
+            detail: 'The ordinary sources used an allowed fallback. Phone entropy was added on top and did not lower the base assurance.'
+        };
+    }
+    if (isShakeProof(proof) || proof.securityLevel === 'low-assurance' || proof.assurance === 'low') {
+        var verified = !!(verification && verification.ok === true);
+        return {
+            status: verified ? 'pass' : 'info',
+            label: verificationPending
+                ? 'This receipt: Supplemental browser entropy (checking)'
+                : (verified
+                    ? 'This receipt: TSim + verified supplemental browser entropy'
+                    : 'This receipt: Supplemental browser entropy (not checked)'),
+            detail: verificationPending
+                ? 'Integrity verification is still running. The phone contribution is recorded as additional entropy.'
+                : 'The phone contribution is included in addition to the ordinary one-time inputs for this roll. Browser attestation controls quorum eligibility only; it does not turn the extra entropy into a negative.'
+        };
+    }
+    if (proof.securityLevel === 'verified') {
+        return {
+            status: verificationPending ? 'warn' : 'pass',
+            label: verificationPending
+                ? 'This receipt: Quorum proof (checking)'
+                : (verification && verification.ok === true ? 'This receipt: Verified quorum' : 'This receipt: Quorum recorded (not checked)'),
+            detail: verificationPending
+                ? 'The receipt records a verified quorum, but its integrity checks are still running.'
+                : 'The configured high-assurance external-source quorum was met and the receipt passed its integrity checks.'
+        };
+    }
+    if (proof.securityLevel === 'degraded') {
+        return {
+            status: 'warn',
+            label: 'This receipt: Degraded',
+            detail: 'An allowed fallback completed this roll. Its proof may still be internally valid, but its source assurance is weaker than the configured quorum.'
+        };
+    }
+    return {
+        status: 'warn',
+        label: 'This receipt: Pending or unknown',
+        detail: 'No final assurance level is recorded yet. Wait for verification and inspect the checks below.'
+    };
+}
+
+function renderProofAssuranceGuide(proof, verification) {
+    var current = currentProofAssurance(proof, verification);
+    var levels = [
+        {
+            mark: 'V',
+            status: 'pass',
+            label: 'Verified quorum',
+            detail: 'Base assurance: the configured high-assurance external-source quorum was met. A registered, signed Node/SL source counts only when its role and quality satisfy policy.'
+        },
+        {
+            mark: 'D',
+            status: 'warn',
+            label: 'Verified fallback (degraded)',
+            detail: 'Base assurance: an explicitly allowed fallback completed the roll without the configured quorum. This describes the ordinary source set.'
+        },
+        {
+            mark: '+',
+            status: 'info',
+            label: 'Additional browser entropy (+)',
+            detail: 'This is an add-on, not a lower grade. The committed browser bytes are included with the other one-time roll inputs and cannot weaken their entropy; missing device attestation only excludes them from the quorum count.'
+        },
+        {
+            mark: '!',
+            status: 'fail',
+            label: 'Failed verification',
+            detail: 'The roll did not complete, or proof verification found inconsistent data. The failed checks identify what did not match.'
+        }
+    ];
+    var html = '<div class="entropy-proof-card"><div class="entropy-proof-title">How to read entropy and trust</div>';
+    html += '<div class="entropy-info">Read the base assurance and the + source separately. Adding a verified supplemental source never changes Verified to Degraded. Attestation only determines whether that source may count toward the trusted external quorum.</div>';
+    for (var i = 0; i < levels.length; i++) {
+        var level = levels[i];
+        html += '<div class="entropy-proof-check ' + level.status + '"><div class="mark">' + level.mark + '</div><div><strong>' + escHtml(level.label) + '</strong><div class="detail">' + escHtml(level.detail) + '</div></div></div>';
+    }
+    html += '<div class="entropy-proof-check ' + current.status + '"><div class="mark">&gt;</div><div><strong>' + escHtml(current.label) + '</strong><div class="detail">' + escHtml(current.detail) + '</div></div></div>';
+    return html + '</div>';
+}
+
+function renderProofKeyBox(label, value) {
+    if (!value) return '';
+    return '<div class="entropy-proof-box"><div class="entropy-proof-label">' + escHtml(label) + '</div><span class="entropy-key">' + escHtml(value) + '</span><br>' +
+        '<button class="entropy-small-button" onclick="copyVerifiableProofValue(\'' + escAttr(String(value)) + '\', \'' + escAttr(label) + '\')">Copy</button></div>';
+}
+
+function renderVerifiableProofDetail(proof, verification) {
+    var el = document.getElementById('veProofDetail');
+    if (!el || !proof) return;
+    var title = proofDisplayTitle(proof, verification);
+    var cardClass = proofDisplayClass(proof, verification);
+    var chainHash = (proof.chain && (proof.chain.entryHash || proof.chain.hash)) || proof.chainEntryHash || '';
+    var html = '<div class="entropy-subpanel"><h3>' + (isShakeProof(proof) ? 'Shake to Roll Receipt' : 'Proof Receipt') + '</h3>';
+    html += '<div class="entropy-proof-card ' + cardClass + '"><div class="entropy-proof-title"><span class="entropy-tag ' + cardClass + '">' + escHtml(title) + '</span><span class="entropy-key">' + escHtml(proof.rollId || '') + '</span></div>';
+    html += '<div class="entropy-info">' + escHtml(proofExplanation(proof, verification)) + '</div></div>';
+    html += '<div class="entropy-proof-grid">';
+    html += renderProofResultBox(proof);
+    html += renderProofMeaningBoxes(proof, verification);
+    html += renderProofKeyBox('rollId', proof.rollId || '');
+    html += renderProofKeyBox('requestHash', proof.transcriptHash || '');
+    html += renderProofKeyBox('One-time roll derivation hash', proof.finalSeedHash || '');
+    html += renderProofKeyBox('chainHash', chainHash);
+    html += '</div>';
+    html += renderProofAssuranceGuide(proof, verification);
+    html += '<div class="entropy-proof-card"><div class="entropy-proof-title">What was verified</div>' + renderProofChecks(verification) + '</div>';
+    html += '<div class="entropy-proof-card"><div class="entropy-proof-title">Sources</div>' + renderProofSources(proof) + '</div>';
+    html += '<div class="entropy-controls"><button onclick="verifyCurrentVerifiableProof()">Verify again</button></div>';
+    html += '<details class="entropy-proof-advanced"><summary>Advanced proof data</summary><div class="entropy-controls">';
+    html += '<button onclick="copyCurrentVerifiableProof()">Copy JSON</button>';
+    html += '<button onclick="downloadCurrentVerifiableProof()">Download JSON</button>';
+    html += '</div><pre>' + escHtml(JSON.stringify(currentVerifiableProof, null, 2)) + '</pre></details></div>';
+    el.innerHTML = html;
+}
+
+function verifyCurrentVerifiableProof() {
+    if (!currentVerifiableProof) return;
+    currentVerifiableProofVerification = { pending: true };
+    renderVerifiableProofDetail(currentVerifiableProof, currentVerifiableProofVerification);
+    xhrPost('/api/entropy/verify', currentVerifiableProof, function(status, text) {
+        if (status !== 200) {
+            currentVerifiableProofVerification = { ok: false, errors: ['Verify failed: ' + (text || status)], checks: [{ label: 'Verification request', status: 'fail', detail: text || String(status) }] };
+            renderVerifiableProofDetail(currentVerifiableProof, currentVerifiableProofVerification);
+            setVeMessage('Verify failed: ' + (text || status));
+            return;
+        }
+        var result;
+        try { result = JSON.parse(text); } catch(e) {
+            currentVerifiableProofVerification = { ok: false, errors: ['Invalid verify JSON'], checks: [{ label: 'Verification response', status: 'fail', detail: 'The server returned invalid JSON.' }] };
+            renderVerifiableProofDetail(currentVerifiableProof, currentVerifiableProofVerification);
+            setVeMessage('Invalid verify JSON');
+            return;
+        }
+        currentVerifiableProofVerification = result;
+        renderVerifiableProofDetail(currentVerifiableProof, currentVerifiableProofVerification);
+    }, 8000);
+}
+
+function copyVerifiableProofValue(value, label) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(String(value || '')).then(function(){ setVeMessage(label + ' copied.'); }).catch(function(){ setVeMessage('Clipboard failed.'); });
+    } else {
+        setVeMessage('Clipboard API unavailable.');
+    }
+}
+
+function copyCurrentVerifiableProof() {
+    if (!currentVerifiableProof) return;
+    var text = JSON.stringify(currentVerifiableProof, null, 2);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function(){ setVeMessage('Proof copied.'); }).catch(function(){ setVeMessage('Clipboard failed.'); });
+    } else {
+        setVeMessage('Clipboard API unavailable.');
+    }
+}
+
+function downloadCurrentVerifiableProof() {
+    if (!currentVerifiableProof) return;
+    var blob = new Blob([JSON.stringify(currentVerifiableProof, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'tsim-entropy-proof-' + (currentVerifiableProof.rollId || 'roll') + '.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 0);
+}
+
+function updateEntropyCompactWithVerifiable(v) {
+    var label = document.getElementById('ecLabel');
+    if (!label || !v) return;
+    var policy = v.policy || {};
+    if (policy.allowCryptoOnlyFallback && label.textContent === 'Entropy paused') {
+        label.textContent = 'Audio low; fallback';
+    }
+    if (!v.enabled) {
+        label.textContent = label.textContent + ' | VE off';
+        return;
+    }
+    var connected = typeof v.connectedAgentCount === 'number' ? v.connectedAgentCount : (v.connectedAgents || []).length;
+    var needed = policy.minExternalSources || 0;
+    label.textContent = label.textContent + ' | VE ' + connected + '/' + needed;
+}
+
+function saveVerifiablePolicy() {
+    var body = {
+        enabled: getChecked('veEnabled'),
+        required: getChecked('veRequired'),
+        allowDegradedSlFallback: getChecked('veAllowDegradedSlFallback'),
+        allowCryptoOnlyFallback: getChecked('veAllowCryptoOnlyFallback'),
+        serverSeedSourceMode: getValue('veServerSeedSourceMode') || 'crypto-plus-audio-preferred',
+        serverAudioFallbackMode: getValue('veServerAudioFallbackMode') || 'progressive',
+        minSources: getNumberValue('veMinSources', 2),
+        minExternalSources: getNumberValue('veMinExternalSources', 1),
+        minAudioQualityToCount: getValue('veMinAudioQualityToCount') || 'none',
+        maxRounds: getNumberValue('veMaxRounds', 3),
+        commitTimeoutMs: getNumberValue('veCommitTimeoutMs', 1000),
+        revealTimeoutMs: getNumberValue('veRevealTimeoutMs', 1000)
+    };
+    setVeMessage('Saving policy...');
+    verifiableDashboardGeneration++;
+    xhrPost('/api/entropy/policy', body, function(status, text) {
+        if (status !== 200) {
+            setVeMessage('Save failed: ' + formatApiError(status, text));
+            return;
+        }
+        try {
+            if (lastVerifiableEntropy) lastVerifiableEntropy.verifiable = JSON.parse(text);
+        } catch(e) {}
+        setVeMessage('Policy saved.');
+        clearVerifiablePolicyDirty([
+            'veEnabled',
+            'veRequired',
+            'veAllowDegradedSlFallback',
+            'veAllowCryptoOnlyFallback',
+            'veServerSeedSourceMode',
+            'veServerAudioFallbackMode',
+            'veMinSources',
+            'veMinExternalSources',
+            'veMinAudioQualityToCount',
+            'veMaxRounds',
+            'veCommitTimeoutMs',
+            'veRevealTimeoutMs'
+        ]);
+        loadEntropy();
+    }, 8000);
+}
+
+function saveVerifiablePrimarySourcePolicy() {
+    var preservedNonPrimaryControls = snapshotVerifiablePolicyControls(nonPrimaryVerifiablePolicyControlIds());
+    var body = {
+        allowCryptoOnlyFallback: getChecked('veAllowCryptoOnlyFallback'),
+        serverSeedSourceMode: getValue('veServerSeedSourceMode') || 'crypto-plus-audio-preferred',
+        serverAudioFallbackMode: getValue('veServerAudioFallbackMode') || 'progressive'
+    };
+    pendingVerifiablePrimarySourcePolicy = body;
+    markVerifiablePrimarySourcePolicyDirty();
+    setVeMessage('Saving TSim default source...');
+    verifiableDashboardGeneration++;
+    xhrPost('/api/entropy/primary-source-policy', body, function(status, text) {
+        if (status !== 200) {
+            setVeMessage('Default source save failed: ' + formatApiError(status, text));
+            return;
+        }
+        try {
+            if (lastVerifiableEntropy) lastVerifiableEntropy.verifiable = JSON.parse(text);
+        } catch(e) {}
+        var savedPolicy = lastVerifiableEntropy && lastVerifiableEntropy.verifiable && lastVerifiableEntropy.verifiable.policy;
+        restoreVerifiablePolicyControls(preservedNonPrimaryControls);
+        setVerifiablePrimarySourcePolicyControls(body);
+        if (verifiablePrimarySourcePolicyMatches(savedPolicy, body)) {
+            pendingVerifiablePrimarySourcePolicy = null;
+            clearVerifiablePolicyDirty(verifiablePrimarySourcePolicyControlIds);
+            setVeMessage('TSim default source saved.');
+        } else {
+            markVerifiablePrimarySourcePolicyDirty();
+            setVeMessage('TSim default source save was not confirmed by server. Keeping local values.');
+        }
+    }, 8000);
+}
+
+function setVerifiableAgentEnabled(agentId, enabled) {
+    setVeMessage((enabled ? 'Enabling ' : 'Disabling ') + agentId + '...');
+    xhrPost('/api/entropy/agents/' + encodeURIComponent(agentId), { enabled: enabled }, function(status, text) {
+        if (status !== 200) {
+            setVeMessage('Agent update failed: ' + formatApiError(status, text));
+            return;
+        }
+        setVeMessage('Agent updated.');
+        loadEntropy();
+    }, 8000);
+}
+
+function setVerifiableAgentRole(agentId, role) {
+    setVeMessage('Updating ' + agentId + ' role...');
+    xhrPost('/api/entropy/agents/' + encodeURIComponent(agentId), { role: role }, function(status, text) {
+        if (status !== 200) {
+            setVeMessage('Agent update failed: ' + formatApiError(status, text));
+            return;
+        }
+        setVeMessage('Agent updated.');
+        loadEntropy();
+    }, 8000);
+}
+
+function findVerifiableReceivedPublicKey(agentId) {
+    var v = lastVerifiableEntropy || {};
+    var agents = v.agentDetails || [];
+    for (var i = 0; i < agents.length; i++) {
+        var f = agents[i].lastAuthFailure;
+        if (f && f.agentId === agentId && f.receivedPublicKey) return f.receivedPublicKey;
+    }
+    var failures = v.recentAuthFailures || [];
+    for (var j = 0; j < failures.length; j++) {
+        if (failures[j] && failures[j].agentId === agentId && failures[j].receivedPublicKey) return failures[j].receivedPublicKey;
+    }
+    return '';
+}
+
+function hasVerifiableConfiguredAgent(agentId) {
+    var agents = (lastVerifiableEntropy && lastVerifiableEntropy.agentDetails) || [];
+    for (var i = 0; i < agents.length; i++) {
+        if (agents[i].id === agentId) return true;
+    }
+    return false;
+}
+
+function trustVerifiableReceivedAgentKey(agentId) {
+    if (!agentId) {
+        setVeMessage('Missing agent id.');
+        return;
+    }
+    setVeMessage('Replacing key for ' + agentId + ' from latest auth attempt...');
+    xhrPost('/api/entropy/agents/' + encodeURIComponent(agentId) + '/trust-received', { role: 'node-high' }, function(status, text) {
+        if (status !== 200) {
+            setVeMessage('Trust key failed: ' + formatApiError(status, text));
+            return;
+        }
+        setVeMessage('Agent key replaced. Use Connect if the agent was stopped.');
+        loadEntropy();
+    }, 8000);
+}
+
+function registerVerifiableAgent() {
+    var id = document.getElementById('veNewAgentId').value;
+    var role = document.getElementById('veNewAgentRole').value;
+    var publicKey = document.getElementById('veNewAgentKey').value;
+    setVeMessage('Adding/replacing agent...');
+    xhrPost('/api/entropy/agents', { id: id, publicKey: publicKey, role: role, enabled: true }, function(status, text) {
+        if (status !== 200) {
+            setVeMessage('Add agent failed: ' + formatApiError(status, text));
+            return;
+        }
+        document.getElementById('veNewAgentId').value = '';
+        document.getElementById('veNewAgentKey').value = '';
+        setVeMessage('Agent added/replaced.');
+        loadEntropy();
+    }, 8000);
+}
+
+function setVeMessage(text) {
+    var el = document.getElementById('veMessage');
+    if (el) el.textContent = text || '';
+}
+
+function setChecked(id, value) {
+    var el = document.getElementById(id);
+    if (el) el.checked = !!value;
+}
+
+function getChecked(id) {
+    var el = document.getElementById(id);
+    return !!(el && el.checked);
+}
+
+function setValue(id, value) {
+    var el = document.getElementById(id);
+    if (el) el.value = String(value);
+}
+
+function getValue(id) {
+    var el = document.getElementById(id);
+    return el ? String(el.value || '') : '';
+}
+
+function getNumberValue(id, fallback) {
+    var el = document.getElementById(id);
+    var value = el ? Number(el.value) : NaN;
+    return isFinite(value) ? value : fallback;
+}
+
+function updateEntropyCompact(d) {
+    var dot = document.getElementById('ecDot');
+    var label = document.getElementById('ecLabel');
+    var vBar = document.getElementById('ecVolBar');
+    var nBar = document.getElementById('ecNoiseBar');
+    var vPct = document.getElementById('ecVolPct');
+    var nPct = document.getElementById('ecNoisePct');
+    if (!dot) return;
+    if (!d) {
+        dot.className = 'ec-dot off';
+        label.textContent = 'Entropy offline';
+        vBar.style.width = '0%'; nBar.style.width = '0%';
+        vPct.textContent = '-'; nPct.textContent = '-';
+        return;
+    }
+    var vol = d.volumePercent || 0;
+    var noise = d.noisePercent || 0;
+    if (d.captureStalled) {
+        dot.className = 'ec-dot red';
+        label.textContent = 'Audio capture stalled';
+    } else if (!d.running) {
+        dot.className = 'ec-dot red';
+        label.textContent = 'Entropy stopped';
+    } else if (d.qualityPaused) {
+        dot.className = 'ec-dot yellow';
+        label.textContent = isAudioCryptoFallbackAllowed(d) ? 'Audio low; fallback' : 'Entropy paused';
+    } else {
+        dot.className = 'ec-dot green';
+        label.textContent = 'Entropy';
+    }
+    vBar.style.width = Math.min(vol, 100) + '%';
+    vBar.style.background = volColor(vol) === 'green' ? '#4caf50' : volColor(vol) === 'yellow' ? '#cc9900' : '#e53935';
+    nBar.style.width = Math.min(noise, 100) + '%';
+    nBar.style.background = noiseColor(noise) === 'green' ? '#4caf50' : noiseColor(noise) === 'yellow' ? '#cc9900' : '#e53935';
+    vPct.textContent = vol + '%';
+    nPct.textContent = noise + '%';
+}
+
+function volColor(v) {
+    if (v < 50 || v > 90) return 'red';
+    return 'green';
+}
+
+function noiseColor(n) {
+    if (n < 50) return 'red';
+    if (n < 80) return 'yellow';
+    return 'green';
+}
+
+function formatBytes(b) {
+    if (b < 1024) return b + ' B';
+    if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+    return (b / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+function loadDevices() {
+    xhrGet('/terning.html?kom=ENTROPY&action=devicesjson&navn=SL&system=generelt&browsertag=' + lobbyBrowserTag, function(status, text) {
+        if (status !== 200) return;
+        var devices;
+        try { devices = JSON.parse(text); } catch(e) { return; }
+        var sel = document.getElementById('entropyDevice');
+        sel.innerHTML = '<option value="-1">Default device</option>';
+        for (var i = 0; i < devices.length; i++) {
+            var d = devices[i];
+            var opt = document.createElement('option');
+            opt.value = d.id;
+            opt.textContent = '[' + d.id + '] ' + d.name + ' (' + d.channels + ' ch)';
+            sel.appendChild(opt);
+        }
+    });
+}
+
+function entropyStart() {
+    var device = document.getElementById('entropyDevice').value;
+    var url = '/terning.html?kom=ENTROPY&action=start&navn=SL&system=generelt&browsertag=' + lobbyBrowserTag;
+    if (device !== '-1') url += '&device=' + encodeURIComponent(device);
+    xhrPost(url, null, function() {
+        setTimeout(loadEntropy, 1000);
+    });
+}
+
+function entropyStop() {
+    xhrPost('/terning.html?kom=ENTROPY&action=stop&navn=SL&system=generelt&browsertag=' + lobbyBrowserTag, null, function() {
+        setTimeout(loadEntropy, 500);
+    });
+}
+
+function entropyResetAvg() {
+    xhrPost('/terning.html?kom=ENTROPY&action=resetavg&navn=SL&system=generelt&browsertag=' + lobbyBrowserTag, null, function() {
+        setTimeout(loadEntropy, 500);
+    });
+}
+
+// Pause polling when tab is hidden, resume when visible
+document.addEventListener('visibilitychange', function() {
+    if (document.hidden) {
+        if (entropyTimer) { clearTimeout(entropyTimer); entropyTimer = null; }
+    } else {
+        if (!entropyTimer) loadEntropy();
+    }
+});
+
+// --- Games & Sheets ---
+
+function loadGames() {
+    var container = document.getElementById('gameList');
+    xhrGet('/terning.html?kom=GAMELIST&navn=' + encodeURIComponent(getLobbyCommandUser()) + '&system=generelt&browsertag=' + lobbyBrowserTag, function(status, text) {
+        if (status !== 200 || !text.trim()) {
+            container.innerHTML = '<div class="empty">No games registered.</div>';
+            return;
+        }
+        var lines = text.trim().split('\n').filter(function(l) { return l.trim().length > 0; });
+        if (lines.length === 0) {
+            container.innerHTML = '<div class="empty">No games registered.</div>';
+            return;
+        }
+        // Parse games then probe for PWA sheets before rendering
+        var gameData = [];
+        for (var i = 0; i < lines.length; i++) {
+            var parts = lines[i].split('|');
+            gameData.push({
+                name: parts[0] || '',
+                role: parts[1] || '',
+                sysNum: parseInt(parts[2]) || 0,
+                playerCount: parts[3] || '0',
+                entered: parts[4] || '',
+                sheetUrl: parts[5] || '',
+                sheetProtect: parts[6] || '',
+                sheetIndexUrl: ''
+            });
+        }
+        probeGameSheets(container, gameData);
+    });
+}
+
+function probeGameSheets(container, games) {
+    // Find games with sheet URLs that might have index.html
+    var toProbe = [];
+    for (var i = 0; i < games.length; i++) {
+        var g = games[i];
+        if (!g.sheetUrl) continue;
+        // External URLs (http/https) — navigate directly
+        if (/^https?:\/\//i.test(g.sheetUrl)) {
+            g.sheetIndexUrl = g.sheetUrl;
+        // Catalog sheets (.z* files like sheet/4/coc/104/sheet.zall) — probe for PWA index.html
+        } else if (/\.z(all|txt|js|html|css|token)$/i.test(g.sheetUrl)) {
+            toProbe.push(g);
+        // Any other path (relative link entered by GM) — use as direct navigation target
+        } else {
+            g.sheetIndexUrl = g.sheetUrl.charAt(0) === '/' ? g.sheetUrl : '/' + g.sheetUrl;
+        }
+    }
+    if (toProbe.length === 0) { renderGames(container, games); return; }
+    var probing = toProbe.length;
+    var rendered = false;
+    function done() { probing--; if (probing <= 0 && !rendered) { rendered = true; renderGames(container, games); } }
+    // Safety: render after 3s even if probes hang (MDVC compat)
+    setTimeout(function() { if (!rendered) { rendered = true; renderGames(container, games); } }, 3000);
+    for (var i = 0; i < toProbe.length; i++) {
+        (function(g) {
+            var baseDir = '/' + g.sheetUrl.substring(0, g.sheetUrl.lastIndexOf('/') + 1);
+            var indexUrl = baseDir + 'index.html';
+            try {
+                var req = new XMLHttpRequest();
+                req.open('HEAD', indexUrl, true);
+                req.timeout = 2500;
+                req.onload = function() { if (req.status === 200) g.sheetIndexUrl = baseDir; done(); };
+                req.onerror = function() { done(); };
+                req.ontimeout = function() { done(); };
+                req.send();
+            } catch(e) { done(); }
+        })(toProbe[i]);
+    }
+}
+
+function renderGames(container, games) {
+    if (games.length === 0) {
+        container.innerHTML = '<div class="empty">No games registered.</div>';
+        return;
+    }
+    var html = '';
+    for (var i = 0; i < games.length; i++) {
+        var g = games[i];
+        var sysName = SYSTEM_NAMES[g.sysNum] || 'System ' + g.sysNum;
+        var sysValue = SYSTEM_VALUES[g.sysNum] || 'generelt';
+
+        var roleClass = g.role === 'GM' ? 'gm' : (g.role === 'invited' ? 'invited' : '');
+        var roleLabel = g.role;
+        if (g.entered === 'entered') roleLabel += ', active';
+        var sheetNote = g.sheetUrl ? ' [sheet]' : '';
+
+        html += '<div class="game-row">';
+        html += '<div class="game-info"><b>' + escHtml(g.name) + '</b> <span class="game-role ' + roleClass + '">(' + escHtml(roleLabel) + ', ' + escHtml(sysName) + ', ' + g.playerCount + ' players' + sheetNote + ')</span></div>';
+        html += '<div class="actions">';
+
+        if (g.role === 'invited') {
+            html += '<button type="button" class="accept" onclick="return gameAction(event,\'GAMEACCEPT\',\'' + escAttr(g.name) + '\')">Accept</button>';
+            html += '<button type="button" class="decline" onclick="return gameAction(event,\'GAMEDECLINE\',\'' + escAttr(g.name) + '\')">Decline</button>';
+        } else {
+            html += '<button type="button" class="enter" data-game-enter="' + escAttr(g.name) + '" onclick="return gameEnter(event,\'' + escAttr(g.name) + '\',\'' + escAttr(sysValue) + '\',\'' + escAttr(g.sheetUrl) + '\',\'' + escAttr(g.sheetProtect) + '\',\'' + escAttr(g.sheetIndexUrl) + '\')">Enter</button>';
+            html += '<button type="button" class="info" onclick="return gameInfo(event,\'' + escAttr(g.name) + '\',this)">Info</button>';
+        }
+        if (g.role === 'GM') {
+            html += '<button type="button" class="invite" onclick="return showInvite(event,\'' + escAttr(g.name) + '\',this)">Invite</button>';
+            html += '<button type="button" class="enter" onclick="return showSetSheet(event,\'' + escAttr(g.name) + '\',0,this,\'' + escAttr(g.sheetUrl) + '\',\'' + escAttr(g.sheetProtect) + '\')">Sheet</button>';
+            html += '<button type="button" class="delete" onclick="return gameDelete(event,\'' + escAttr(g.name) + '\')">Delete</button>';
+        } else if (g.role !== 'invited') {
+            html += '<button type="button" class="leave" onclick="return gameLeave(event,\'' + escAttr(g.name) + '\')">Leave</button>';
+        }
+
+        html += '</div></div>';
+    }
+    container.innerHTML = html;
+    resumePendingGameEnter(games);
+}
+
+function preventLobbyButtonDefault(evt) {
+    if (!evt) return;
+    try { if (typeof evt.preventDefault === 'function') evt.preventDefault(); } catch (e) {}
+    try { if (typeof evt.stopPropagation === 'function') evt.stopPropagation(); } catch (e2) {}
+}
+
+function createGame(evt) {
+    preventLobbyButtonDefault(evt);
+    var name = document.getElementById('newGameName').value.trim();
+    if (!name) return false;
+    var sys = document.getElementById('newGameSystem').value;
+    xhrPost('/terning.html?kom=GAMECREATE&name=' + encodeURIComponent(name) + '&system=' + sys + '&navn=' + encodeURIComponent(getLobbyCommandUser()) + '&browsertag=' + lobbyBrowserTag, null, function(status, text) {
+        if (status === 200) {
+            document.getElementById('newGameName').value = '';
+            loadGames();
+        } else { alert(text || 'Failed to create game.'); }
+    });
+    return false;
+}
+
+var legacyGameEnterInFlight = false;
+
+function legacyGameEnter(evt, name, sysValue, sheetUrl, sheetProtect, sheetIndexUrl) {
+    preventLobbyButtonDefault(evt);
+    if (legacyGameEnterInFlight) return false;
+    legacyGameEnterInFlight = true;
+    var enterButton = evt && evt.currentTarget ? evt.currentTarget : null;
+    var enterButtonLabel = enterButton ? enterButton.textContent : 'Enter';
+    if (enterButton) {
+        enterButton.disabled = true;
+        enterButton.textContent = 'Entering...';
+    }
+    var restoreEnterButton = function() {
+        legacyGameEnterInFlight = false;
+        if (!enterButton) return;
+        enterButton.disabled = false;
+        enterButton.textContent = enterButtonLabel;
+    };
+    xhrPost('/terning.html?kom=GAMEENTER&name=' + encodeURIComponent(name) + '&navn=' + encodeURIComponent(getLobbyCommandUser()) + '&system=generelt&browsertag=' + lobbyBrowserTag, null, function(status) {
+        if (status === 200) {
+            // PWA sheet — go directly to its index.html
+            if (sheetIndexUrl) {
+                navigateToGameDestination(appendMdvcContextToUrl(sheetIndexUrl));
+                return;
+            }
+            var url = '/?system=' + encodeURIComponent(sysValue);
+            if (sheetUrl) {
+                url += '&loadsheet=' + encodeURIComponent(sheetUrl) + '&protect=' + encodeURIComponent(sheetProtect || '');
+            }
+            navigateToGameDestination(appendMdvcContextToUrl(url));
+        } else {
+            restoreEnterButton();
+            alert(status === 0 ? 'Game entry timed out. Please try again.' : 'Failed to enter game.');
+            loadGames();
+        }
+    }, 15000);
+    return false;
+}
+
+var gameEnterInFlight = null;
+
+function findGameEnterButton(name) {
+    var buttons = document.querySelectorAll('[data-game-enter]');
+    for (var i = 0; i < buttons.length; i++) {
+        if (String(buttons[i].getAttribute('data-game-enter') || '') === String(name || '')) return buttons[i];
+    }
+    return null;
+}
+
+function buildGameEnterDestination(sysValue, sheetUrl, sheetProtect, sheetIndexUrl) {
+    if (sheetIndexUrl) return appendMdvcContextToUrl(sheetIndexUrl);
+    var url = '/?system=' + encodeURIComponent(sysValue);
+    if (sheetUrl) {
+        url += '&loadsheet=' + encodeURIComponent(sheetUrl) + '&protect=' + encodeURIComponent(sheetProtect || '');
+    }
+    return appendMdvcContextToUrl(url);
+}
+
+function appendGameEnterOperation(url, operationId) {
+    try {
+        var target = new URL(url, window.location.href);
+        if (target.origin !== window.location.origin) return target.toString();
+        target.searchParams.set('_tsimOperationId', operationId);
+        target.searchParams.set('_tsimOperationAck', 'load');
+        return target.toString();
+    } catch (e) {
+        return url;
+    }
+}
+
+var gameNavigationRecoveryTimer = 0;
+
+function isVellumGameDestination(url) {
+    try {
+        var target = new URL(url, window.location.href);
+        return target.origin === window.location.origin &&
+            /^\/sheet\/4\/coc\/225\//i.test(target.pathname);
+    } catch (e) {
+        return false;
+    }
+}
+
+function appendGameNavigationRecovery(url) {
+    try {
+        var target = new URL(url, window.location.href);
+        target.searchParams.set('_tsimSwRecovery', String(Date.now()));
+        return target.toString();
+    } catch (e) {
+        return url;
+    }
+}
+
+function releaseStalledVellumServiceWorker() {
+    if (!(navigator.serviceWorker && typeof navigator.serviceWorker.getRegistrations === 'function')) {
+        return Promise.resolve(false);
+    }
+    return navigator.serviceWorker.getRegistrations().then(function(registrations) {
+        var matching = (registrations || []).filter(function(registration) {
+            return String(registration && registration.scope || '').indexOf('/sheet/4/coc/225/') !== -1;
+        });
+        return Promise.all(matching.map(function(registration) {
+            return registration.unregister().catch(function() { return false; });
+        })).then(function(results) {
+            return results.some(function(value) { return value === true; });
+        });
+    }).catch(function() {
+        return false;
+    });
+}
+
+function navigateToGameDestination(url) {
+    var destination = appendVolatileStorageMode(String(url || ''));
+    var needsVellumRecovery = isVellumGameDestination(destination);
+    var navigationStarted = false;
+    var markNavigationStarted = function() {
+        navigationStarted = true;
+        if (gameNavigationRecoveryTimer) {
+            clearTimeout(gameNavigationRecoveryTimer);
+            gameNavigationRecoveryTimer = 0;
+        }
+    };
+    window.addEventListener('pagehide', markNavigationStarted, { once: true });
+
+    window.location.assign(destination);
+    if (!needsVellumRecovery) return;
+
+    gameNavigationRecoveryTimer = setTimeout(function() {
+        gameNavigationRecoveryTimer = 0;
+        if (navigationStarted) return;
+        var recoveredDestination = appendGameNavigationRecovery(destination);
+        var recovery = releaseStalledVellumServiceWorker();
+        var deadline = new Promise(function(resolve) { setTimeout(resolve, 2000); });
+        Promise.race([recovery, deadline]).then(function() {
+            if (!navigationStarted) window.location.replace(recoveredDestination);
+        }, function() {
+            if (!navigationStarted) window.location.replace(recoveredDestination);
+        });
+    }, 4000);
+}
+
+function xhrPostForOperation(url, context, timeoutMs) {
+    return new Promise(function(resolve, reject) {
+        var request = new XMLHttpRequest();
+        var settled = false;
+        var signal = context && context.signal;
+        function cleanup() {
+            if (signal && typeof signal.removeEventListener === 'function') {
+                signal.removeEventListener('abort', onAbort);
+            }
+        }
+        function finish(callback, value) {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            callback(value);
+        }
+        function onAbort() {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            try { request.abort(); } catch (e) { }
+            var error = new Error('Game entry cancelled.');
+            error.code = 'OPERATION_CANCELLED';
+            reject(error);
+        }
+        request.open('POST', url, true);
+        request.setRequestHeader('X-TSim-Request', '1');
+        request.timeout = Math.max(1000, Number(timeoutMs) || 30000);
+        request.onload = function() {
+            finish(resolve, { status: request.status, text: request.responseText || '' });
+        };
+        request.onerror = function() {
+            var error = new Error('Game entry network error.');
+            error.code = 'GAME_ENTER_NETWORK';
+            finish(reject, error);
+        };
+        request.ontimeout = function() {
+            var error = new Error('Game entry request timed out.');
+            error.code = 'GAME_ENTER_TIMEOUT';
+            finish(reject, error);
+        };
+        request.onabort = function() {
+            if (!settled) onAbort();
+        };
+        if (signal && signal.aborted) return onAbort();
+        if (signal && typeof signal.addEventListener === 'function') {
+            signal.addEventListener('abort', onAbort, { once: true });
+        }
+        request.send();
+    });
+}
+
+function updateGameEnterButton(operation) {
+    if (!gameEnterInFlight || !operation || operation.operationId !== gameEnterInFlight.operationId) return;
+    var button = gameEnterInFlight.button || findGameEnterButton(gameEnterInFlight.name);
+    if (!button) return;
+    gameEnterInFlight.button = button;
+    var progress = Math.max(0, Math.round(Number(operation.progress) || 0));
+    var phase = String(operation.phase || 'Entering game');
+    button.disabled = false;
+    button.setAttribute('aria-busy', operation.status === 'running' || operation.status === 'retry-wait' ? 'true' : 'false');
+    button.title = phase + (progress > 0 ? ' (' + progress + '%)' : '') + '. Click to cancel.';
+    if (operation.status === 'retry-wait') {
+        button.textContent = 'Retry ' + Math.min(operation.attempt + 1, operation.maxAttempts) + '/' + operation.maxAttempts;
+    } else if (phase === 'Opening game') {
+        button.textContent = 'Opening...';
+    } else {
+        button.textContent = 'Cancel';
+    }
+}
+
+if (window.TSimOperations && typeof window.TSimOperations.subscribe === 'function') {
+    window.TSimOperations.subscribe(updateGameEnterButton);
+}
+
+function clearGameEnterUi(operationId) {
+    if (!gameEnterInFlight || gameEnterInFlight.operationId !== operationId) return;
+    var button = gameEnterInFlight.button || findGameEnterButton(gameEnterInFlight.name);
+    if (button) {
+        button.disabled = false;
+        button.textContent = gameEnterInFlight.label || 'Enter';
+        button.removeAttribute('aria-busy');
+        button.removeAttribute('title');
+    }
+    gameEnterInFlight = null;
+}
+
+function resumePendingGameEnter(games) {
+    if (gameEnterInFlight || !window.TSimOperations) return;
+    var operations = window.TSimOperations.list({ kind: 'enter-game' });
+    var pending = operations.find(function(operation) {
+        return !window.TSimOperations.isTerminal(operation) && operation.metadata && operation.metadata.gameName &&
+            (!operation.metadata.browserTag || operation.metadata.browserTag === lobbyBrowserTag);
+    });
+    if (!pending) return;
+    if (pending.phase === 'Opening game') {
+        window.TSimOperations.complete(pending.operationId, { returnedToLobbyAt: Date.now() });
+        return;
+    }
+    var metadata = pending.metadata || {};
+    var game = (games || []).find(function(candidate) {
+        return String(candidate.name || '') === String(metadata.gameName || '');
+    });
+    if (!game) return;
+    gameEnter(
+        null,
+        game.name,
+        metadata.sysValue || '',
+        metadata.sheetUrl || '',
+        metadata.sheetProtect || '',
+        metadata.sheetIndexUrl || ''
+    );
+}
+
+function gameEnter(evt, name, sysValue, sheetUrl, sheetProtect, sheetIndexUrl) {
+    preventLobbyButtonDefault(evt);
+    var operations = window.TSimOperations;
+    if (!operations || typeof operations.run !== 'function') {
+        return legacyGameEnter(evt, name, sysValue, sheetUrl, sheetProtect, sheetIndexUrl);
+    }
+    if (gameEnterInFlight) {
+        operations.cancel(gameEnterInFlight.operationId, 'Cancelled from the lobby.');
+        return false;
+    }
+
+    var enterButton = evt && evt.currentTarget ? evt.currentTarget : findGameEnterButton(name);
+    var enterButtonLabel = enterButton ? enterButton.textContent : 'Enter';
+    var destination = buildGameEnterDestination(sysValue, sheetUrl, sheetProtect, sheetIndexUrl);
+    var commandBase = '/terning.html?kom=GAMEENTER&name=' + encodeURIComponent(name) +
+        '&navn=' + encodeURIComponent(getLobbyCommandUser()) +
+        '&system=generelt&browsertag=' + encodeURIComponent(lobbyBrowserTag);
+    var resumeKey = 'enter-game:' + String(getLobbyCommandUser() || '').trim().toLowerCase() +
+        ':' + String(name || '').trim().toLowerCase() + ':' + lobbyBrowserTag;
+    var handle = operations.run({
+        kind: 'enter-game',
+        resumeKey: resumeKey,
+        label: 'Enter ' + name,
+        timeoutMs: 45000,
+        maxAttempts: 3,
+        retryDelayMs: 750,
+        metadata: {
+            gameName: name,
+            sysValue: sysValue,
+            sheetUrl: sheetUrl,
+            sheetProtect: sheetProtect,
+            sheetIndexUrl: sheetIndexUrl,
+            destination: destination,
+            browserTag: lobbyBrowserTag
+        },
+        shouldRetry: function(error) {
+            var code = String(error && error.code || '');
+            if (code === 'OPERATION_CANCELLED' || code === 'OPERATION_DEADLINE') return false;
+            var status = Number(error && error.httpStatus) || 0;
+            return !status || status === 408 || status === 425 || status === 429 || status >= 500;
+        }
+    }, async function(context) {
+        context.setPhase('Entering game', 10, name);
+        var response = await xhrPostForOperation(
+            commandBase + '&operationId=' + encodeURIComponent(context.operationId),
+            context,
+            30000
+        );
+        if (response.status !== 200) {
+            var error = new Error(response.text || ('Game entry failed with HTTP ' + response.status + '.'));
+            error.code = 'GAME_ENTER_HTTP';
+            error.httpStatus = response.status;
+            throw error;
+        }
+        context.setPhase('Server confirmed game', 65, name);
+        context.checkpoint({ gameName: name, destination: destination, serverConfirmedAt: Date.now() });
+        context.throwIfCancelled();
+        context.setPhase('Opening game', 90, name);
+        var launchDestination = appendGameEnterOperation(destination, context.operationId);
+        var launchUrl = null;
+        try { launchUrl = new URL(launchDestination, window.location.href); } catch (e) { }
+        navigateToGameDestination(launchDestination);
+        if (launchUrl && launchUrl.origin !== window.location.origin) {
+            return { destination: launchUrl.origin, external: true };
+        }
+        return new Promise(function(_resolve, reject) {
+            if (!context.signal) return;
+            context.signal.addEventListener('abort', function() {
+                var error = new Error('Opening the game did not complete before the deadline.');
+                error.code = 'OPERATION_DEADLINE';
+                reject(error);
+            }, { once: true });
+        });
+    });
+
+    gameEnterInFlight = {
+        operationId: handle.operationId,
+        name: name,
+        button: enterButton,
+        label: enterButtonLabel
+    };
+    updateGameEnterButton(handle.getOperation());
+    handle.promise.then(function() {
+        clearGameEnterUi(handle.operationId);
+    }).catch(function(error) {
+        var operation = operations.get(handle.operationId);
+        clearGameEnterUi(handle.operationId);
+        if (error && error.code === 'OPERATION_CANCELLED') return;
+        var message = operation && operation.error && operation.error.message
+            ? operation.error.message
+            : String(error && error.message || 'Game entry failed.');
+        alert('Could not enter game: ' + message + ' You can retry.');
+        loadGames();
+    });
+    return false;
+}
+
+function gameAction(evt, cmd, name) {
+    preventLobbyButtonDefault(evt);
+    xhrPost('/terning.html?kom=' + cmd + '&name=' + encodeURIComponent(name) + '&navn=' + encodeURIComponent(getLobbyCommandUser()) + '&system=generelt&browsertag=' + lobbyBrowserTag, null, function() {
+        loadGames();
+    });
+    return false;
+}
+
+function gameDelete(evt, name) {
+    preventLobbyButtonDefault(evt);
+    if (!confirm('Delete game "' + name + '"? This cannot be undone.')) return false;
+    xhrPost('/terning.html?kom=GAMEDELETE&name=' + encodeURIComponent(name) + '&navn=' + encodeURIComponent(getLobbyCommandUser()) + '&system=generelt&browsertag=' + lobbyBrowserTag, null, function() {
+        loadGames();
+    });
+    return false;
+}
+
+function gameLeave(evt, name) {
+    preventLobbyButtonDefault(evt);
+    if (!confirm('Leave game "' + name + '"?')) return false;
+    xhrPost('/terning.html?kom=GAMEDELETE&name=' + encodeURIComponent(name) + '&navn=' + encodeURIComponent(getLobbyCommandUser()) + '&system=generelt&browsertag=' + lobbyBrowserTag, null, function() {
+        loadGames();
+    });
+    return false;
+}
+
+function showInvite(evt, gameName, btn) {
+    preventLobbyButtonDefault(evt);
+    var row = btn.closest('.game-row');
+    var existing = row.nextElementSibling;
+    if (existing && existing.className === 'invite-row') { existing.remove(); return false; }
+    var div = document.createElement('div');
+    div.className = 'invite-row';
+    div.innerHTML = '<input type="text" id="invitePlayer_' + escAttr(gameName) + '" placeholder="Player name">' +
+        '<button type="button" onclick="return doInvite(event,\'' + escAttr(gameName) + '\')">Send</button>';
+    row.parentNode.insertBefore(div, row.nextSibling);
+    div.querySelector('input').focus();
+    div.querySelector('input').addEventListener('keypress', function(e) { if (e.key === 'Enter') doInvite(e, gameName); });
+    return false;
+}
+
+function doInvite(evt, gameName) {
+    preventLobbyButtonDefault(evt);
+    var input = document.getElementById('invitePlayer_' + gameName);
+    var player = input ? input.value.trim() : '';
+    if (!player) return false;
+    // Must enter the game first, then invite
+    xhrPost('/terning.html?kom=GAMEENTER&name=' + encodeURIComponent(gameName) + '&navn=' + encodeURIComponent(getLobbyCommandUser()) + '&system=generelt&browsertag=' + lobbyBrowserTag, null, function(enterStatus) {
+        if (enterStatus !== 200) { alert('Failed to enter game for invite.'); return; }
+        xhrPost('/terning.html?kom=GAMEINVITE&player=' + encodeURIComponent(player) + '&navn=' + encodeURIComponent(getLobbyCommandUser()) + '&system=generelt&browsertag=' + lobbyBrowserTag, null, function(status, text) {
+            if (status === 200) {
+                input.value = '';
+                loadGames();
+            } else {
+                alert(text || 'Failed to invite player.');
+            }
+        });
+    });
+    return false;
+}
+
+function gameInfo(evt, gameName, btn) {
+    preventLobbyButtonDefault(evt);
+    var row = btn.closest('.game-row');
+    var existing = row.nextElementSibling;
+    if (existing && existing.className === 'game-detail') { existing.remove(); return false; }
+    // Must enter game first to get info
+    xhrPost('/terning.html?kom=GAMEENTER&name=' + encodeURIComponent(gameName) + '&navn=' + encodeURIComponent(getLobbyCommandUser()) + '&system=generelt&browsertag=' + lobbyBrowserTag, null, function() {
+        xhrGet('/terning.html?kom=GAMEINFO&name=' + encodeURIComponent(gameName) + '&navn=' + encodeURIComponent(getLobbyCommandUser()) + '&system=generelt&browsertag=' + lobbyBrowserTag, function(status, text) {
+            if (status !== 200) return;
+            var fields = {};
+            text.split('|').forEach(function(p) { var kv = p.split('='); fields[kv[0]] = kv.slice(1).join('='); });
+            var gm = fields.gm || '';
+            var players = fields.players || '';
+            var isGM = isLobbyIdentity(gm);
+
+            var div = document.createElement('div');
+            div.className = 'game-detail';
+            var html = '<div class="player-row"><b>GM:</b> ' + escHtml(gm) + '</div>';
+            if (players) {
+                var plist = players.split(',');
+                for (var i = 0; i < plist.length; i++) {
+                    var match = plist[i].match(/^(.+):(\w+)(\*?)$/);
+                    if (!match) continue;
+                    var pname = match[1], pstatus = match[2], pactive = match[3];
+                    var statusClass = pstatus === 'invited' ? 'invited' : (pactive ? 'active' : '');
+                    html += '<div class="player-row">' + escHtml(pname) + ' <span class="player-status ' + statusClass + '">(' + pstatus + (pactive ? ', online' : '') + ')</span>';
+                    if (isGM) {
+                        html += ' <button type="button" onclick="return doUninvite(event,\'' + escAttr(gameName) + '\',\'' + escAttr(pname) + '\')">Remove</button>';
+                    }
+                    html += '</div>';
+                }
+            }
+            if (!players) html += '<div class="player-row" style="color:#777">No players yet.</div>';
+            div.innerHTML = html;
+            row.parentNode.insertBefore(div, row.nextSibling);
+        });
+    });
+    return false;
+}
+
+function doUninvite(evt, gameName, player) {
+    preventLobbyButtonDefault(evt);
+    if (!confirm('Remove ' + player + ' from "' + gameName + '"?')) return false;
+    // Must be entered in the game
+    xhrPost('/terning.html?kom=GAMEENTER&name=' + encodeURIComponent(gameName) + '&navn=' + encodeURIComponent(getLobbyCommandUser()) + '&system=generelt&browsertag=' + lobbyBrowserTag, null, function() {
+        xhrPost('/terning.html?kom=GAMEUNINVITE&player=' + encodeURIComponent(player) + '&navn=' + encodeURIComponent(getLobbyCommandUser()) + '&system=generelt&browsertag=' + lobbyBrowserTag, null, function(status, text) {
+            if (status === 200) {
+                loadGames();
+            } else {
+                alert(text || 'Failed to remove player.');
+            }
+        });
+    });
+    return false;
+}
+
+function showSetSheet(evt, gameName, sysNum, btn, currentSheetUrl, currentSheetProtect) {
+    preventLobbyButtonDefault(evt);
+    var row = btn.closest('.game-row');
+    var existing = row.nextElementSibling;
+    if (existing && existing.className === 'game-detail sheet-picker') { existing.remove(); return false; }
+    // Fetch all available sheets from all systems
+    var pending = 0;
+    var allSheets = [];
+    for (var num = 1; num <= 12; num++) {
+        (function(n) {
+            pending++;
+            xhrGet('/sheet/' + n + '/releases.txt', function(status, text) {
+                if (status === 200 && text) {
+                    try {
+                        var manifest = JSON.parse(text);
+                        if (manifest.defined) {
+                            var section = manifest['Player'] || manifest['GM'];
+                            if (section && section.subsystem) {
+                                for (var si = 0; si < section.subsystem.length; si++) {
+                                    var subName = section.subsystem[si];
+                                    var sub = section[subName];
+                                    if (sub && sub.Brances) {
+                                        for (var bi = 0; bi < sub.Brances.length; bi++) {
+                                            var branch = sub.Brances[bi];
+                                            var branchData = sub[branch];
+                                            if (branchData && branchData.versions && branchData.versions.length > 0) {
+                                                var latestVer = branchData.versions[0];
+                                                var verData = branchData[latestVer];
+                                                if (verData && verData.url) {
+                                                    var sysIdx = n - 1;
+                                                    allSheets.push({
+                                                        sysName: SYSTEM_NAMES[sysIdx] || 'System ' + n,
+                                                        subName: subName,
+                                                        version: latestVer,
+                                                        url: verData.url,
+                                                        protect: (verData.protect || []).join(',')
+                                                    });
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    } catch(e) {}
+                }
+                pending--;
+                if (pending === 0) renderSetSheet(gameName, row, allSheets, currentSheetUrl || '', currentSheetProtect || '');
+            });
+        })(num);
+    }
+    return false;
+}
+
+function renderSetSheet(gameName, row, sheets, currentSheetUrl, currentSheetProtect) {
+    var div = document.createElement('div');
+    div.className = 'game-detail sheet-picker';
+    var uid = 'customSheet_' + gameName.replace(/\W/g, '_');
+    var html = '<div class="player-row"><b>Set default sheet:</b></div>';
+    html += '<div class="player-row"><button onclick="doSetSheet(\'' + escAttr(gameName) + '\',\'\',\'\')">None (clear)</button></div>';
+    html += '<div class="player-row" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">';
+    html += '<input id="' + uid + '" type="text" value="' + escAttr(currentSheetUrl || '') + '" placeholder="Custom link (paste URL)" style="flex:1;min-width:180px;padding:4px 6px;font-size:13px;border:1px solid #555;border-radius:4px;background:#222;color:#eee">';
+    html += '<button onclick="doSetSheet(\'' + escAttr(gameName) + '\',document.getElementById(\'' + uid + '\').value.trim(),\'' + escAttr(currentSheetProtect || '') + '\')">Set link</button>';
+    html += '</div>';
+    sheets.sort(function(a, b) { return a.subName.localeCompare(b.subName); });
+    for (var i = 0; i < sheets.length; i++) {
+        var s = sheets[i];
+        var verDisplay = (parseInt(s.version) / 100).toFixed(2);
+        html += '<div class="player-row"><button onclick="doSetSheet(\'' + escAttr(gameName) + '\',\'' + escAttr(s.url) + '\',\'' + escAttr(s.protect) + '\')">' + escHtml(s.subName) + ' v' + verDisplay + ' <small>(' + escHtml(s.sysName) + ')</small></button></div>';
+    }
+    if (sheets.length === 0) html += '<div class="player-row" style="color:#777">No sheets available.</div>';
+    div.innerHTML = html;
+    row.parentNode.insertBefore(div, row.nextSibling);
+}
+
+function doSetSheet(gameName, url, protect) {
+    // Must enter game first, then set sheet
+    xhrPost('/terning.html?kom=GAMEENTER&name=' + encodeURIComponent(gameName) + '&navn=' + encodeURIComponent(getLobbyCommandUser()) + '&system=generelt&browsertag=' + lobbyBrowserTag, null, function() {
+        xhrPost('/terning.html?kom=GAMESETSHEET&sheeturl=' + encodeURIComponent(url) + '&sheetprotect=' + encodeURIComponent(protect) + '&navn=' + encodeURIComponent(getLobbyCommandUser()) + '&system=generelt&browsertag=' + lobbyBrowserTag, null, function(status, text) {
+            if (status === 200) {
+                loadGames();
+            } else {
+                alert(text || 'Failed to set sheet.');
+            }
+        });
+    });
+}
+
+function loadSheets() {
+    var container = document.getElementById('sheetList');
+    var pending = 0;
+    var allSheets = [];
+
+    for (var sysNum = 1; sysNum <= 12; sysNum++) {
+        (function(num) {
+            pending++;
+            xhrGet('sheet/' + num + '/releases.txt', function(status, text) {
+                if (status === 200 && text) {
+                    try {
+                        var manifest = JSON.parse(text);
+                        if (manifest.defined) {
+                            var section = manifest['Player'] || manifest['GM'];
+                            if (section && section.subsystem) {
+                                for (var si = 0; si < section.subsystem.length; si++) {
+                                    var subName = section.subsystem[si];
+                                    var sub = section[subName];
+                                    if (sub && sub.Brances) {
+                                        for (var bi = 0; bi < sub.Brances.length; bi++) {
+                                            var branch = sub.Brances[bi];
+                                            var branchData = sub[branch];
+                                            if (branchData && branchData.versions && branchData.versions.length > 0) {
+                                                var latestVer = branchData.versions[0];
+                                                var verData = branchData[latestVer];
+                                                if (verData && verData.url) {
+                                                    var baseDir = verData.url.substring(0, verData.url.lastIndexOf('/') + 1);
+                                                    var sysIdx = num - 1;
+                                                    allSheets.push({
+                                                        sysNum: num,
+                                                        sysName: SYSTEM_NAMES[sysIdx] || 'System ' + num,
+                                                        sysValue: SYSTEM_VALUES[sysIdx] || 'generelt',
+                                                        subName: subName,
+                                                        version: latestVer,
+                                                        url: verData.url,
+                                                        protect: (verData.protect || []).join(','),
+                                                        faviconUrl: baseDir + 'favicon.ico',
+                                                        fallbackFavicon: '/favicon.ico'
+                                                    });
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    } catch(e) {}
+                }
+                pending--;
+                if (pending === 0) probeSheetIndexFiles(container, allSheets);
+            });
+        })(sysNum);
+    }
+}
+
+// Check which sheet directories have index.html (PWA sheets)
+function probeSheetIndexFiles(container, sheets) {
+    if (sheets.length === 0) { renderSheets(container, sheets); return; }
+    var probing = sheets.length;
+    var rendered = false;
+    function done() { probing--; if (probing <= 0 && !rendered) { rendered = true; renderSheets(container, sheets); } }
+    // Safety: render after 3s even if probes hang (MDVC compat)
+    setTimeout(function() { if (!rendered) { rendered = true; renderSheets(container, sheets); } }, 3000);
+    for (var i = 0; i < sheets.length; i++) {
+        (function(s) {
+            var baseDir = '/' + s.url.substring(0, s.url.lastIndexOf('/') + 1);
+            var indexUrl = baseDir + 'index.html';
+            try {
+                var req = new XMLHttpRequest();
+                req.open('HEAD', indexUrl, true);
+                req.timeout = 2500;
+                req.onload = function() { if (req.status === 200) s.indexUrl = baseDir; done(); };
+                req.onerror = function() { done(); };
+                req.ontimeout = function() { done(); };
+                req.send();
+            } catch(e) { done(); }
+        })(sheets[i]);
+    }
+}
+
+function renderSheets(container, sheets) {
+    if (sheets.length === 0) {
+        container.innerHTML = '<div class="empty">No character sheets available.</div>';
+        return;
+    }
+    sheets.sort(function(a, b) {
+        return a.subName.localeCompare(b.subName);
+    });
+    var html = '';
+    for (var i = 0; i < sheets.length; i++) {
+        var s = sheets[i];
+        var verDisplay = (parseInt(s.version) / 100).toFixed(2);
+        html += '<div class="sheet-row">';
+        html += '<button class="enter" onclick="loadSheet(\'' + escAttr(s.sysValue) + '\',\'' + escAttr(s.url) + '\',\'' + escAttr(s.protect) + '\',\'' + escAttr(s.indexUrl || '') + '\')">';
+        html += '<img class="sheet-icon" src="' + escAttr(s.faviconUrl) + '" data-fallback="' + escAttr(s.fallbackFavicon) + '" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;delete this.dataset.fallback;}else{this.style.display=\'none\';}">';
+        html += escHtml(s.subName) + ' <small>v' + verDisplay + '</small> <span class="sheet-system">(' + escHtml(s.sysName) + ')</span></button>';
+        html += '</div>';
+    }
+    container.innerHTML = html;
+}
+
+function loadSheet(sysValue, url, protect, indexUrl) {
+    if (indexUrl) {
+        // PWA sheet — navigate directly to the sheet's index.html
+        window.location.href = appendMdvcContextToUrl(indexUrl);
+        return;
+    }
+    var dest = '/?system=' + encodeURIComponent(sysValue) + '&loadsheet=' + encodeURIComponent(url) + '&protect=' + encodeURIComponent(protect);
+    window.location.href = appendMdvcContextToUrl(dest);
+}
+
+function escHtml(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function escAttr(s) { return s.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
+
+initLobby();
+</script>
+</body>
+</html>

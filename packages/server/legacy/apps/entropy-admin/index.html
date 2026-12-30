@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="../vellum-app-lifecycle.js?v=1.4.0"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entropy Admin</title>
+  <link rel="stylesheet" href="styles.css?v=1.0.14">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Entropy Admin</h1>
+      <div>
+        <button id="topPairAgentBtn">Pair New Agent</button>
+        <button id="topAddAgentBtn">Advanced Manual Agent</button>
+        <button id="topProofsBtn">Proofs</button>
+        <button id="refreshBtn">Refresh</button>
+      </div>
+    </header>
+    <section>
+      <h2>Status</h2>
+      <div id="status">Loading...</div>
+    </section>
+    <section id="policySection">
+      <h2>Policy</h2>
+      <div class="checks">
+        <label><input id="enabled" type="checkbox" disabled> Enabled</label>
+        <label><input id="required" type="checkbox" disabled> Required</label>
+        <label><input id="allowDegradedSlFallback" type="checkbox" disabled> Allow degraded SL-only fallback</label>
+      </div>
+      <h3>TSim Default Source Fallback</h3>
+      <div class="checks">
+        <label><input id="allowCryptoOnlyFallback" type="checkbox" disabled> Allow TSim primary / crypto-only degraded fallback</label>
+      </div>
+      <div class="grid">
+        <label>TSim primary source mode<select id="serverSeedSourceMode" disabled><option value="crypto-plus-audio-preferred">Crypto + TSim audio preferred</option><option value="crypto-only">Crypto only</option><option value="audio-required">TSim audio required</option></select></label>
+        <label>TSim audio fallback<select id="serverAudioFallbackMode" disabled><option value="progressive">Progressive: good -> usable -> weak -> crypto</option><option value="usable-only">Use usable/good audio only</option><option value="good-only">Use good audio only</option></select></label>
+      </div>
+      <p class="muted">These settings are for the TSim server/default source. Agent audio quality below is only for external entropy agents.</p>
+      <button id="savePrimarySourceBtn" disabled>Save TSim Default Source</button>
+      <h3>External Agents / Quorum</h3>
+      <div class="grid">
+        <label>Min sources<input id="minSources" type="number" min="1" max="16" disabled></label>
+        <label>Min external<input id="minExternalSources" type="number" min="0" max="16" disabled></label>
+        <label>Minimum agent audio quality to count<select id="minAudioQualityToCount" disabled><option value="none">None / agent OS crypto counts</option><option value="weak">Weak or better</option><option value="usable">Usable or better</option><option value="good">Good only</option></select></label>
+        <label>Max rounds<input id="maxRounds" type="number" min="1" max="10" disabled></label>
+        <label>Commit timeout ms<input id="commitTimeoutMs" type="number" min="50" max="30000" disabled></label>
+        <label>Reveal timeout ms<input id="revealTimeoutMs" type="number" min="50" max="30000" disabled></label>
+      </div>
+      <p class="muted">TSim primary source always starts with server OS crypto. It can also mix TSim audio entropy from the server entropy buffer when enabled above. Agent audio quality gating applies to external agents only. The crypto-only fallback checkbox controls whether TSim may finish a degraded proof with the server primary source and any partial signed seeds when full external quorum is unavailable.</p>
+      <button id="savePolicyBtn" disabled>Save Policy</button>
+    </section>
+    <section id="pairingSection">
+      <h2>Pair New Agent</h2>
+      <p class="muted">Recommended setup: create a short one-time code, run the paired installer on the agent PC, and the server registers the public key automatically.</p>
+      <div class="grid">
+        <label>Label<input id="pairLabel" placeholder="SL laptop, room PC, audio box"></label>
+        <label>Role
+          <select id="pairRole">
+            <option value="node-high">Node high-security</option>
+            <option value="sl-node-high">SL Node fallback</option>
+            <option value="browser-low">Browser/Vellum low-assurance</option>
+          </select>
+        </label>
+        <label>Expires in minutes<input id="pairTtlMinutes" type="number" min="1" max="1440" value="10"></label>
+      </div>
+      <button id="createPairingBtn">Create Pairing</button>
+      <div id="pairingResult"></div>
+      <div id="pairings"></div>
+    </section>
+    <section id="registerSection">
+      <h2>Advanced: Manual Add / Replace Agent</h2>
+      <label>Agent id<input id="agentId" placeholder="entropy-pc-1"></label>
+      <label>Role
+        <select id="agentRole">
+          <option value="node-high">Node high-security</option>
+          <option value="sl-node-high">SL Node fallback</option>
+          <option value="browser-low">Browser/Vellum low-assurance</option>
+        </select>
+      </label>
+      <label>Public key<textarea id="publicKey" placeholder="-----BEGIN PUBLIC KEY-----"></textarea></label>
+      <button id="addAgentBtn">Add / Replace Agent Manually</button>
+    </section>
+    <section id="deploySection">
+      <h2>Deploy Agent</h2>
+      <p class="muted">Easiest path: download and run the CMD installer on the Windows PC that should contribute entropy. It downloads the current agent package from this TSim server, creates settings with this server as default when missing, repairs native audio modules, and starts the local agent GUI with an initial connect attempt. An SL/Admin must pair and enable the agent before it counts as a verified source.</p>
+      <textarea id="installCommand" readonly onclick="this.select()"></textarea>
+      <div id="installCommandHint" class="muted"></div>
+      <button id="selectInstallCommandBtn">Select Command</button>
+      <button id="copyInstallCommandBtn">Copy Install Command</button>
+      <a class="buttonlink" id="downloadCmdInstaller" href="/api/entropy/agent-install.cmd">Download CMD Installer</a>
+      <a class="buttonlink" id="downloadPsInstaller" href="/api/entropy/agent-install.ps1">Download Installer Script</a>
+      <a class="buttonlink" id="downloadZipPackage" href="/api/entropy/agent-package.zip">Download ZIP</a>
+    </section>
+    <section id="adminHintSection" hidden>
+      <h2>Admin Required</h2>
+      <p>Add Agent and policy controls require a TSim GM/admin session.</p>
+    </section>
+    <section id="agentsSection">
+      <h2>Agents</h2>
+      <div id="agents"></div>
+    </section>
+    <section id="debugReportsSection">
+      <h2>Agent Debug Reports</h2>
+      <div id="debugReports"></div>
+      <div id="debugReportDetail"></div>
+    </section>
+    <section id="proofsSection">
+      <h2>Proofs</h2>
+      <div id="proofs"></div>
+      <div id="proofDetail"></div>
+    </section>
+    <div id="message"></div>
+  </main>
+  <script src="app.js?v=1.0.34"></script>
+</body>
+</html>

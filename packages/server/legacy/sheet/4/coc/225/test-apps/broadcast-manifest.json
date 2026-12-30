@@ -1,0 +1,25 @@
+{
+  "name": "Broadcast Mode",
+  "deploymentProfiles": [
+    "vtt"
+  ],
+  "icon": "/apps/broadcast/icon.svg",
+  "iconName": "broadcast",
+  "url": "/apps/broadcast/index.html",
+  "version": "1.0.4",
+  "description": "Configure how keeper/GM dice rolls are broadcast to players - mode selection, user routing, auto-renew, and manual overrides.",
+  "permissions": [],
+  "windowPrefs": {
+    "width": 360,
+    "height": 580
+  },
+  "minSize": {
+    "width": 300,
+    "height": 400
+  },
+  "author": "Gisle Kirkhaug",
+  "license": "GPL 3.0",
+  "categories": [
+    "tools"
+  ]
+}

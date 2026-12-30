@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tilkoblingsdiagnose</title>
+  <script src="../vellum-app-lifecycle.js?v=1.4.0"></script>
+  <link rel="stylesheet" href="styles.css?v=0.7.0">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="toolbar">
+      <div class="title-block">
+        <h1>Tilkoblingsdiagnose</h1>
+        <span id="runState" class="run-state idle">Klar</span>
+      </div>
+      <div class="toolbar-actions">
+        <button id="startIncidentBtn" class="primary" type="button">Test ! i D6</button>
+        <button id="startReceiveBtn" type="button">Belastningstest</button>
+        <button id="stopBtn" class="danger" type="button" disabled hidden>Stopp</button>
+      </div>
+    </header>
+
+    <section class="controls-band" aria-label="Testresultat">
+      <output id="completionSummary" class="completion-summary idle" role="status" aria-live="assertive">
+        Klar til å fange D6-feilen uten å lage ekstra belastning.
+      </output>
+      <div class="report-actions">
+        <button id="stopAlarmBtn" class="danger" type="button" disabled hidden>Stopp alarm</button>
+        <button id="submitBtn" type="button" disabled>Send rapport</button>
+        <button id="downloadBtn" type="button" disabled>Lagre JSON</button>
+        <button id="gmReportsBtn" type="button" hidden>GM-rapporter</button>
+        <button id="exportReproBtn" type="button" hidden>Eksporter hendelser</button>
+        <button id="openReproBtn" type="button" hidden>Spill av fil</button>
+        <input id="reproFileInput" type="file" accept=".json,application/json" hidden>
+        <output id="reportId" class="report-id" role="status" aria-live="polite">Ingen rapport</output>
+      </div>
+      <div class="advanced-test-defaults" hidden aria-hidden="true">
+        <select id="durationSelect" tabindex="-1">
+          <option value="60" selected>60 min</option>
+        </select>
+        <select id="intervalSelect" tabindex="-1">
+          <option value="60" selected>60 sek</option>
+        </select>
+        <input id="includeRolls" type="checkbox" checked tabindex="-1">
+      </div>
+    </section>
+
+    <section class="status-grid" aria-label="Status">
+      <article class="status-item" data-status-key="bridge">
+        <span class="status-dot unknown"></span>
+        <div><h2>Appbro</h2><p>Ikke testet</p></div>
+      </article>
+      <article class="status-item" data-status-key="websocket">
+        <span class="status-dot unknown"></span>
+        <div><h2>WebSocket</h2><p>Ikke testet</p></div>
+      </article>
+      <article class="status-item" data-status-key="subscription">
+        <span class="status-dot unknown"></span>
+        <div><h2>Abonnement</h2><p>Ikke testet</p></div>
+      </article>
+      <article class="status-item" data-status-key="server">
+        <span class="status-dot unknown"></span>
+        <div><h2>Serverrunde</h2><p>Ikke testet</p></div>
+      </article>
+      <article class="status-item" data-status-key="dice">
+        <span class="status-dot unknown"></span>
+        <div><h2>Skokk / M0 / D6</h2><p>Ikke testet</p></div>
+      </article>
+    </section>
+
+    <section class="metrics-band">
+      <div class="section-heading">
+        <h2>Siste måling</h2>
+        <span id="sampleCount">0 målinger</span>
+      </div>
+      <dl class="metrics" id="metrics">
+        <div><dt>Ping</dt><dd>–</dd></div>
+        <div><dt>Reconnect</dt><dd>–</dd></div>
+        <div><dt>Samme IP</dt><dd>–</dd></div>
+        <div><dt>IP-nivå</dt><dd>–</dd></div>
+        <div><dt>Aktive RND</dt><dd>–</dd></div>
+        <div><dt>RND p95</dt><dd>–</dd></div>
+        <div><dt>GM + spillere</dt><dd>–</dd></div>
+        <div><dt>Kastkø</dt><dd>–</dd></div>
+        <div><dt>Lokal CPU-ish</dt><dd>-</dd></div>
+        <div><dt>Lokal event-loop</dt><dd>-</dd></div>
+      </dl>
+    </section>
+
+    <section id="clientMatrixBand" class="client-matrix-band" aria-label="Klientmatrise" hidden>
+      <div class="section-heading client-matrix-heading">
+        <div>
+          <h2>Klientmatrise</h2>
+          <span id="clientMatrixStatus">Venter</span>
+        </div>
+        <div class="client-matrix-actions">
+          <label for="clientMatrixInterval">Oppdatering</label>
+          <select id="clientMatrixInterval">
+            <option value="2000">2 sek</option>
+            <option value="5000" selected>5 sek</option>
+            <option value="10000">10 sek</option>
+            <option value="30000">30 sek</option>
+            <option value="0">Pause</option>
+          </select>
+          <button id="refreshClientMatrixBtn" type="button">Oppdater</button>
+        </div>
+      </div>
+      <div class="client-matrix-wrap">
+        <table class="client-matrix-table">
+          <thead>
+            <tr>
+              <th aria-sort="none"><button type="button" data-matrix-sort="online">Status</button></th>
+              <th aria-sort="none"><button type="button" data-matrix-sort="username">Spiller</button></th>
+              <th aria-sort="none"><button type="button" data-matrix-sort="latency">RTT</button></th>
+              <th aria-sort="none"><button type="button" data-matrix-sort="ack">ACK</button></th>
+              <th aria-sort="none"><button type="button" data-matrix-sort="reconnects">Gjenk.</button></th>
+              <th aria-sort="descending"><button type="button" data-matrix-sort="lost">Tapt</button></th>
+              <th aria-sort="none"><button type="button" data-matrix-sort="incoming">Inn</button></th>
+              <th aria-sort="none"><button type="button" data-matrix-sort="outgoing">Ut</button></th>
+            </tr>
+          </thead>
+          <tbody id="clientMatrixRows">
+            <tr class="empty-row"><td colspan="8">Ingen klientdata</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="log-band">
+      <div class="section-heading">
+        <h2>Hendelser</h2>
+        <button id="clearBtn" class="quiet" type="button">Tøm</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tid</th><th>Trinn</th><th>Status</th><th>Detalj</th><th>ms</th></tr></thead>
+          <tbody id="eventRows">
+            <tr class="empty-row"><td colspan="5">Ingen hendelser</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <dialog id="gmReportsDialog" class="gm-reports-dialog">
+    <header>
+      <div>
+        <h2>Mottatte diagnoserapporter</h2>
+        <span id="gmReportCount">0 rapporter</span>
+      </div>
+      <div class="dialog-actions">
+        <button id="refreshReportsBtn" type="button">Oppdater</button>
+        <button id="closeReportsBtn" type="button">Lukk</button>
+      </div>
+    </header>
+    <div id="gmReportError" class="dialog-error" role="status" aria-live="polite"></div>
+    <div id="gmReportExportStatus" class="dialog-status" role="status" aria-live="polite"></div>
+    <div class="gm-report-content">
+      <div class="gm-report-list">
+        <table>
+          <thead><tr><th>Mottatt</th><th>Bruker</th><th>Type</th><th>Resultat</th><th></th></tr></thead>
+          <tbody id="gmReportRows"><tr class="empty-row"><td colspan="5">Ingen rapporter</td></tr></tbody>
+        </table>
+      </div>
+      <pre id="gmReportDetail" tabindex="0">Velg en rapport.</pre>
+    </div>
+  </dialog>
+  <dialog id="reproDialog" class="repro-dialog">
+    <header>
+      <div>
+        <h2>Lokal hendelsesavspilling</h2>
+        <span id="reproStatus">Ingen fil lastet</span>
+      </div>
+      <button id="closeReproBtn" type="button">Lukk</button>
+    </header>
+    <div class="repro-controls">
+      <button id="reproPreviousBtn" type="button" title="Forrige hendelse">Forrige</button>
+      <button id="reproPlayBtn" class="primary" type="button">Spill av</button>
+      <button id="reproNextBtn" type="button" title="Neste hendelse">Neste</button>
+      <label>Hastighet
+        <select id="reproSpeed">
+          <option value="1">1x</option>
+          <option value="4" selected>4x</option>
+          <option value="16">16x</option>
+          <option value="64">64x</option>
+        </select>
+      </label>
+      <input id="reproTimeline" type="range" min="0" max="0" value="0" aria-label="Hendelsestidslinje">
+      <output id="reproPosition">0 / 0</output>
+    </div>
+    <div class="repro-content">
+      <section>
+        <h3>Gjeldende hendelse</h3>
+        <pre id="reproEvent">Ingen hendelse</pre>
+      </section>
+      <section>
+        <h3>Rekonstruert tilstand</h3>
+        <pre id="reproState">{}</pre>
+      </section>
+    </div>
+  </dialog>
+  <script src="host-bridge.js?v=0.7.0"></script>
+  <script src="diagnostic-core.js?v=0.7.0"></script>
+  <script src="shadow-transport.js?v=0.7.0"></script>
+  <script src="repro-player.js?v=0.7.0"></script>
+  <script src="app.js?v=0.7.0"></script>
+</body>
+</html>

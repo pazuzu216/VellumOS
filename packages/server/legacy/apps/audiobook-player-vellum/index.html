@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script src="../vellum-app-lifecycle.js?v=1.4.0"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audiobook webplayer 1.48</title>
+    <link rel="stylesheet" href="styles.css?v=1.48">
+</head>
+<body>
+    <a href="help.html" class="help" target="_blank" rel="noopener">?</a>
+
+    <main class="player-shell">
+        <h2>Audiobook webplayer</h2>
+        <p class="subhead">Web based audioplayer for local files with sleep timer by Gisle Kirkhaug</p>
+        <p id="libraryStatus" class="status-line">Select an audio directory from This Device or Vellum Storage.</p>
+
+        <div class="button-row button-row-primary">
+            <button id="selectDirectoryBtn" class="primary-button" type="button">Select Audio Directory</button>
+        </div>
+        <input id="directoryInput" type="file" accept="audio/*,.mp3,.m4b,.aac,.mka,.weba,.wav,.ogg,.flac,.opus,.m4a" webkitdirectory directory multiple hidden>
+
+        <audio id="audioPlayer" controls preload="metadata"></audio>
+
+        <div class="button-row transport-row">
+            <button id="skipBackwardBtn" class="transport-button" type="button">&lt;&lt; 10 min</button>
+            <button id="playPauseBtn" class="transport-button play-pause-button" type="button">Play</button>
+            <button id="skipForwardBtn" class="transport-button" type="button">10 min &gt;&gt;</button>
+        </div>
+
+        <div class="content-grid">
+            <section class="playlist-panel">
+                <div class="status-block">
+                    <p class="status-line">Sleep Timer: <span id="sleepTimerDisplay">Not started</span></p>
+                    <p class="status-line">Files: <span id="playlistCount">0 files</span></p>
+                </div>
+
+                <ul id="fileList" class="playlist"></ul>
+            </section>
+
+            <section class="settings-panel">
+                <div class="settings-group">
+                    <h3 class="settings-title">Sleep</h3>
+                    <div class="preset-row">
+                        <button class="preset-button" data-sleep-preset="15" type="button">15</button>
+                        <button class="preset-button" data-sleep-preset="30" type="button">30</button>
+                        <button class="preset-button" data-sleep-preset="45" type="button">45</button>
+                        <button class="preset-button" data-sleep-preset="60" type="button">60</button>
+                        <button class="preset-button" data-sleep-preset="90" type="button">90</button>
+                    </div>
+                    <div class="settings-line">
+                        <label for="sleepTimerInput">Minutes</label>
+                        <input id="sleepTimerInput" type="number" value="45" min="1" max="240">
+
+                        <label for="fadeTimeInput">Fade seconds</label>
+                        <input id="fadeTimeInput" type="number" value="60" min="1" max="600">
+
+                        <button id="setSleepTimerBtn" class="apply-button" type="button">Apply Sleep Timer</button>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h3 class="settings-title">Skip</h3>
+                    <div class="preset-row">
+                        <button class="preset-button" data-skip-preset="5" type="button">5</button>
+                        <button class="preset-button" data-skip-preset="10" type="button">10</button>
+                        <button class="preset-button" data-skip-preset="15" type="button">15</button>
+                    </div>
+                    <div class="settings-line settings-line-single">
+                        <label for="skipTimeInput">Custom skip minutes</label>
+                        <input id="skipTimeInput" type="number" value="10" min="1" max="240">
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <p class="license">Licensed under GPL v3</p>
+    </main>
+
+    <script src="/sheet/4/coc/225/js/modules/vellum-client-profile.js?v=1.1.0"></script>
+    <script src="playback-policy.js?v=1.48"></script>
+    <script src="playback-source.js?v=1.48"></script>
+    <script src="coc-app-sdk.js"></script>
+    <script src="script.js?v=1.48"></script>
+</body>
+</html>

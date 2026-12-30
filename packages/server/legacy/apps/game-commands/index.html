@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script src="../vellum-app-lifecycle.js?v=1.4.0"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Lobby</title>
+<link rel="stylesheet" href="css/app.css?v=1.1.5">
+</head>
+<body>
+<div id="app">
+    <header class="topbar">
+        <div>
+            <h1>Game Lobby</h1>
+            <div class="subtitle">Create, enter and manage games.</div>
+        </div>
+        <div class="identity">
+            <span id="roleBadge" class="pill">loading</span>
+            <button id="btnRefreshAll" class="secondary-button" type="button">Refresh</button>
+        </div>
+    </header>
+
+    <main class="lobby-grid">
+        <section class="panel games-panel">
+            <div class="panel-head">
+                <h2>My Games</h2>
+                <div class="head-actions">
+                    <label class="checkline"><input id="showAllGames" type="checkbox"> <span>All</span></label>
+                </div>
+            </div>
+
+            <form id="createGameForm" class="create-row" autocomplete="off">
+                <input id="newGameName" type="text" maxlength="30" placeholder="Game name">
+                <select id="newGameSystem">
+                    <option value="0">General</option>
+                    <option value="1">D6</option>
+                    <option value="2">GURPS</option>
+                    <option value="3">Mutant</option>
+                    <option value="4">TL</option>
+                    <option value="5">B5</option>
+                    <option value="6">WoD</option>
+                    <option value="7">WoDv2</option>
+                    <option value="8">Loop</option>
+                    <option value="9">Mutant0</option>
+                    <option value="10">Labyrinth</option>
+                    <option value="11">SS</option>
+                </select>
+                <button class="primary-button" type="submit">Create</button>
+            </form>
+
+            <div id="notice" class="notice" aria-live="polite">Ready</div>
+
+            <div id="gameList" class="game-list">
+                <div class="empty">Loading games...</div>
+            </div>
+        </section>
+
+        <section class="panel detail-panel">
+            <div class="panel-head">
+                <h2 id="detailTitle">Game Details</h2>
+            </div>
+
+            <div id="detailBody" class="detail-body">
+                <div class="empty">Click Info on a game to show details.</div>
+            </div>
+        </section>
+
+        <section class="panel advanced-panel">
+            <details>
+                <summary>Advanced command</summary>
+                <form id="advancedForm" class="advanced-form" autocomplete="off">
+                    <select id="advancedCommand">
+                        <option>GAMELIST</option>
+                        <option>GAMEINFO</option>
+                        <option>GAMECREATE</option>
+                        <option>GAMEDELETE</option>
+                        <option>GAMEINVITE</option>
+                        <option>GAMEUNINVITE</option>
+                        <option>GAMEACCEPT</option>
+                        <option>GAMEDECLINE</option>
+                        <option>GAMEENTER</option>
+                        <option>GAMEEXIT</option>
+                        <option>GAMEBROADCAST</option>
+                        <option>GAMESETSHEET</option>
+                    </select>
+                    <input id="advancedParams" type="text" placeholder="name=mygame&player=alice">
+                    <button class="secondary-button" type="submit">Run</button>
+                </form>
+                <pre id="advancedOutput" class="advanced-output"></pre>
+            </details>
+        </section>
+    </main>
+</div>
+
+<script src="js/host-bridge.js?v=1.0.5"></script>
+<script src="js/app.js?v=1.1.9"></script>
+</body>
+</html>

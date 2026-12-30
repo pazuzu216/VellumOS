@@ -1,0 +1,16 @@
+﻿<svg image-rendering="pixelated" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14fdce"/>
+      <stop offset="1" stop-color="#0c7b46"/>
+    </linearGradient>
+    <radialGradient id="shine" cx="0.5" cy="0" r="1">
+      <stop offset="0" stop-color="#d8fff1" stop-opacity="1"/>
+      <stop offset="1" stop-color="#d8fff1" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <polygon points="12,3 20,9 17,20 7,20 4,9" fill="url(#g)" stroke="#031e11" stroke-width="0.5"/>
+  <path d="M12 3l5 6-5 11-5-11z" fill="#00cca0" opacity="1"/>
+  <path d="M4 9h16" stroke="#14fdce" stroke-width="0.5" opacity="0.5"/>
+  <ellipse cx="9" cy="7" rx="6.5" ry="4.5" fill="url(#shine)"/>
+</svg>

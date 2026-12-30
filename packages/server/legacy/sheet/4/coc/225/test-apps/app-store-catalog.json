@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "name": "CoC OS App Store",
+  "updated": "2026-05-17",
+  "apps": [
+    {
+      "name": "Audiobook Player for Vellum",
+      "icon": "/apps/audiobook-player-vellum/icon.png",
+      "iconName": null,
+      "manifestUrl": "/apps/audiobook-player-vellum/manifest.json",
+      "version": "1.48",
+      "description": "Persistent audiobook player with sleep timer, skip controls, resumable playback, and library storage on This Device or Vellum Storage.",
+      "categories": [
+        "tools",
+        "media"
+      ],
+      "author": "Gisle Kirkhaug"
+    },
+    {
+      "name": "Broadcast Mode",
+      "icon": "/apps/broadcast/icon.svg",
+      "iconName": "broadcast",
+      "manifestUrl": "/apps/broadcast/manifest.json",
+      "version": "1.0.4",
+      "deploymentProfiles": [
+        "vtt"
+      ],
+      "description": "Configure how keeper/GM dice rolls are broadcast to players - mode selection, user routing, auto-renew, and manual overrides.",
+      "categories": [
+        "tools"
+      ],
+      "author": "Gisle Kirkhaug"
+    },
+    {
+      "name": "Tilkoblingsdiagnose",
+      "icon": "/apps/connection-diagnostics/icon.svg",
+      "iconName": null,
+      "manifestUrl": "/apps/connection-diagnostics/manifest.json",
+      "version": "0.7.0",
+      "description": "GM-klientmatrise, sanitert hendelseseksport og lokal avspilling for Skokk, M0 og D6.",
+      "categories": [
+        "tools",
+        "admin"
+      ],
+      "author": "Gisle Kirkhaug"
+    },
+    {
+      "name": "Entropy Admin",
+      "icon": "/apps/entropy-admin/icon.svg",
+      "iconName": "entropy",
+      "manifestUrl": "/apps/entropy-admin/manifest.json",
+      "version": "1.0.34",
+      "deploymentProfiles": [
+        "vtt"
+      ],
+      "description": "Monitor and manage TSim verifiable entropy agents, quorum policy, and proof logs.",
+      "categories": [
+        "tools",
+        "admin"
+      ],
+      "author": "Gisle Kirkhaug"
+    },
+    {
+      "name": "Game Lobby",
+      "icon": "/apps/game-commands/icon.svg",
+      "iconName": null,
+      "manifestUrl": "/apps/game-commands/manifest.json",
+      "version": "1.1.9",
+      "deploymentProfiles": [
+        "vtt"
+      ],
+      "description": "Vellum game lobby for creating games, entering sessions, inviting players, setting default sheets, and configuring broadcast.",
+      "categories": [
+        "tools",
+        "games"
+      ],
+      "author": "Gisle Kirkhaug"
+    },
+    {
+      "name": "Handout Archive",
+      "icon": "/apps/keeper-handouts/icon.svg",
+      "iconName": "handouts-archive",
+      "manifestUrl": "/apps/keeper-handouts/manifest.json",
+      "version": "1.6",
+      "deploymentProfiles": [
+        "vtt"
+      ],
+      "description": "Keeper's handout library - upload, organize by campaign/adventure/chapter, and distribute images, audio, video, and documents to players.",
+      "categories": [
+        "tools"
+      ],
+      "author": "Gisle Kirkhaug"
+    },
+    {
+      "name": "Shake to Roll",
+      "icon": "/apps/mobile-shake-entropy/icon.svg",
+      "iconName": null,
+      "manifestUrl": "/apps/mobile-shake-entropy/manifest.json",
+      "version": "0.3.0",
+      "deploymentProfiles": [
+        "vtt"
+      ],
+      "description": "Use this phone as a user-bound entropy source with a shake, casting stroke and controlled stop.",
+      "categories": [
+        "games",
+        "tools"
+      ],
+      "author": "Gisle Kirkhaug"
+    },
+    {
+      "name": "Received Handouts",
+      "icon": "/apps/player-handouts/icon.svg",
+      "iconName": "handouts-inbox",
+      "manifestUrl": "/apps/player-handouts/manifest.json",
+      "version": "1.4",
+      "deploymentProfiles": [
+        "vtt"
+      ],
+      "description": "View, organize, and manage handouts received from your Keeper - images, audio, video, documents, and local media. Syncs live when new handouts arrive.",
+      "categories": [
+        "tools"
+      ],
+      "author": "Gisle Kirkhaug"
+    },
+    {
+      "name": "Player Rolls",
+      "icon": "/apps/player-rolls/icon.svg",
+      "iconName": "player-rolls",
+      "manifestUrl": "/apps/player-rolls/manifest.json",
+      "version": "1.5",
+      "suppressDicePopups": true,
+      "deploymentProfiles": [
+        "vtt"
+      ],
+      "description": "Live dice roll feed with color-coded results, crit/fumble detection, and player identification.",
+      "categories": [
+        "games"
+      ],
+      "author": "Gisle Kirkhaug"
+    },
+    {
+      "name": "TTRPG Map",
+      "icon": "/apps/ttrpg-map/icon.svg",
+      "iconName": null,
+      "manifestUrl": "/apps/ttrpg-map/manifest.json",
+      "version": "0.7.548",
+      "deploymentProfiles": [
+        "vtt"
+      ],
+      "description": "GM battlemap with server-owned immutable draft snapshots, stable per-asset public_html storage under .access, live-v3 bootstrap, fog of war, grid overlays, height levels, and player relay intents.",
+      "categories": [
+        "games",
+        "tools",
+        "media"
+      ],
+      "author": "Gisle Kirkhaug"
+    }
+  ],
+  "rooms": []
+}

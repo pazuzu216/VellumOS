@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Received Handouts</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --bg-primary:    #ffffff;
+    --bg-secondary:  #f5f5f5;
+    --bg-tertiary:   #eeeeee;
+    --text-primary:  #1f2937;
+    --text-secondary:#666666;
+    --border-color:  #cccccc;
+    --accent:        #4CAF50;
+    --danger:        #c62828;
+}
+
+body.dark-mode {
+    --bg-primary:    #1a1f2e;
+    --bg-secondary:  #1e2535;
+    --bg-tertiary:   #252d3f;
+    --text-primary:  #dce6f5;
+    --text-secondary:#8090aa;
+    --border-color:  #2e3d54;
+    --accent:        #4CAF50;
+    --danger:        #ef5350;
+}
+
+html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 13px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+#app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+}
+
+#toolbar {
+    padding: 8px 10px;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+    flex-shrink: 0;
+}
+
+#filter-section {
+    padding: 6px 10px;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+    display: none;
+    flex-shrink: 0;
+}
+
+#filter-section.open { display: block; }
+
+#filter-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+#filter-inputs input {
+    padding: 4px 6px;
+    border: 1px solid var(--border-color);
+    border-radius: 3px;
+    font-size: 12px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    width: 100%;
+}
+
+#filter-btns {
+    display: flex;
+    gap: 6px;
+}
+
+.btn {
+    padding: 4px 10px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    font-family: inherit;
+    background: #607d8b;
+    color: #fff;
+}
+.btn:hover { opacity: 0.85; }
+.btn-green { background: var(--accent); }
+.btn-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+.btn-row span {
+    font-size: 11px;
+    color: var(--text-secondary);
+    font-style: italic;
+    margin-left: auto;
+}
+
+#handout-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+}
+
+#empty-msg {
+    padding: 20px;
+    color: var(--text-secondary);
+    font-style: italic;
+    text-align: center;
+    display: none;
+}
+
+.h-item {
+    display: flex;
+    gap: 10px;
+    padding: 8px;
+    margin-bottom: 8px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    cursor: default;
+}
+
+.h-preview {
+    flex-shrink: 0;
+    width: 80px;
+    height: 80px;
+    background: var(--bg-tertiary);
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.h-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.h-icon-large {
+    font-size: 32px;
+    line-height: 1;
+}
+
+.h-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.h-name {
+    font-weight: bold;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.h-scope {
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.h-meta {
+    font-size: 11px;
+    color: var(--text-secondary);
+    font-style: italic;
+}
+
+.h-actions {
+    flex-wrap: wrap;
+    display: flex;
+    gap: 4px;
+    margin-top: auto;
+    padding-top: 4px;
+}
+
+.btn-small {
+    padding: 3px 8px;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 11px;
+    font-family: inherit;
+    background: #607d8b;
+    color: #fff;
+}
+.btn-small:hover { opacity: 0.85; }
+.btn-small.btn-danger { background: var(--danger); }
+.btn-small.btn-primary { background: var(--accent); }
+
+/* Fullscreen overlay */
+#fullscreen-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.95);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+#fullscreen-overlay.open { display: flex; }
+#fullscreen-inner {
+    position: relative;
+    max-width: 90vw;
+    max-height: 90vh;
+    overflow: auto;
+}
+#fullscreen-inner img,
+#fullscreen-inner video {
+    max-width: 88vw;
+    max-height: 88vh;
+    display: block;
+    border-radius: 4px;
+}
+#fullscreen-inner audio {
+    min-width: 300px;
+}
+#fullscreen-close {
+    position: absolute;
+    top: -12px;
+    right: -12px;
+    z-index: 1;
+    background: #333;
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+#fullscreen-link {
+    color: #fff;
+    font-size: 16px;
+    padding: 20px;
+    display: block;
+    word-break: break-all;
+}
+</style>
+</head>
+<body>
+<div id="app">
+    <div id="toolbar">
+        <div class="btn-row">
+            <button class="btn btn-green" id="upload-btn">+ Add Local Media</button>
+            <button class="btn" id="filter-toggle-btn">Filter</button>
+            <span id="filter-status"></span>
+        </div>
+        <input type="file" id="file-input" multiple style="display:none" accept="*/*">
+    </div>
+    <div id="filter-section">
+        <div id="filter-inputs">
+            <input type="text" id="filter-campaign" placeholder="Campaign" list="camp-opts">
+            <input type="text" id="filter-adventure" placeholder="Adventure" list="adv-opts">
+            <input type="text" id="filter-chapter" placeholder="Chapter" list="chap-opts">
+            <datalist id="camp-opts"></datalist>
+            <datalist id="adv-opts"></datalist>
+            <datalist id="chap-opts"></datalist>
+        </div>
+        <div id="filter-btns">
+            <button class="btn btn-green" id="filter-apply">Apply</button>
+            <button class="btn" id="filter-clear">Show All</button>
+        </div>
+    </div>
+    <div id="empty-msg"></div>
+    <div id="handout-list"></div>
+</div>
+
+<!-- Fullscreen viewer -->
+<div id="fullscreen-overlay">
+    <div id="fullscreen-inner">
+        <button id="fullscreen-close">✕</button>
+        <div id="fullscreen-content"></div>
+    </div>
+</div>
+
+<script src="coc-app-sdk.js"></script>
+<script src="player-handouts.js?v=1.2"></script>
+</body>
+</html>

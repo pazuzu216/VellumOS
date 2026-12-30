@@ -1,0 +1,2613 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>HELP GM</title>
+</head>
+
+<body>
+    <A HREF=/?kom=SL>Back to GM page</A>
+    <H1>GM Help</H1>
+
+    <H2>Index</H2>
+    <p>
+        <ul>
+            <li>
+                <A href="#Terninger">Dice</A>
+            </li>
+            <ul>
+                <li>
+                    <A href="#Matematikk">Mathematics</A>
+                </li>
+                <li>
+                    <A href="#Spesial_regler_for_systemer">Special Rules for Systems</a>
+                </li>
+                <ul>
+                    <li><a href="#Generelt">General</a></li>
+                    <li><a href="#D6">D6</a></li>
+                    <li><a href="#GURPS">GURPS</a></li>
+                    <li><a href="#Mutant">Mutant</a></li>
+                    <li><a href="#TL">TL</a></li>
+                    <li><a href="#B5">B5</a></li>
+                    <ul>
+                        <li><a href="#Fortune_Points">Fortune Points</a></li>
+                        <li><a href="#Vanskelighetsgrad">Difficulty</a></li>
+                        <li><a href="#Treff_lokasjoner">Hit Locations</a></li>
+                    </ul>
+                    <li><a href="#WoD">WoD</a></li>
+                    <li><a href="#WoDv2">WoDv2</a></li>
+                    <li><a href="#loop">loop</a></li>
+                    <li><a href="#m0">Mutant Year Zero</a></li>
+                    <li><a href="#labyrinth">labyrinth</a></li>
+                    <li><a href="#ss">Svärdets Sång</a></li>
+                </ul>
+                <li><a href="#Kommentarer_til_terning_slag">Comments on Dice Rolls</a></li>
+            </ul>
+            <li><a href="#Shell">Shell</a></li>
+            <ul>
+                <li><a href="#Tokens">Tokens</a></li>
+                <ul>
+                    <li><a href="#Lagre_et_token">Save a Token</a></li>
+                    <li><a href="#Bruke_et_token">Use a Token</a></li>
+                    <li><a href="#Slette_et_token">Delete a Token</a></li>
+                    <li><a href="#Tokens_og_systemer">Tokens and Systems</a></li>
+                    <li><a href="#Tokens_og_kommandoer">Tokens and Commands</a></li>
+                    <li><a href="#Hvor_er_mine_tokens_lagret">Where Are My Tokens Stored</a></li>
+                    <li><a href="#Kompositt_tokens">Composite Tokens</a></li>
+                    <ul>
+                        <li><a href="#Tokens_med_eller">Tokens with + or -</a></li>
+                    </ul>
+                    <li><a href="#Null_tokens">Null and Nil Tokens</a></li>
+                    <li><a href="#Pulldown_tokens">Pulldown Tokens</a></li>
+                </ul>
+                <li><a href="#defHTML">HTML</a></li>
+                <ul>
+                    <li><a href="#defJS">Javascript</a></li>
+                    <li><a href="#defCSS">Style sheets</a></li>
+                </ul>
+                <li><a href="#formular">Forms - Ready-Made</a></li>
+            </ul>
+            <li><a href="#Kommandoer">Commands</a></li>
+            <ul>
+                <li><a href="#who">who</a></li>
+                <li><a href="#write">write</a></li>
+                <li><a href="#Broadcast">broadcast</a></li>
+                <li><a href="#Emoticons">Emoticons</a></li>
+                <li><a href="#Color">Color</a></li>
+                <li><a href="#log_clean">log clean</a></li>
+                <li><a href="#log_clear">log clear</a></li>
+                <li><a href="#log_trim">log trim</a></li>
+                <li><a href="#log_on_off">log on/off</a></li>
+                <li><a href="#log_0">log #</a></li>
+                <li><a href="#buttons">buttons</a></li>
+                <li><a href="#url">url</a></li>
+                <li><a href="#push">push</a></li>
+                <li><a href="#export">export</a></li>
+                <li><a href="#export_save">export save</a></li>
+                <li><a href="#import">import</a></li>
+                <li><a href="#pull">pull</a></li>
+                <li><a href="#return">return</a></li>
+                <li><a href="#ls">ls</a></li>
+                <li><a href="#card">card</a></li>
+                <li><a href="#swap">swap</a></li>
+                <li><a href="#users">users</a></li>
+                <li><a href="#useradd">useradd</a></li>
+                <li><a href="#userdel">userdel</a></li>
+                <li><a href="#passwd">passwd</a></li>
+                <li><a href="#setpasswd">setpasswd</a></li>
+                <li><a href="#su">su</a></li>
+                <li><a href="#lobby">lobby</a></li>
+                <li><a href="#logout">logout</a></li>
+                <li><a href="#sessiontime">sessiontime</a></li>
+                <li><a href="#entropy">entropy</a></li>
+                <li><a href="#rngdump">rngdump</a></li>
+                <li><a href="#quota">quota</a></li>
+                <li><a href="#fls">fls</a></li>
+                <li><a href="#fcd">fcd</a></li>
+                <li><a href="#fpwd">fpwd</a></li>
+                <li><a href="#fmkdir">fmkdir</a></li>
+                <li><a href="#frm">frm</a></li>
+                <li><a href="#frmdir">frmdir</a></li>
+                <li><a href="#fup">fup</a></li>
+                <li><a href="#fdown">fdown</a></li>
+                <li><a href="#fmv">fmv</a></li>
+                <li><a href="#fcat">fcat</a></li>
+                <li><a href="#fcp">fcp</a></li>
+                <li><a href="#fln">fln</a></li>
+                <li><a href="#chmod">chmod</a></li>
+                <li><a href="#chown">chown / chgrp</a></li>
+                <li><a href="#groups">groups / groupadd / groupdel / groupmod</a></li>
+                <li><a href="#dotaccess">.access</a></li>
+                <li><a href="#game">game</a></li>
+            </ul>
+            <li><a href="#Change_Log">Change Log</a></li>
+        </ul>
+    </p>
+
+    <H2><a name="Terninger">Dice</a></H2>
+    <p>
+        Type in the dice you want to roll in the Dice field and press enter. 2D6 rolls 2 six-sided dice, as do 2T6 or 2d6 or 2t6. 1T10+2 rolls a ten-sided die and adds two.
+    </p>
+    <H3><a name="Matematikk">Mathematics</a></H3>
+    <p>
+        <Table>
+            <tr>
+                <td>*</td>
+                <td>multiply</td>
+            </tr>
+            <tr>
+                <td>/</td>
+                <td>divide (decimal point is used as comma in the result)</td>
+            </tr>
+            <tr>
+                <td>-</td>
+                <td>subtract</td>
+            </tr>
+            <tr>
+                <td>+</td>
+                <td>add</td>
+            </tr>
+            <tr>
+                <td>X^Y</td>
+                <td>raise x to the power of y, 2^3=8</td>
+            </tr>
+            <tr>
+                <td>( )</td>
+                <td>parentheses can be used to separate expressions, 2^(3-2)=2</td>
+            </tr>
+            <tr>
+                <td>cos(x)</td>
+                <td>takes cosine of x, where x is in radians 2π is 360 degrees</td>
+            </tr>
+            <tr>
+                <td>sin(x)</td>
+                <td>takes sine of x, where x is in radians.</td>
+            </tr>
+            <tr>
+                <td>tg(x)</td>
+                <td>takes tangent of x, tg(x)=sin(x)/cos(x)</td>
+            </tr>
+            <tr>
+                <td>ctg(x)</td>
+                <td>takes cotangent of x, x is in radians. ctg(x)=1/tan(x)=cos(x)/sin(x)</td>
+            </tr>
+            <tr>
+                <td>arcsin(x)</td>
+                <td>takes inverse sine of x, x must be 1>x>-1.</td>
+            </tr>
+            <tr>
+                <td>arcos(x)</td>
+                <td>takes inverse cosine of x, x must be 1>x>-1.</td>
+            </tr>
+            <tr>
+                <td>arctan(x)</td>
+                <td>takes inverse tangent of x.</td>
+            </tr>
+            <tr>
+                <td>arcctg(x)</td>
+                <td>takes inverse cotangent of x.</td>
+            </tr>
+            <tr>
+                <td>sinh(x)</td>
+                <td>takes hyperbolic sine of x, sinh(x)=(exp(x)-exp(-x))/2</td>
+            </tr>
+            <tr>
+                <td>cosh(x)</td>
+                <td>takes hyperbolic cosine of x, cosh(x)=(exp(x)+exp(-x))/2</td>
+            </tr>
+            <tr>
+                <td>tanh(x)</td>
+                <td>takes hyperbolic tangent of x, tanh(x)=sinh(x)/cosh(x)</td>
+            </tr>
+            <tr>
+                <td>coth(x)</td>
+                <td>takes hyperbolic cotangent of x, coth(x)=cosh(x)/sinh(x)</td>
+            </tr>
+            <tr>
+                <td>h(x)</td>
+                <td>returns +1 if x is 0 or higher, if x is less than 0 the result is 0.</td>
+            </tr>
+            <tr>
+                <td>sgn(x)</td>
+                <td>if x>=0 the result is +1 otherwise the result is -1.</td>
+            </tr>
+            <tr>
+                <td>abs(x)</td>
+                <td>converts negative x values to positive x values.</td>
+            </tr>
+            <tr>
+                <td>sqrt(x)</td>
+                <td>takes the square root of x, decimal point is used as comma.</td>
+            </tr>
+            <tr>
+                <td>ln(x)</td>
+                <td>takes the natural logarithm of x, ln(e)=1.</td>
+            </tr>
+            <tr>
+                <td>exp(x)</td>
+                <td>raises e to the power of x, e is the base of natural logarithms.</td>
+            </tr>
+            <tr>
+                <td>round(x)</td>
+                <td>rounds up round(0.5)=1, round(0.45)=0.</td>
+            </tr>
+        </table>
+    </p>
+    <H3><a name="Spesial_regler_for_systemer">Special Rules for Systems</a></H3>
+    <H4><a name="Generelt">General</a></H4>
+    <p>
+        2d or 10t is interpreted as 2d6 or 10t6, so if you don't specify the die type it's interpreted as if you're rolling six-sided dice.
+    </p>
+    <p>
+        Empty dice field is not processed. (Not so strange perhaps, but it's not that way for all systems).
+    </p>
+
+    <H4><a name="D6">D6</a></H4>
+    <p>
+        This is adapted to a version of WEG's universal D6 system or OpenD6.
+    </p>
+    <p>
+        The standard die here is d6, so if you write 8t, it's treated as 8t6.
+    </p>
+    <p>
+        If you don't write anything in the dice field, it won't be processed.
+    </p>
+    <p>
+        Fumbles and Criticals are automatically calculated by the server and will be shown in the result. For 1d6 and critical, the extra die needed is rolled for you.
+    </p>
+    <p>
+        Constants of 3 count as 1t6, so 3t6+3 is converted to 4t6 automatically. 3T6-1 becomes 2t6+2 etc. If you ACTUALLY want to roll 3t6+3, you can switch to the General system for that roll.
+    </p>
+
+    <H4><a name="GURPS">GURPS</a></H4>
+    <p>
+        The standard die here is d6, so if you write 8t, it's treated as 8t6. (If you use other dice than six-sided here, you're a bit odd, the dice server also rolls this up for you.)
+    </p>
+    <p>
+        If you don't write anything in the dice field, this is counted as 3t6, the standard roll for skills and attributes.
+    </p>
+    <p>
+        Rolls of 3t6 or 3d6 are checked for critical or fumble according to the rules for GURPS 3 (not revised). And critical and fumble will be shown in the client.
+    </p>
+    <p>
+        If you enter only a number, this will be treated as your skill, so if you e.g. write 11, -3t6+11 will be rolled. If you've specified your skill in the manner above, fumbles and criticals will be processed based on your skill, per
+        GURPS 3ed.
+    </p>
+
+    <H4><a name="Mutant">Mutant</a></H4>
+    <p>
+        This is Mutant from Target Games AB, black, new or 1989 version.
+    </p>
+    <p>
+        Empty dice field is assumed to be 1t100, standard skill roll.
+    </p>
+    <p>
+        If the die isn't specified as e.g. 2T then it's assumed to be 2T100.
+    </p>
+    <p>
+        1t100 rolls are checked for critical or fumble.
+    </p>
+    <p>
+        If you enter only a number, this will be treated as your skill, so if you e.g. write 75, -1t100+75 will be rolled. If you've specified your skill in the manner above, fumbles and criticals will be processed based on your skill.
+    </p>
+
+    <H4><a name="TL">TL</a></H4>
+    <p>
+        Is TimeLords v1.
+    </p>
+    <p>
+        Empty dice field is assumed to be 1t20, standard skill roll.
+    </p>
+    <p>
+        If the die isn't specified as e.g. 2T then it's assumed to be 2T20.
+    </p>
+    <p>
+        Critical message is shown when 1t20=1, and fumble when 1t20=20.
+    </p>
+    <p>
+        If you enter only a number, this will be treated as your skill, so if you e.g. write 11, -1t20+11 will be rolled. If you've specified your skill in the manner above, fumbles and criticals will be processed based on your skill.
+    </p>
+
+    <H4><a name="B5">B5</a></H4>
+    <p>
+        Is for Babylon Project RPG.
+    </p>
+    <p>
+        Empty dice field is assumed to be 2t6, standard skill roll.
+    </p>
+    <p>
+        If the die isn't specified as e.g. 2T then it's assumed to be 2T6.
+    </p>
+    <p>
+        If 2t6 becomes 1+1 it shows the snake eyes message, if 2t6 becomes 6+6 it shows the box cars message.
+    </p>
+    <p>
+        2t6 is a special case in B5. Two results are shown; the first is for B5 skill roll and the second is normal 1t6+1t6. In a skill roll, the first 1t6 counts as negative while the second counts as positive, whichever of the two dice is closest to
+        0 becomes the result. If the two dice have the same result then the result is 0.
+    </p>
+    <p>
+        If you enter only a number, this will be treated as your skill, so if you e.g. write 17, 2t6+17 will be rolled (B5 style, see above).
+    </p>
+
+    <H5><a name="Fortune_Points">Fortune Points</a></H5>
+    <p>
+        If the first button says cfg, you're in plus 1 mode and you can click the button with the player's username to give an extra fortune point.
+    </p>
+    <p>
+        You can reset a player's fortune points by clicking the cfg button where you can fill in new fortune point values for a player and click the button with the player's name and then the player's remaining fortune points are set to this value.
+    </p>
+    <p>
+        If a player is not listed (they logged on after you) then click on cfg and then the +1FP button and they should appear.
+    </p>
+
+    <H5><a name="Vanskelighetsgrad">Difficulty</a></H5>
+    <p>
+        If you want and the GM has given you a skill roll difficulty (target nr.), you can either write this in the bare field after the dice field, or specify it with a comma.
+    </p>
+    <p>
+        Example: 11,7 means you have 11 in the skill and the difficulty is 7. If you want to use a fortune die, you can just select it from the menu and a new die is added with the same difficulty.
+    </p>
+
+    <H5><a name="Treff_lokasjoner">Hit Locations</a></H5>
+    <p>
+        Type "hitloc" and a figure with an overview of hit locations appears, X closes the screen, click where you want to aim. The SEND button lets you send your hit location choice to a single player. You must fill in the player's name in the dice line and
+        press enter after selecting send. If you receive hit locations from players, these will appear as links below, and you can then just click on that link to see where this is. The Scatter button shows the rules for scatter of an attack from the selected hit location.
+        The Aim button is used to set a new default aimpoint.
+    </p>
+    <p>
+        Note: It's possible for a player to send a hit location to another player, these links will then be marked with the player's name and not GM.
+    </p>
+
+    <H4><a name="WoD">WoD</a></H4>
+    <p>
+        World of Darkness
+    </p>
+    <p>
+        The number of dice that are equal to or greater than the target number (the field after the dice field) are counted together. If you roll 10 then an extra die is rolled, and 1 subtracts one from the result.
+    </p>
+    <p>
+        If the dice field is without content, it's assumed to mean 1t10. If you don't specify the die type, it's assumed to be ten-sided dice, e.g. 10t is assumed to be 10t10.
+    </p>
+    <p>
+        The dice simulator doesn't handle target numbers greater than 10 or less than 2.
+    </p>
+    <p>
+        Fumble is automatically calculated, fumble is a negative result without having rolled a single 10.
+    </p>
+
+    <H4><a name="WoDv2">WoDv2</a></H4>
+    <p>
+        Just like WoD above, except that 1s don't subtract from the number of successes.
+    </p>
+
+    <H4><a name="loop">loop</a></H4>
+    <p>
+        Tales from the Loop
+    </p>
+    <p>
+        All dice that are 6 count as 1 and are counted together. 5t =(1 +2 +3 +6 +6) =2.
+    </p>
+    <p>
+        If the dice field is without content, it's assumed to mean 1t6. If you don't specify the die type, it's assumed to be six-sided dice, e.g. 6t is assumed to be 10t6.
+    </p>
+    <p>
+        Constants and dice will be counted together independently before the dice are rolled. -5+3t6-2t6+5 becomes 1t6.
+    </p>
+    <p>
+        T66, T666, T6666 etc. are handled in a special way in this system. T66 is 1T6+1T6*10, T666 is 1T6+1T6*10+1T6*100 etc.
+    </p>
+    <p>
+        If you get a value less than 1T, it's rounded up to 1T.
+    </p>
+
+    <H4><a name="m0">Mutant Year Zero</a></H4>
+    <p>
+        Dice that use t and d are counted normally as if the system is General, unless they're t66/d66 d666 etc.
+    </p>
+    <p>
+        T66, T666, T6666 etc. are handled in a special way in this system. T66 is 1T6+1T6*10, T666 is 1T6+1T6*10+1T6*100 etc.
+    </p>
+    <p>
+        Other die types are e and y, f and g, p and b. e and y are for yellow dice or attributes. f and g are for skills and green dice. p and b are for gear and black dice. These default to six sides. If you roll a 6 it counts as
+        1 (a success), all others count as zero.
+    </p>
+    <p>
+        If you use the push command, you'll reroll all e,y,p and b dice that aren't 1 or 6. And reroll all f and g dice that aren't 6.
+    </p>
+    <p>
+        For example:
+        <BR> 3 in Strength, 2 in Fighting and a winter jacket with 1 die.
+        <BR> 3e+2f+1p
+    </p>
+    <p>
+        Mutant0 uses its own math parser <a href=https://mathjs.org/docs/expressions/syntax.html>mathjs</a>.
+    </p>
+
+    <H4><a name="labyrinth">Labyrinth</a></H4>
+    <p>
+        Dice that use t and d are counted normally as if the system is General, unless they're t66/d66 d666 etc.
+    </p>
+    <p>
+        T66, T666, T6666 etc. are handled in a special way in this system. T66 is 1T6+1T6*10, T666 is 1T6+1T6*10+1T6*100 etc.
+    </p>
+    <p>
+        Other die types are H and L. H stands for high, roll a number of dice and take the highest. e.g. 3h6 = (1 +3 +6) = 6. L stands for low like H, but opposite. Roll several dice and take the lowest. e.g. 3L6 = (1+ 4+ 5) = 1. You can use uppercase and lowercase for T, D, L and H.
+    </p>
+    <p>
+        Labyrinth uses the same math parser as Mutant0, <a href=https://mathjs.org/docs/expressions/syntax.html>mathjs</a>.
+    </p>
+
+    <H4><a name="ss">Svärdets Sång</a></H4>
+    <p>
+        T66, T666, T6666 etc. are handled in a special way in this system. T66 is 1T6+1T6*10, T666 is 1T6+1T6*10+1T6*100 etc.
+    </p>
+    <p>
+        Other die types are e and y, f and g, p and b. e and y are for yellow dice or attributes. f and g are for skills and green dice. p and b are for gear and black dice. These default to six sides. If you roll a 6 it counts as
+        1 (a success), all others count as zero.
+    </p>
+    <p>
+        If you use the push command, you'll reroll all e,y,p and b dice that aren't 1 or 6. And reroll all f, g, d and t dice that aren't 6, 7, 8, 9, 10, 11 or 12.
+    </p>
+    <p>
+        For example:
+        <BR> 3 in Strength, 2 in Fighting and a winter jacket with 1 die.
+        <BR> 3e+2f+1p
+    </p>
+    <p>
+        For T8, T10, T12 or D8, D10, D12. 6 or 7 counts as 1 success, 8 and 9 as 2, 10 and 11 as 3, and 12 as 4 successes.
+    </p>
+    <p>
+        Svärdets Sång uses its own math parser <a href=https://mathjs.org/docs/expressions/syntax.html>mathjs</a>.
+    </p>
+
+    <H3><a name="Kommentarer_til_terning_slag">Comments on Dice Rolls</a></H3>
+    <p>
+        You can place a comment in a dice roll by placing it within " or '
+    </p>
+    <p>
+        e.g.: "Attacking bob"80-1t100"I'm using the rifle skill, I have 80% in it"
+    </p>
+    <p>
+        Another option is to start with text without " and end the comment with :
+    </p>
+    <p>
+        e.g.: Attacking bob with my rifle, the skill is 80%:80-1t100
+    </p>
+    <p>
+        The text before : is ignored. NOTE you must not start with one of the commands below when using the : method.
+    </p>
+    <p>
+        e.g.: Who the hell is attacking me?:50-1t100
+    </p>
+    <p>
+        This is not a good idea because "who " is a command and it's executed first and everything else is ignored. You can get around this by writing _who or using " instead of :
+    </p>
+
+    <H2><a name="Shell">Shell</a></H2>
+    <p>
+        CTRL-Arrow-up and CTRL-Arrow-down work like Arrow-up and Arrow-down in a unix shell, giving you access to previous commands/dice rolls.
+    </p>
+    <p>
+        Enter in the dice field sends the command to the server.
+    </p>
+    <p>
+        INSERT enters the value as a token, if it's formatted as a token, WITHOUT sending the command to the server.
+    </p>
+    <p>
+        CTRL+F1 gives you a bit of help text for the selected function, system, password etc.
+    </p>
+
+
+    <H3><a name="Tokens">Tokens</a></H3>
+    <p>
+        Lets you save server commands in variables, to more easily find them later.
+    </p>
+
+    <H4><a name="Lagre_et_token">Save a Token</a></H4>
+    <p>
+        Everything you write as "text:expression" will be saved in the token dropdown menu. So if you just write what the variable should be called, colon and then the expression, this will be saved. NB this will be rolled on the server immediately.
+    </p>
+    <p>
+        If you have one or more tokens in a file, you can drag and drop it in the dice field. The file must have the extension .token, and be formatted in 'UTF-8'.
+    </p>
+    <p>
+        If you don't want the expression to be rolled, use the INSERT key instead of enter, then the token is just saved and not sent to the server. Can be practical if you want to define a bunch of tokens at once.
+    </p>
+    <p>
+        E.g.: If your IQ attribute in GURPS is 11, you can write IQ:11 in the dice field and press enter. Then this value will be saved in the token dropdown (NB it's simultaneously sent to the server. So you'll get the result of IQ:-3t6+11.)
+    </p>
+
+    <H4><a name="Bruke_et_token">Use a Token</a></H4>
+    <p>
+        Method1: You can use arrow keys or mouse to select a token. The token won't be rolled until you press enter in the token dropdown menu. Note that if there's already text in the dice field, this will be sent to the server instead of what you've
+        selected in the token menu.
+    </p>
+    <p>
+        Method2: Select the token in the token dropdown menu, press +,-,/ or * to add, subtract, divide or multiply the token. If nothing is already written in the dice field, only – (minus) will have an effect on the first token. When you've assembled
+        the tokens you can press enter in the token menu or dice field to roll the dice.
+    </p>
+    <p>
+        Method3: Select the token in the token dropdown menu, press =, this will copy the entire token with definition to the dice field (IQ:11 instead of just IQ). With this method it's easy to edit a token in the dice field. The token is rolled when you press
+        enter in the token or dice field.
+    </p>
+    <p>
+        Method4: Type the token name in the dice field and press enter.
+    </p>
+    <p>
+        E.g.: In the example above we defined the variable IQ, to roll IQ again; write IQ in the dice field and press enter.
+    </p>
+
+    <H4><a name="Slette_et_token">Delete a Token</a></H4>
+    <p>
+        Method1: Type the token name and colon, but no text after the colon and press enter.
+    </p>
+    <p>
+        Method2: Select the token in the token dropdown menu and press the DEL key.
+    </p>
+
+    <H4><a name="Tokens_og_systemer">Tokens and Systems</a></H4>
+    <p>
+        You have a separate set of tokens for each RPG system, so if you select a new system it has its own tokens. NB your old tokens will remain saved.
+    </p>
+
+    <H4><a name="Tokens_og_kommandoer">Tokens and Commands</a></H4>
+    <p>
+        What happens if you define an already defined command as a token hasn't been tested so don't do it.
+    </p>
+
+    <H4><a name="Hvor_er_mine_tokens_lagret">Where Are My Tokens Stored</a></H4>
+    <p>
+        They're stored in the nice new cookies in your browser, so if you delete them or change browser they become "gone".
+    </p>
+
+    <H4><a name="Kompositt_tokens">Composite Tokens</a></H4>
+    <p>
+        You can define and use multiple tokens simultaneously. The different tokens are separated by + or -.
+    </p>
+    <p>
+        E.g.: Vision+Search:t6+3t6<br> Will define two tokens:Vision:t6 and Search:3t6.
+    </p>
+    <p>
+        You can use multiple tokens simultaneously just by typing them together like Vision/Search which becomes (2t6)/(3t6), as you see when you use the tokens you don't need to separate them with + or – but they must be separated.
+    </p>
+    <p>
+        <i>NB tokens must be alphanumeric, text and numbers.</i>
+    </p>
+
+    <H5><a name="Tokens_med_eller">Tokens with + or -</a></H5>
+    <p>
+        If you have a token with minus or plus or it's quite complicated, you must enclose it in parentheses.
+    </p>
+    <p>
+        E.g.: Mechanics+LaserCannon:(3t6+1)+(6t6+2)<br> Will define two tokens Mechanics:3t6+1 and LaserCannon:6t6+2. If you had omitted the parentheses you would have gotten 3t6 and 1 as values for the two tokens.
+    </p>
+
+    <H4><a name="Null_tokens">Null and Nil Tokens</a></H4>
+    <p>
+        If a token is given the value null or nil, this token will be ignored if it's part of a composite token.
+    </p>
+    <p>
+        <b>NB: Both examples below are run with system set to D6.</b>
+    </p>
+    <p>
+        Example 1: tokens<br> Puppet:STR+3T+1
+        <br> STR:T+2-Damage
+        <br> Damage:Null
+        <br> If you run Puppet you get: Puppet:"STR"(2T +2 ) +3T +1= 6T6
+    </p>
+    <p>
+        If you set:<br> Damage:T
+        <br> Run Puppet: Puppet:"STR"(2T +2 -"Damage"(1T ) ) +3T +1= 5T6<br>
+    </p>
+    <p>
+        If you use a null token with anything other than + or – before it, the token is replaced with 0.
+    </p>
+    <p>
+        Example 2:<br> Tokens:
+        <br> Puppet:(STR+3T+1)*PowerPoints
+        <br> STR:T+2-Damage
+        <br> Damage:Null
+        <br> PowerPoints:Null (this is wrong, should be 1)<br> If you run Puppet you get: Puppet:("STR"(2T +2 ) +3t6 +1)*0= 1t6 -3<br>
+    </p>
+
+    <H4><a name="Pulldown_tokens">Pulldown Tokens</a></H4>
+    <p>
+        These more complex tokens let you display a token as a pulldown menu with a set of states to choose from.
+    </p>
+    <p>
+        <b>Token_name:Default_value{value1:t6}{Value_defined_in_token_list}{Default_value:t6}</b>
+    </p>
+    <p>
+        "<b>Token_name</b>" is the token's name, just like with regular tokens. The only difference is that this text is displayed in front of the pulldown menu, so you can distinguish them from each other. ("Token_name" can be replaced with any other free text
+        that's valid as a token name.)
+    </p>
+    <p>
+        "<b>:</b>" is the separator between the token's name and its value, just like with regular tokens.
+    </p>
+    <p>
+        "<b>Default_value</b>" the current value of the token, it's the value displayed in the pulldown menu. It's best if this is one of the subtokens defined further out on the same line. ("Default_value" can be replaced with any other free text
+        that's valid as a token name. But also with any value that's a valid token value, e.g.:"3t6".)
+    </p>
+    <p>
+        "<b>{value1:t6}</b>" is the first value in the pulldown menu, only the token "value1" is shown in the menu. If you select "value1" in the pulldown menu the token will be redefined to "Token_name:value1{value1:t6}{Value_defined_in_token_list}{Default_value:t6}".
+        If you now refer to "Token_name" you'll get "1t6" instead of "2t6". ("value1" can be replaced with any other free text that's valid as a token name.)
+    </p>
+    <p>
+        "<b>{Value_defined_in_token_list}</b>" is the second value in the pulldown menu, only the token "Value_defined_in_token_list" is shown in the menu. If you select "Value_defined_in_token_list" in the pulldown menu the token will be redefined to "Token_name:Value_defined_in_token_list{value1:t6}{Value_defined_in_token_list}{Default_value:t6}".
+        If you now refer to "Token_name" you'll get what the token "Value_defined_in_token_list" is defined as a regular token, if you don't define it as a regular token you'll get "syntax error". ("Value_defined_in_token_list" can be replaced with any
+        other free text that's valid as a token name.)
+    </p>
+    <p>
+        "<b>{Default_value:t6}</b>" is the third value in the pulldown menu and the one that's displayed. If you refer to "Token_name" without selecting anything else in the pulldown menu you'll get "2t6". Otherwise see "{value1:t6}" above. ("Default_value" can be replaced with any
+        other free text that's valid as a token name.)
+    </p>
+    <p>
+        Example 1:<br> Tokens:
+        <br> Damage:Healthy{Healthy:Null}{Wounded:t}{Seriously_Wounded:t}{Incapacitated:3t}{Mortally_Wounded:4t}
+        <br> PowerPoints:No_points{No_points:}{One_point:}{Two_points:4}{Three_points:8}
+        <br> Puppet:(7T+1-Damage)*PowerPoints
+        <br> This gives you the pulldown menus Damage and PowerPoints. If you run Puppet without changing the selections in the pulldown menus you get: "Puppet"((7T+1)*"PowerPoints"(1))= 7T6+1 = (2+3+3+3+4+5+6)+1 = 27 (with system=D6).<br> If you select Incapacitated in the Damage
+        pulldown menu, the result for Puppet becomes: "Puppet"((7T+1-"Damage"(3t))*"PowerPoints"(1))= 4t6+1 = (1+1+5+6)+1 = 14 (with system=D6).<br> If you run Incapacitated from the damage token, the result is: Incapacitated=Incapacitated = Syntax error (regardless of what you've
+        selected for the Damage pulldown menu).<br> If you select Incapacitated in the Damage pulldown menu, the result for Damage is: "Damage"(3t)= 3t6 = (2+6+6) = 14
+    </p>
+    <p>
+        Example 2:<br> Tokens:
+        <br> Healthy:Null
+        <br> Wounded:t
+        <br> Seriously_Wounded:t
+        <br> Incapacitated:3t
+        <br> Mortally_Wounded:4t
+        <br> X_points:32
+        <br> Damage:Healthy{Healthy}{Wounded}{Seriously_Wounded}{Incapacitated}{Mortally_Wounded}
+        <br> PowerPoints:No_points{No_points:}{One_point:}{Two_points:4}{Three_points:8}{X_points:6}
+        <br> Puppet:(7T+1-Damage)*PowerPoints
+        <br> Gives exactly the same results as above, and looks the same. But if you run Incapacitated: "Incapacitated"(3t)= 3t6 = (1+2+5) = 8.<br> If you set the PowerPoints pulldown menu to X_points, Damage to Healthy and run Puppet: "Puppet"((7T+1)*"PowerPoints"(32))=
+        234T6+2 = (1+1+1+1+1+1+1+1+1+1+1+1+1 +1+1+1+1+1+1+1+1+1+1+1+1+1+1+1 +1+1+1+1+1+1+1+1+1+1+1+1 +1+1+2+2+2+2+2+2+2+2+2+2+2+2+2 +2+2+2+2+2+2+2+2+2+2+2+2 +2+2+2+2+2+2+2+2+2+2+2+2+2+2 +2+2+3+3+3+3+3+3+3+3+3+3 +3+3+3+3+3+3+3+3+3+3+3+3 +3+3+3+3+3+3+3+3+3+3+3+4
+        +4+4+4+4+4+4+4+4+4+4+4+4 +4+4+4+4+4+4+4+4+4+4+4+4 +4+4+4+4+4+4+4+4+4+4+4+4 +4+4+4+4+4+4+4+5+5+5+5+5 +5+5+5+5+5+5+5+5+5+5+5+5 +5+5+5+5+5+5+5+5+5+5+5+5+5+5 +5+5+5+6+6+6+6+6+6+6+6+6 +6+6+6+6+6+6+6+6+6+6+6+6 +6+6+6+6+6+6+6+6+6+6+6+6 +6+6+6+6+6+6+6)+2
+        = 811 Critical! (with system=D6), it's the global 32 value that applies.
+    </p>
+    <p>
+        You can press enter when you've selected a token pulldown menu, and then the selected value is run as a dice roll (just like in the old main token menu). +,-,/,* and = also work in these custom-defined pulldown menus like they do in the main token menu.
+    </p>
+    <H3><a name="defHTML">HTML</a></H3>
+    <p>
+        It's possible to add your own html code, i.e. to extend the website with your own elements e.g. a form. The form is saved in cookies, but it can be smart to take a local backup.
+    </p>
+    <p>
+        To edit your HTML, press INSERT (the button) in an empty dice field. If it's difficult you can use the command "buttons on", and then click on the INS link next to the dice field. If you've done this correctly, a text box opens below the dice field.
+        This text field can be increased in size by clicking and dragging at the bottom of its left corner.
+    </p>
+    <p>
+        The box has tokens, each on its own line and your html between
+        <HTML> and
+
+        </HTML>.
+    </p>
+    <p>
+        Example:
+        <PRE>
+&lt;HTML&gt;
+	My HTML&lt;BR&gt;
+	&lt;button onclick=&quot;RunToken('STR-Damage',1);&quot;&gt;STR&lt;/button&gt;
+&lt;/HTML&gt;
+STR:3T6
+Damage:Wounded{Healthy:Null}{Wounded:T}{Seriously_Wounded:T}{Incapacitated:3T}{Mortally_Wounded:4T}
+			</PRE>
+    </p>
+    <p>
+        My HTML
+        <BR>
+        <button onclick="alert('&quot;STR&quot;(3T6)-&quot;Damage&quot;(1T)= 2T6 = (1+4) = 5')">STR</button>
+    </p>
+    <p>
+        RunToken is a TSim javascript function. The number 1 is the system. 0 - General, 1 - D6, 2 - GURPS, 3 - Mutant, 4 - TL, 5 - B5, 6 - WoD, 7 - WoDv2.
+    </p>
+    <p>
+        Example:
+        <PRE>
+&lt;HTML&gt;
+aUIi!&lt;select name=&quot;token_Damage&quot; id='token_Damage' onchange=SuperTokenChange('Damage') onkeypress=isEnterSToken(event,'Damage')&gt;&lt;/select&gt;
+&lt;/HTML&gt;
+Damage:Wounded{Healthy:Null}{Wounded:T}{Seriously_Wounded:T}{Incapacitated:3T}{Mortally_Wounded:4T}
+			</PRE>
+    </p>
+    <p>
+        aUIi!
+        <select>
+				<option>Healthy</option>
+				<option selected>Wounded</option>
+				<option>Seriously_Wounded</option>
+				<option>Incapacitated</option>
+				<option>Mortally_Wounded</option>
+			</select>
+    </p>
+    <p>
+        If you define a select 'token_'the name of pulldown token. Then it will be filled in with the values from a pulldown token and become your new pulldown token. In the example above we have the token 'Damage' which gives us the select name/id 'token_Damage'.
+    </p>
+    <p>
+        Example:
+        <PRE>
+&lt;HTML&gt;
+	Modifier&lt;input type='text' id='token_Mod' name='token_Mod' onchange=&quot;ModHTMLtoken('Mod');&quot;&gt;
+&lt;/HTML&gt;
+Mod:T
+			</PRE>
+    </p>
+    <p>
+        Modifier<input type='text'>
+    </p>
+    <p>
+        You can do much more than the examples show.
+        <ul>
+            <li>Add your own javascript.</li>
+            <li>Use other javascript functions in TSim.</li>
+            <li>Use images.</li>
+            <li>Graphics.</li>
+            <li>And so on.</li>
+        </ul>
+    </p>
+    <p>
+        You can also add HTML by dragging a file and dropping it on the dice field. The file must have the extension .html and be formatted in 'UTF-8'. The file can also have the extension .txt, but then it can also contain regular tokens, javascript and css.
+    </p>
+
+    <H4><a name="defJS">Javascript</a></H4>
+    <p>
+        It's possible to add your own javascript code, i.e. to extend the website with your own functions. The javascript is saved in cookies, but it can be smart to take a local backup.
+    </p>
+    <p>
+        To edit your javascript, press INSERT (the button) in an empty dice field. If it's difficult you can use the command "buttons on", and then click on the INS link next to the dice field. If you've done this correctly, a text box opens below
+        the dice field. This text field can be increased in size by clicking and dragging at the bottom of its left corner.
+    </p>
+    <p>
+        The box has tokens, each on its own line and your javascript between &lt;SCRIPT&gt; and &lt;/SCRIPT&gt;.
+    </p>
+    <p>
+        You can also add JS by dragging a file and dropping it on the dice field. The file must have the extension .js and be formatted in 'UTF-8'. The file can also have the extension .txt, but then it can also contain regular tokens, html and css.
+    </p>
+    <p>
+        <i>NB: Avoid using global "const" variables, these will create problems when switching from form to form and force the user to do a reload.</i>
+    </p>
+
+    <H4><a name="defCSS">Style sheets</a></H4>
+    <p>
+        It's possible to add your own Style sheets, i.e. change how the website looks. Style sheets are saved in cookies, but it can be smart to take a local backup.
+    </p>
+    <p>
+        To edit your Style sheet, press INSERT (the button) in an empty dice field. If it's difficult you can use the command "buttons on", and then click on the INS link next to the dice field. If you've done this correctly, a text box opens below
+        the dice field. This text field can be increased in size by clicking and dragging at the bottom of its left corner.
+    </p>
+    <p>
+        The box has tokens, each on its own line and your Style sheet between &lt;CSS&gt; and &lt;/CSS&gt;.
+    </p>
+    <p>
+        You can also add CSS by dragging a file and dropping it on the dice field. The file must have the extension .css and be formatted in 'UTF-8'. The file can also have the extension .txt, but then it can also contain regular tokens, html and js.
+    </p>
+
+    <H4><a name="formular">Forms - Ready-Made</a></H4>
+    <a href="/sheet/index.html">Download forms</a>
+    <p>
+        Here you can download ready-made forms, when you have the files you can drag-n-drop them into the field marked Dice.
+    </p>
+
+    <H2><a name="Kommandoer">Commands</a></H2>
+
+    <H3><a name="who">who</a></H3>
+    <p>
+        If you type who in the dice field, you'll get a list of who's logged into the dice server.
+    </p>
+    <p>
+        <Table border=1>
+            <tr>
+                <td colspan=3>The format of the result is:</td>
+            </tr>
+            <tr>
+                <td>Username</td>
+                <td>Time in seconds since last dice roll</td>
+                <td>Whether the user's client is in contact with the server now, given by the text idle or online</td>
+            </tr>
+        </table>
+    </p>
+    <p>
+        This command is mainly useful for finding the recipient for write.
+    </p>
+    <p>
+        <b>who -a</b> shows a detailed list where each open browser tab/window is shown on a separate line. This is useful for seeing if the same user has multiple clients open simultaneously.
+    </p>
+    <p>
+        <Table border=1>
+            <tr>
+                <td colspan=5>The format of the result for who -a is:</td>
+            </tr>
+            <tr>
+                <td>Display name</td>
+                <td>Time in seconds since last activity from this client</td>
+                <td>Whether the client is in contact with the server now, given by the text idle or online</td>
+                <td>Browser type and version</td>
+                <td>Username (login)</td>
+            </tr>
+        </table>
+    </p>
+
+    <H3><a name="users">users</a></H3>
+    <p>
+        Lists all registered users on the server. Only available for GM.
+    </p>
+    <p>
+        If a user has a different display name than username, this is shown in parentheses, e.g.: <i>alice (Princess Alice)</i>
+    </p>
+
+    <H3><a name="useradd">useradd</a></H3>
+    <p>
+        Create a new user. The format is:
+    </p>
+    <p>
+        <table border=1>
+            <tr>
+                <td colspan=4>The format is:</td>
+            </tr>
+            <tr>
+                <td>useradd</td>
+                <td>username</td>
+                <td>password</td>
+                <td>[gm|player]</td>
+            </tr>
+        </table>
+    </p>
+    <p>
+        Username and password must both be at least 2 characters. The username must be unique.
+    </p>
+    <p>
+        Optional role: <b>gm</b> creates a GM account (keeper privileges), <b>player</b> creates a normal player account.
+    </p>
+
+    <H3><a name="userdel">userdel</a></H3>
+    <p>
+        Delete a user. The format is:
+    </p>
+    <p>
+        <table border=1>
+            <tr>
+                <td colspan=2>The format is:</td>
+            </tr>
+            <tr>
+                <td>userdel</td>
+                <td>username</td>
+            </tr>
+        </table>
+    </p>
+    <p>
+        <b>Warning:</b> This deletes the user permanently. The username can be reused after deletion.
+    </p>
+
+    <H3><a name="passwd">passwd</a></H3>
+    <p>
+        Change your own password. You must provide the old password to confirm.
+    </p>
+    <p>
+        <table border=1>
+            <tr>
+                <td colspan=2>The format is:</td>
+            </tr>
+            <tr>
+                <td>passwd</td>
+                <td>oldpassword newpassword</td>
+            </tr>
+        </table>
+    </p>
+
+    <H3><a name="setpasswd">setpasswd</a></H3>
+    <p>
+        Set password for another user (GM only). You don't need to know the old password.
+    </p>
+    <p>
+        <table border=1>
+            <tr>
+                <td colspan=2>The format is:</td>
+            </tr>
+            <tr>
+                <td>setpasswd</td>
+                <td>username newpassword</td>
+            </tr>
+        </table>
+    </p>
+
+    <H3><a name="su">su</a></H3>
+    <p>
+        Switch to another user (switch user). The format is:
+    </p>
+    <p>
+        <table border=1>
+            <tr>
+                <td colspan=2>The format is:</td>
+            </tr>
+            <tr>
+                <td>su</td>
+                <td>username</td>
+            </tr>
+        </table>
+    </p>
+    <p>
+        GM can switch to any user without password. This is useful for troubleshooting or to send dice rolls on behalf of a player.
+    </p>
+    <p>
+        To switch back to GM, type <b>su SL</b>.
+    </p>
+
+    <H3><a name="lobby">lobby</a></H3>
+    <p>
+        If you type <b>lobby</b> in the dice field, you'll return to the lobby page without logging out.
+    </p>
+    <p>
+        Use this when you want to leave the terminal temporarily, open VellumOS or a character sheet, or switch game/session from the lobby.
+    </p>
+    <p>
+        The command keeps the current launch context when available, so the lobby can still open the correct target environment.
+    </p>
+
+    <H3><a name="logout">logout</a></H3>
+    <p>
+        If you type logout in the dice field, you'll be logged out from the server and your session will be destroyed.
+    </p>
+    <p>
+        After you've run logout you must refresh the page (refresh) to log in again with your password.
+    </p>
+    <p>
+        This command is useful when you're done with the game session and want to ensure your session is ended, especially on shared computers.
+    </p>
+
+    <H3><a name="sessiontime">sessiontime</a></H3>
+    <p>
+        This command lets you set how long your login should last before it expires automatically.
+    </p>
+    <p>
+        <table>
+            <tr>
+                <td colspan=2>The format is:</td>
+            </tr>
+            <tr>
+                <td>sessiontime</td>
+                <td>shows current session time</td>
+            </tr>
+            <tr>
+                <td>sessiontime 24</td>
+                <td>sets session time to 24 hours</td>
+            </tr>
+        </table>
+    </p>
+    <p>
+        Valid values are between 1 and 720 hours (30 days). Default is 24 hours.
+    </p>
+    <p>
+        The setting is saved on your user and will apply the next time you log in.
+    </p>
+
+    <H3><a name="entropy">entropy</a></H3>
+    <p>
+        Controls the audio entropy source used to generate random numbers for dice rolls.
+    </p>
+    <p>
+        <table>
+            <tr>
+                <td colspan=2>The format is:</td>
+            </tr>
+            <tr>
+                <td>entropy</td>
+                <td>shows current status</td>
+            </tr>
+            <tr>
+                <td>entropy status</td>
+                <td>shows current status (same as above)</td>
+            </tr>
+            <tr>
+                <td>entropy start</td>
+                <td>starts audio entropy with default device</td>
+            </tr>
+            <tr>
+                <td>entropy start 2</td>
+                <td>starts audio entropy with device number 2</td>
+            </tr>
+            <tr>
+                <td>entropy stop</td>
+                <td>stops audio entropy</td>
+            </tr>
+            <tr>
+                <td>entropy devices</td>
+                <td>lists available audio devices</td>
+            </tr>
+            <tr>
+                <td>entropy volume</td>
+                <td>shows current volume level in percent</td>
+            </tr>
+            <tr>
+                <td>entropy resetavg</td>
+                <td>resets average volume calculation</td>
+            </tr>
+            <tr>
+                <td>entropy meter</td>
+                <td>starts real-time volume meter (displayed in who field)</td>
+            </tr>
+            <tr>
+                <td>entropy meter stop</td>
+                <td>stops the volume meter</td>
+            </tr>
+            <tr>
+                <td>entropy volume type=noise</td>
+                <td>shows noise level (white noise) in percent</td>
+            </tr>
+            <tr>
+                <td>entropy volume type=both</td>
+                <td>shows both volume and noise level</td>
+            </tr>
+        </table>
+    </p>
+    <p>
+        The status is displayed in the log and includes whether the source is running, which device is being used, sample rate, number of bytes extracted, buffer level, and volume level.
+    </p>
+    <p>
+        The volume meter shows an ASCII line that updates in real-time and temporarily replaces the user list. This is useful for checking that the audio source is working and adjusting the input level.
+    </p>
+    <p>
+        <b>Quality monitoring:</b> The server automatically monitors the quality of the entropy source. If the volume level falls below 50% or above 90%, or the noise level falls below 65%, dice rolls will be temporarily blocked and the GM gets a message. When quality is restored, dice rolling continues automatically.
+    </p>
+    <p>
+        <b>Autostart:</b> If <code>audioEntropy.autoStart: true</code> is set in config.json, the entropy source starts automatically when the server starts. Quality monitoring is activated automatically.
+    </p>
+
+    <H3><a name="rngdump">rngdump</a></H3>
+    <p>
+        Downloads raw random bytes from the RNG buffer for testing or analysis.
+    </p>
+    <p>
+        <table>
+            <tr>
+                <td colspan=2>The format is:</td>
+            </tr>
+            <tr>
+                <td>rngdump</td>
+                <td>downloads 1024 bytes (default)</td>
+            </tr>
+            <tr>
+                <td>rngdump 4096</td>
+                <td>downloads 4096 bytes</td>
+            </tr>
+        </table>
+    </p>
+    <p>
+        The file is downloaded as a binary file (.bin) that can be analyzed with tools like ent, dieharder, or TestU01.
+    </p>
+
+    <H3><a name="quota">quota</a></H3>
+    <p>
+        Manage disk usage and quotas for WebDAV storage. GM can see all users' quotas and change them. Default quota is 10 GB per user.
+    </p>
+    <p>
+        <table border=1>
+            <tr>
+                <td><b>Command</b></td>
+                <td><b>Description</b></td>
+            </tr>
+            <tr>
+                <td>quota</td>
+                <td>Show disk usage and quotas for all users, with total sum.</td>
+            </tr>
+            <tr>
+                <td>quota list</td>
+                <td>Same as quota without parameter.</td>
+            </tr>
+            <tr>
+                <td>quota <i>username</i></td>
+                <td>Show disk usage and quota for a specific user.</td>
+            </tr>
+            <tr>
+                <td>quota <i>username</i> <i>limit</i></td>
+                <td>Set quota limit for a user. Format: 500MB, 10GB, 1TB.</td>
+            </tr>
+        </table>
+    </p>
+    <p>
+        <b>Examples:</b>
+        <ul>
+            <li><b>quota</b> - Shows all users with disk usage, limit and percent used.</li>
+            <li><b>quota alice</b> - Shows alice's disk usage: used, limit, percent and free space.</li>
+            <li><b>quota alice 500MB</b> - Sets alice's quota limit to 500 MB.</li>
+            <li><b>quota alice 2GB</b> - Sets alice's quota limit to 2 GB.</li>
+        </ul>
+    </p>
+    <p>
+        Players can only see their own quota with the command <b>quota</b>.
+    </p>
+
+    <H3><a name="write">write</a></H3>
+    <p>
+        This is for sending a message or form data to one or more logged-in recipients.
+    </p>
+    <p>
+        <table border=1>
+            <tr>
+                <td colspan=3>The format is:</td>
+            </tr>
+            <tr>
+                <td>write</td>
+                <td>username</td>
+                <td>"message"/data</td>
+            </tr>
+        </table>
+    </p>
+    <p>
+        You can get a list of users with the who command above.
+    </p>
+    <p>
+        The user SL is reserved for the game master, you can also use the user "all" to send to all logged-in users simultaneously.
+    </p>
+    <p>
+        If you want to send to some but not all, the users are separated by , without space.
+    </p>
+    <p>
+        e.g.: write bob,"El heffe" "Uh I don't think this is a good idea...."
+    </p>
+    <p>
+        Messages not addressed to SL (or all) are not shown in the GM's client, but all messages go through the server that the GM may have access to. Just so there's no doubt about the protocol here. Use an external encryption program if you want 100% security
+        ;-)
+    </p>
+    <p>
+        Data is tokens, scripts, css, html data saved as form data. token sends token data, js sends javascript, css sends stylesheet, html sends html, txt sends all form data.
+    </p>
+    <p>
+        e.g.: write SL token
+    </p>
+    <p>
+        You can send one or more tokens by specifying their names after token:
+    </p>
+    <p>
+        e.g.: write bob token damage,str
+    </p>
+    <p>
+        If you use " you can specify tokens that aren't saved with you. To send comma escape with \c.
+    </p>
+    <p>
+        e.g.: write SL token "new:t6,str"
+    </p>
+
+    <H3><a name="Broadcast">broadcast</a></H3>
+    <p>
+        This command lets the GM send results to more than just the related player.
+    </p>
+    <p>
+        <table border=1>
+            <tr>
+                <td colspan=3>The format is:</td>
+            </tr>
+            <tr>
+                <td>Broadcast</td>
+                <td>from-user</td>
+                <td>to-user</td>
+            </tr>
+            <tr>
+                <td>Broadcast</td>
+                <td colspan="2">on|off</td>
+            </tr>
+        </table>
+    </p>
+    <p>
+        e.g. broadcast all all
+    </p>
+    <p>
+        Sends all results from everyone including GM to all logged in.
+    </p>
+    <p>
+        e.g. Broadcast bob,"mad nick" bob,"mad nick"
+    </p>
+    <p>
+        Lets user bob and mad nick see each other's results.
+    </p>
+    <p>
+        broadcast on or broadcast off
+    </p>
+    <p>
+        You can turn broadcasting on or off for everyone, and when you do this, the setting is saved. This means that even if the server restarts, this setting will still be the same. And most importantly, this setting will also apply to new users who log in after you've made the change. So you don't need to ask players to roll a die first.
+    </p>
+    <p>
+        <i>NB GM always sees all results regardless.</i>
+    </p>
+
+    <H3><a name="Emoticons">Emoticons</a></H3>
+    <p>
+        To select emoji WIN+. for windows, CMD+CTRL+SPACE for Mac.
+    </p>
+
+    <H3><a name="Color">Color</a></H3>
+    <p>
+        This lets you set the colors on the webpage.
+    </p>
+    <p>
+        <table border=1>
+            <tr>
+                <td colspan=3>Format</td>
+            </tr>
+            <tr>
+                <td>color</td>
+                <td>background color</td>
+                <td>text color</td>
+            </tr>
+        </table>
+    </p>
+    <p>
+        Colors are html codes for colors: <a href=http://www.computerhope.com/htmcolor.htm>www.computerhope.com/htmcolor.htm</a>
+    </p>
+    <p>
+        <table>
+            <tr>
+                <td colspan=3>e.g.:</td>
+            </tr>
+            <tr>
+                <td>color</td>
+                <td>red</td>
+                <td>#000000</td>
+            </tr>
+            <tr>
+                <td>color</td>
+                <td>green</td>
+                <td>white</td>
+            </tr>
+            <tr>
+                <td>color</td>
+                <td>#FFFFFF</td>
+                <td>#000000</td>
+            </tr>
+        </table>
+    </p>
+    <p>
+        Colors are not saved and must be set each time you load the client page, so you don't get stuck if you type color black black.
+    </p>
+
+    <H3><a name="log_clean">log clean</a></H3>
+    <p>
+        log clean – Empties the internal list of previous results in the client, used together with server restart if a state has occurred in the user's log that crashes the client.
+    </p>
+
+    <H3><a name="log_clear">log clear</a></H3>
+    <p>
+        log clear – Empties all data saved in the client, used together with server restart if a state has occurred in the user's log that crashes the client.
+    </p>
+
+    <H3><a name="log_trim">log trim</a></H3>
+    <p>
+        log trim – Deletes extra large elements from the dice log and all elements after line 100. Used when running out of space.
+    </p>
+
+    <H3><a name="log_on_off">log on/off</a></H3>
+    <p>
+        log on – Shows debug information, for development and especially interested.
+    </p>
+    <p>
+        log off – Turns off display of debug information, see log on.
+    </p>
+
+    <H3><a name="log_0">log #</a></H3>
+    <p>
+        log # - Where # is a number 0 to many, e.g. log 3. Limits the display to a limited number of results, log 5 shows the five most recent results. Log 0 shows all results, no limitation. Log # defaults to 50.
+    </p>
+
+    <H3><a name="buttons">buttons</a></H3>
+    <p>
+        buttons on – Shows a series of buttons/links that lets the user access shortcut-keys via the mouse.
+    </p>
+    <p>
+        buttons off – Hides the buttons shown above.
+    </p>
+
+    <H3><a name="url">url</a></H3>
+    <p>
+        url [web address] opens a webpage in the client window. If you want to view a page privately you can use this command and then open a new dice client with MDVC.
+    </p>
+    <p>
+        Example: url cnn.com will open CNN's website.
+    </p>
+
+    <H3><a name="push">push</a></H3>
+    <p>
+        push [number] [modification] pushes previous roll. If you just type "push" without number, it will push the last roll. The modification is something that's added to the roll, e.g. push 0 1D6 will add 1D6.
+    </p>
+    <p>
+        To push is to reroll all dice that aren't maximum value, and if the system isn't Loop, 1 isn't rerolled either.
+    </p>
+    <p>
+        Example: For loop. 3t6=(1+3+6)=1 is pushed, "push"(2t6+1)=(2+5)+1=1
+    </p>
+
+    <H3><a name="export">export</a></H3>
+    <p>
+        export [type] saves tokens to hard disk on your machine. [type] if blank then all tokens are saved. type can be all/txt or nothing to save all tokens in one file. html saves the definitions within HTML. js/script javascript is saved. css/style style sheets are saved. ps/token variables are saved.
+    </p>
+    <p>
+        The filename is SL and year, month and day. The extensions will be .txt for all tokens, .html, .js (javascript), .css (style sheets), .token for variables.
+    </p>
+    <p>
+        Example: export pc, will save a file called SL210412.token, which contains the definitions for the character.
+    </p>
+    <p>
+        Add z first to the file extension and the files are compressed: zjs, zscript, zcss, zstyle, zps, ztoken, ztxt and zall.
+    </p>
+
+    <H3><a name="export_save">export save</a></H3>
+    <p>
+        export save [type] saves tokens to your WebDAV folder on the server instead of downloading to your machine. The file is saved under <code>exports/{system}/</code> in your home folder.
+    </p>
+    <p>
+        Supports all the same types as <b>export</b>: txt, ztxt, html, zhtml, js, zjs, css, zcss, token, ztoken, and all aliases (all, script, style, pc, etc.).
+    </p>
+    <p>
+        Example: <b>export save token</b> saves tokens to <code>exports/mutant/SL260207.token</code> on the server.
+    </p>
+    <p>
+        The files are available via WebDAV (network drive) under <code>/dav/{username}/exports/{system}/</code>.
+    </p>
+
+    <H3><a name="pull">pull</a></H3>
+    <P>
+        Pull [name] [number] draws [number] cards from the deck [name]. Decks are created by GM before they can be drawn. If you don't specify [number], one card is drawn.
+    </P>
+    <P>
+        Example: pull init, draws one card from the deck init.
+    </P>
+    <P>
+        Example: pull equipment 10, draws 10 cards from the deck equipment.
+    </P>
+
+    <H3><a name="return">return</a></H3>
+    <P>
+        Return [name] [card] returns [card] to the deck [name]. Decks are created by GM before they can be drawn.
+    </P>
+    <P>
+        Example: return init 3, returns card 3 to the deck.
+    </P>
+    <P>
+        Example: return init 5 9, returns cards 5 and 9 to the deck.
+    </P>
+
+    <H3><a name="ls">ls</a></H3>
+    <P>
+        ls lists the names of the decks that have been declared by GM. ls [name] lists the cards that have been drawn from the deck [name].
+    </P>
+    <P>
+        Example: Available decks.<BR>
+        ls<BR><BR>
+
+        init<BR>
+        equipment
+    </P>
+    <P>
+        Example: Cards in use by character Zonk.<BR>
+        ls init<BR><BR>
+
+        3, Zonk<BR>
+        7, Zonk
+    </P>
+
+    <H3><a name="card">card</a></H3>
+    <P>
+        card [name] [min] [max], creates or reinitializes the deck [name], lowest card is [min], highest [max]. card [name] [max] creates or reinitializes the deck [name], lowest card is 1 and highest card is [max]. card [name] creates or reinitializes the deck [name], lowest card is 1 and highest 10.
+    </P>
+    <P>
+        If you want to remove the deck you can set [max] lower than [min]. You can take back all the cards by running the card command again.
+    </P>
+    <P>
+        Example: card init, will create the deck init, with cards from 1 to 10 inclusive. If the deck init already exists, all cards will be returned to the deck.
+    </P>
+    <P>
+        Example: card equipment 100, creates the deck equipment. Cards from 1 to 100 inclusive.
+    </P>
+    <P>
+        Example: card trouble 100 200, creates the deck trouble. Cards from 100 to 200 inclusive.
+    </P>
+    <P>
+        Example: card init 1 0. Since max is less than min, this will delete the deck init.
+    </P>
+
+    <H3><a name="swap">swap</a></H3>
+    <P>
+        swap [name] [card1] [card2] swaps who has [card1] and [card2] in deck [name]. This can be used if two users swap cards with each other.
+    </P>
+    <P>
+        Example: Zonk has card 1 and Valerian has card 5, they swap cards so GM runs swap init 1 5.
+    </P>
+
+    <H3><a name="fls">fls</a></H3>
+    <P>
+        <b>fls</b> [path] - List files and directories in your WebDAV filesystem.
+    </P>
+    <P>
+        Without arguments, lists the current directory. With a path, lists the specified directory. Shows file names, sizes, and modification dates.
+    </P>
+    <P>
+        Example: <code>fls</code> - List current directory<br>
+        Example: <code>fls public_html</code> - List files in public_html folder<br>
+        Example: <code>fls exports/mutant</code> - List saved character sheets
+    </P>
+
+    <H3><a name="fcd">fcd</a></H3>
+    <P>
+        <b>fcd</b> &lt;path&gt; - Change current directory in your WebDAV filesystem.
+    </P>
+    <P>
+        Navigate to a different folder. Use <code>..</code> to go up one level, <code>/</code> to go to root. The current directory is remembered for the duration of your session.
+    </P>
+    <P>
+        Example: <code>fcd public_html</code> - Enter public_html folder<br>
+        Example: <code>fcd ..</code> - Go up one level<br>
+        Example: <code>fcd /</code> - Go to root directory<br>
+        Example: <code>fcd exports/mutant</code> - Navigate to mutant exports
+    </P>
+
+    <H3><a name="fpwd">fpwd</a></H3>
+    <P>
+        <b>fpwd</b> - Print current working directory.
+    </P>
+    <P>
+        Shows your current location in the WebDAV filesystem. Useful to confirm where you are before running other file commands.
+    </P>
+    <P>
+        Example: <code>fpwd</code> - Display current directory path
+    </P>
+
+    <H3><a name="fmkdir">fmkdir</a></H3>
+    <P>
+        <b>fmkdir</b> &lt;path&gt; - Create a new directory.
+    </P>
+    <P>
+        Creates a folder in your WebDAV filesystem. Parent directories must exist. Use this to organize your files into folders.
+    </P>
+    <P>
+        Example: <code>fmkdir backup</code> - Create backup folder<br>
+        Example: <code>fmkdir public_html/images</code> - Create images subfolder<br>
+        Example: <code>fmkdir exports/northwatch</code> - Create folder for campaign exports
+    </P>
+
+    <H3><a name="frm">frm</a></H3>
+    <P>
+        <b>frm</b> &lt;path&gt; - Remove (delete) a file.
+    </P>
+    <P>
+        Permanently deletes a file from your WebDAV filesystem. Cannot be used on directories (use <code>frmdir</code> instead). <b>Warning:</b> This action cannot be undone.
+    </P>
+    <P>
+        Example: <code>frm old-character.txt</code> - Delete a text file<br>
+        Example: <code>frm backup/obsolete.html</code> - Delete file in subfolder
+    </P>
+
+    <H3><a name="frmdir">frmdir</a></H3>
+    <P>
+        <b>frmdir</b> &lt;path&gt; - Remove (delete) an empty directory.
+    </P>
+    <P>
+        Deletes an empty folder from your WebDAV filesystem. The directory must be empty (delete all files first with <code>frm</code>). <b>Warning:</b> This action cannot be undone.
+    </P>
+    <P>
+        Example: <code>frmdir old-campaign</code> - Delete empty folder<br>
+        Example: <code>frmdir backup/2025</code> - Delete empty subfolder
+    </P>
+
+    <H3><a name="fup">fup</a></H3>
+    <P>
+        <b>fup</b> [raw] - Upload a file to your WebDAV filesystem.
+    </P>
+    <P>
+        Opens a file picker dialog to select a file from your computer. The file is uploaded to your current directory on the server. By default, files are compressed with Brotli (~70-90% size reduction). Use <code>fup raw</code> to upload without compression.
+    </P>
+    <P>
+        Compressed files can be viewed/downloaded normally - decompression is automatic. Compression is recommended for text files (.txt, .html, .js, .css, .json) but may not help with already-compressed formats (.jpg, .png, .zip, .pdf).
+    </P>
+    <P>
+        Example: <code>fup</code> - Upload file with compression<br>
+        Example: <code>fup raw</code> - Upload file without compression
+    </P>
+
+    <H3><a name="fdown">fdown</a></H3>
+    <P>
+        <b>fdown</b> &lt;filename&gt; - Download a file from your WebDAV filesystem.
+    </P>
+    <P>
+        Downloads a file from your current directory to your computer. If the file was compressed with <code>fup</code>, it will be automatically decompressed during download.
+    </P>
+    <P>
+        Example: <code>fdown character.txt</code> - Download character file<br>
+        Example: <code>fdown rules.pdf</code> - Download PDF document
+    </P>
+
+    <H3><a name="fmv">fmv</a></H3>
+    <P>
+        <b>fmv</b> &lt;source&gt; &lt;dest&gt; - Move or rename a file/directory.
+    </P>
+    <P>
+        Moves a file or folder to a new location, or renames it. Can move files between directories. The destination directory must exist.
+    </P>
+    <P>
+        Example: <code>fmv oldname.txt newname.txt</code> - Rename a file<br>
+        Example: <code>fmv character.txt backup/</code> - Move to backup folder<br>
+        Example: <code>fmv old-campaign new-campaign</code> - Rename a directory<br>
+        Example: <code>fmv temp/notes.txt public_html/notes.txt</code> - Move between folders
+    </P>
+
+    <H3><a name="fcat">fcat</a></H3>
+    <P>
+        <b>fcat</b> &lt;filename&gt; - Display file contents.
+    </P>
+    <P>
+        Shows the contents of a text file in your dice log. Useful for quickly viewing small files (.txt, .html, .css, .js, .json) without downloading them. Large files will be truncated. Binary files (images, PDFs) cannot be displayed with this command.
+    </P>
+    <P>
+        Example: <code>fcat rules.txt</code> - View text file<br>
+        Example: <code>fcat public_html/index.html</code> - View HTML file<br>
+        Example: <code>fcat exports/mutant/character.token</code> - View token file
+    </P>
+
+    <H3><a name="fcp">fcp</a></H3>
+    <P>
+        <b>fcp</b> &lt;source&gt; &lt;dest&gt; - Copy a file or directory.
+    </P>
+    <P>
+        Creates a copy of a file or entire directory tree. The destination directory must exist. When copying directories, all subdirectories and files are copied recursively. <b>GM Note:</b> Can be used to copy files between users' directories when using <code>su</code> command.
+    </P>
+    <P>
+        Example: <code>fcp character.txt character-backup.txt</code> - Copy a file<br>
+        Example: <code>fcp important.html backup/important.html</code> - Copy to different folder<br>
+        Example: <code>fcp campaign/ archive/campaign/</code> - Copy entire directory<br>
+        GM Example: <code>su alice</code>, then <code>fcp /bob/public_html/rules.pdf /alice/shared/</code> - Copy between users
+    </P>
+
+    <H3><a name="fln">fln</a></H3>
+    <P>
+        <b>fln</b> &lt;source&gt; &lt;dest&gt; - Create a link to a file.
+    </P>
+    <P>
+        Creates a link (symbolic link on Unix/Linux, hard link on Windows) to a file. The link acts as a reference to the original file. On Unix systems, if the original is deleted, the link becomes broken. On Windows, hard links share the same data. <b>Note:</b> Windows WebDAV clients may require administrator rights for symbolic links.
+    </P>
+    <P>
+        Example: <code>fln shared/rules.pdf quick-access/rules.pdf</code> - Create shortcut to rules<br>
+        Example: <code>fln important.txt alias.txt</code> - Create another name for a file
+    </P>
+    <P>
+        <b>GM Note:</b> Useful for creating shared resources. With <code>su</code>, you can create links from one user's directory to another's public_html, allowing easy access to shared campaign materials.
+    </P>
+
+    <H3><a name="chmod">chmod</a></H3>
+    <P>
+        <b>chmod</b> &lt;mode&gt; &lt;path&gt; - Change file or directory permissions.
+    </P>
+    <P>
+        Sets Linux-style read/write/execute permissions. Permissions are stored per-file and control access for the owner, group members, and everyone else. Only the file owner or GM can change permissions.
+    </P>
+    <P>
+        <b>Octal mode:</b> A 3-digit number where each digit (0-7) sets permissions for owner, group, and others.
+        4=read, 2=write, 1=execute. Add them together: 7=rwx, 6=rw, 5=rx, 4=r, 0=none.<br>
+        Example: <code>chmod 755 mydir</code> - Owner can do everything, others can read and enter<br>
+        Example: <code>chmod 644 myfile.txt</code> - Owner can read/write, others can only read<br>
+        Example: <code>chmod 700 private/</code> - Only the owner can access
+    </P>
+    <P>
+        <b>Symbolic mode:</b> Use letters to add/remove specific permissions.<br>
+        Who: <code>u</code>=owner, <code>g</code>=group, <code>o</code>=others, <code>a</code>=all.
+        Operator: <code>+</code>=add, <code>-</code>=remove, <code>=</code>=set exactly.
+        What: <code>r</code>=read, <code>w</code>=write, <code>x</code>=execute.<br>
+        Example: <code>chmod g+rw shared.txt</code> - Give group read+write<br>
+        Example: <code>chmod o-rwx secret.txt</code> - Remove all permissions for others<br>
+        Example: <code>chmod u+x,g+rx script.sh</code> - Multiple changes at once
+    </P>
+    <P>
+        Use <code>fls -a</code> to see current permissions for all files in a directory.
+        Permissions are shown in the format: <code>drwxr-xr-x alice:users</code> (type, owner perms, group perms, other perms, owner:group).
+    </P>
+
+    <H3><a name="chown">chown / chgrp</a></H3>
+    <P>
+        <b>chown</b> &lt;owner[:group]&gt; &lt;path&gt; - Change file owner and/or group.<br>
+        <b>chgrp</b> &lt;group&gt; &lt;path&gt; - Change file group only.
+    </P>
+    <P>
+        The GM can change any file's owner. Regular users (file owners) can only change the group to one they belong to.
+    </P>
+    <P>
+        Example: <code>chown alice:editors shared.txt</code> - Change owner to alice, group to editors<br>
+        Example: <code>chown :editors shared.txt</code> - Change only the group<br>
+        Example: <code>chgrp editors shared.txt</code> - Same as above
+    </P>
+
+    <H3><a name="groups">groups / groupadd / groupdel / groupmod</a></H3>
+    <P>
+        Groups let you share files with specific sets of users. Set a file's group with <code>chgrp</code>, then use <code>chmod</code> to give the group read or write access.
+    </P>
+    <P>
+        <b>groups</b> [user] - List all groups, or show groups for a specific user.<br>
+        <b>groupadd</b> &lt;name&gt; - Create a new group (GM only).<br>
+        <b>groupdel</b> &lt;name&gt; - Delete a group (GM only). The default "users" group cannot be deleted.<br>
+        <b>groupmod</b> &lt;name&gt; add|remove &lt;user&gt; - Add or remove a member from a group (GM only).
+    </P>
+    <P>
+        Example: <code>groupadd editors</code> - Create a group called "editors"<br>
+        Example: <code>groupmod editors add bob</code> - Add bob to the editors group<br>
+        Example: <code>groupmod editors remove bob</code> - Remove bob from the editors group<br>
+        Example: <code>groups</code> - See all groups and their members<br>
+        Example: <code>groups bob</code> - See which groups bob belongs to
+    </P>
+    <P>
+        All users are automatically members of the "users" group. New files default to owner:users with mode 644 (owner read/write, others read). New directories default to mode 755 (owner full, others read+enter).
+    </P>
+    <P>
+        <b>Cross-user file access:</b> You can access other users' files using the <code>~username/path</code> syntax, provided the permissions allow it.<br>
+        Example: <code>fls ~alice/public_html</code> - List alice's public files<br>
+        Example: <code>fcat ~bob/shared/notes.txt</code> - Read bob's shared file (if you have permission)
+    </P>
+
+    <H3><a name="dotaccess">.access</a></H3>
+    <P>
+        The <code>.access</code> file controls who can read files in a user's <code>public_html/</code> folder via HTTP. Place a file named <code>.access</code> in any directory under <code>public_html/</code> to restrict access.
+    </P>
+    <P>
+        <b>Format:</b> One directive per line. Supported directives:
+    </P>
+    <P>
+        <table border=1>
+            <tr><td><code>allow: all</code></td><td>Anyone can read files in this directory (default)</td></tr>
+            <tr><td><code>allow: none</code></td><td>No one can read files (except the owner and GM)</td></tr>
+            <tr><td><code>allow: alice</code></td><td>Only the named user can read files</td></tr>
+            <tr><td><code>allow: alice, bob</code></td><td>Multiple named users can read files</td></tr>
+        </table>
+    </P>
+    <P>
+        Rules are inherited: if <code>public_html/.access</code> says <code>allow: none</code>, all subdirectories are also blocked unless they have their own <code>.access</code> that overrides it.
+    </P>
+    <P>
+        <b>Note:</b> Dotfiles (files starting with <code>.</code>) including <code>.access</code> itself are always hidden from HTTP access (return 404). They are still visible and editable via WebDAV.
+    </P>
+    <P>
+        Example: Create <code>.access</code> in <code>public_html/private/</code> with content:<br>
+        <code>allow: bob</code><br>
+        <code>allow: alice</code><br>
+        Now only bob and alice (plus the owner and GM) can view files in that directory via HTTP.
+    </P>
+    <P>
+        <b>GM Note:</b> Use <code>su</code> + <code>fcat</code> to view a user's .access files. GM always has read access regardless of .access rules.
+    </P>
+
+    <H3><a name="import">import</a></H3>
+    <P>
+        <b>import list</b> - Shows saved export files for the currently selected RPG system as clickable links. Files are listed from the <code>exports/{system}/</code> folder in your WebDAV home directory, sorted by most recent first.
+    </P>
+    <P>
+        <b>import &lt;filename&gt;</b> - Loads a previously saved export file from the server. The file is read from <code>exports/{system}/</code> and its contents are loaded into the client, restoring your saved tokens, forms, or other data.
+    </P>
+    <P>
+        The import command works together with <b>export save</b>. Use <code>export save</code> to save data to the server, and <code>import</code> to load it back.
+    </P>
+    <P>
+        Example: <code>import list</code> - Shows all saved files for the current system<br>
+        Example: <code>import MyCharacter260210.token</code> - Load a specific saved token file
+    </P>
+    <P>
+        <b>GM Note:</b> Files are stored in the user's WebDAV directory at <code>/dav/{username}/exports/{system}/</code>. GM can access these via WebDAV or via <code>su</code> + <code>fls exports/</code>.
+    </P>
+
+    <H3><a name="game">game</a></H3>
+    <P>
+        The game system lets players create game groups with their own Game GM, broadcasting, and scoped messaging. A Game GM manages their group independently of the server GM (SL).
+    </P>
+    <P>
+        <b>Creating and managing games:</b>
+    </P>
+    <P>
+        <table border=1>
+            <tr><td><b>Command</b></td><td><b>Description</b></td></tr>
+            <tr><td><code>game create &lt;name&gt;</code></td><td>Create a new game. You become Game GM. Name must be 2+ characters (a-z, 0-9, _, -).</td></tr>
+            <tr><td><code>game delete &lt;name&gt;</code></td><td>Delete the game (Game GM or SL only). Players use this to leave a game permanently.</td></tr>
+            <tr><td><code>game enter &lt;name&gt;</code></td><td>Enter a game session. Required before using invite, broadcast, or game info. Both GM and accepted players can enter.</td></tr>
+            <tr><td><code>game exit</code></td><td>Exit the current game session (does not leave the game, just deactivates it).</td></tr>
+        </table>
+    </P>
+    <P>
+        <b>Managing players:</b>
+    </P>
+    <P>
+        <table border=1>
+            <tr><td><b>Command</b></td><td><b>Description</b></td></tr>
+            <tr><td><code>game invite &lt;player&gt;</code></td><td>Invite a player to the game (Game GM only, must have entered the game first). The player receives a message with instructions to accept.</td></tr>
+            <tr><td><code>game uninvite &lt;player&gt;</code></td><td>Remove a player from the game (Game GM only).</td></tr>
+            <tr><td><code>game accept &lt;name&gt;</code></td><td>Accept an invitation to join a game.</td></tr>
+            <tr><td><code>game decline &lt;name&gt;</code></td><td>Decline an invitation or leave a game.</td></tr>
+        </table>
+    </P>
+    <P>
+        <b>Information and broadcasting:</b>
+    </P>
+    <P>
+        <table border=1>
+            <tr><td><b>Command</b></td><td><b>Description</b></td></tr>
+            <tr><td><code>game list</code></td><td>List games you are a member of, showing your role, player count, and whether you have entered.</td></tr>
+            <tr><td><code>game info</code></td><td>Show detailed info about the currently entered game: players, status, and broadcast routes (GM/SL only for broadcast).</td></tr>
+            <tr><td><code>game broadcast &lt;from&gt; &lt;to&gt; &lt;on|off&gt;</code></td><td>Control dice roll broadcasting within the game (Game GM only). Sets which players see each other's rolls.</td></tr>
+            <tr><td><code>game broadcast on</code></td><td>Enable broadcasting for all players to all players.</td></tr>
+            <tr><td><code>game broadcast off</code></td><td>Disable all broadcasting in the game.</td></tr>
+        </table>
+    </P>
+    <P>
+        <b>Notes:</b>
+    </P>
+    <P>
+        When you are in a game, <code>write all</code> only sends to players in the same game, not to everyone on the server. Dice roll broadcasting is also scoped to the game group.
+    </P>
+    <P>
+        <b>GM (SL) Note:</b> Server GM can see all games with <code>game list</code> (shows all), delete any game, and view full broadcast routes in <code>game info</code>.
+    </P>
+    <P>
+        <b>Example workflow:</b><br>
+        1. <code>game create northwatch-campaign</code> - Create a game<br>
+        2. <code>game enter northwatch-campaign</code> - Enter the game<br>
+        3. <code>game invite alice</code> - Invite players<br>
+        4. <code>game invite bob</code><br>
+        5. (Alice types: <code>game accept northwatch-campaign</code>)<br>
+        6. (Bob types: <code>game accept northwatch-campaign</code>)<br>
+        7. <code>game broadcast on</code> - Enable dice sharing<br>
+        8. <code>game info</code> - Verify setup
+    </P>
+
+    <H2><a name="Change_Log">Change Log</a></H2>
+    <p>
+        4.41RC
+        <ul>
+            <li>Error fumble readout for GURPS "Fumble 16 or less" should be "or more".</li>
+            <li>c in username is changed to , with the who command and , to c... fixed</li>
+            <li>People in the who list don't disappear, new timeout mechanism. More info about the users.</li>
+            <li>Links on chat and who, so you can get auto filled out write to them.</li>
+            <li>write all shows multiple times at the sender, one for each user, fixed.</li>
+            <li>Spaces disappear in comments on dice rolls, fixed.</li>
+            <li>Improved stability.</li>
+            <li>New emoticons.</li>
+        </ul>
+    </p>
+    <p>
+        4.42RC
+        <ul>
+            <li>: in comment field enclosed by quotation marks is misinterpreted, fixed.</li>
+            <li>Click on dice result link with quotation mark comment field, isn't run, fixed.</li>
+            <li>Smilies aren't processed in quotation mark comment field, fixed.</li>
+            <li>Extra click on dice result over and over would add a space for each comma, plus and minus each time, fixed.</li>
+            <li>Server handles Last-Modified header response tag, so smilies are cached.</li>
+            <li>Arrow Up/Arrow Down works like in a unix shell.</li>
+            <li>List of user's FP times out like the who command, so old users disappear.</li>
+        </ul>
+    </p>
+    <p>
+        4.43
+        <ul>
+            <li>SetFP (set FP to a constant, not just plus 1) didn't work with usernames with spaces. Fixed.</li>
+            <li>Reload of FP users happens every time you switch FP mode cfg/FP+1, instead of GM having to log in again to get the FP list updated.</li>
+            <li>Write from GM to user would show as SL>SL in the GM client, even though the message went to the right player, fixed.</li>
+            <li>It wasn't possible to send write to someone with spaces in their name, fixed.</li>
+            <li>Clicking on a link from who or a previous chat to a user didn't work if there were spaces in the user's name.</li>
+            <li>Handling of ++, -+, +- and --.</li>
+            <li>In B5 expressions like -4+2t would sometimes cause problems, fixed. </li>
+        </ul>
+    </p>
+    <p>
+        4.44
+        <ul>
+            <li>In B5; adds 2t6 if you only type a number.</li>
+            <li>In GURPS, TL and Mutant; if you only type a number it's treated as your skill, and critical/fumble calculated from that.</li>
+            <li>In 4.43 errors in formatting of øæå snuck in, fixed.</li>
+            <li>Check in client to avoid the same dice result being printed multiple times.</li>
+            <li>Redesign of recovery/reinit system, to get better recovery in case of lost contact with server... I hope. More aggressive.</li>
+            <li>The dice value you type is removed after you press enter, after the arrow-up/arrow-down log came it's probably easier for most that they don't need to delete the previous result.</li>
+            <li>Untested fix so mdvc identification for client in who doesn't disappear when going to GM or help pages.</li>
+        </ul>
+    </p>
+    <p>
+        4.45
+        <ul>
+            <li>Internal Server "taskmanager" so all user's threads are stopped when the user's client asks for a reset. Meant to catch cases when one or more of a user's threads have stopped responding completely. Increased stability probably...</li>
+            <li>Links for dice rolls didn't work in 4.44, fixed.</li>
+            <li>Added target nr for B5.</li>
+        </ul>
+    </p>
+    <p>
+        4.50
+        <ul>
+            <li>T2, T1 and T0 would result in an internal server error. Error in the new dice parser, from 2012. Fixed.</li>
+            <li>Added a series of statistics functions.</li>
+            <li>Reset quarantine function, which should stop the client from panicking when the server takes extreme measures during a reset. (the loops reset)</li>
+        </ul>
+    </p>
+    <p>
+        4.51
+        <ul>
+            <li>Increased timeouts and a fix so watchdog javascript timeouts won't come faster than once a second. To increase stability, the effect is to make problems happen less often, but they're also more catastrophic when they happen.</li>
+            <li>Uses normal distribution in "stat on" function. This is used when it gives the least uncertainty. Curvefitting formulas are used to calculate uncertainty when there is one.</li>
+            <li>Critical calculation for Mutant was wrong... fixed.</li>
+        </ul>
+    </p>
+    <p>
+        4.52
+        <ul>
+            <li>Not just 2t6 but also all 2t (2t100, 2t50 etc) were treated as B5 skill rolls, fixed.</li>
+            <li>Slightly faster server shutdown.</li>
+        </ul>
+    </p>
+    <p>
+        5.00
+        <ul>
+            <li>Added tokens, see help page for more information.</li>
+            <li>Added index to help page.</li>
+        </ul>
+    </p>
+    <p>
+        5.10
+        <ul>
+            <li>Added composite tokens, the ability to define and use two or more simultaneously.</li>
+        </ul>
+    </p>
+    <p>
+        5.11
+        <ul>
+            <li>Changed the "stat on" command so it gives "or less" for systems where it's about rolling as low as possible for skills.</li>
+            <li>Arrow up down in dice field didn't work properly before at least one die had been rolled after reload, fixed.</li>
+        </ul>
+    </p>
+    <p>
+        5.20
+        <ul>
+            <li>Added hitloc graphics for B5.</li>
+            <li>Multiple special characters on one line could lead to only the first being processed, fixed.</li>
+        </ul>
+    </p>
+    <p>
+        5.21
+        <ul>
+            <li>Ability for GM to set a new default aimpoint in B5.</li>
+            <li>Emoticons would appear in tokens and math formulas, fixed. Now they only appear in write text and things in quotation marks.</li>
+            <li>One Torso hitloc was marked R.arm in B5, fixed.</li>
+            <li>Added the number on hitloc together with the name in displayed text.</li>
+        </ul>
+    </p>
+    <p>
+        5.22
+        <ul>
+            <li>Added shortcut keys +,-,/,* and DEL to the token menu. So token combinations can be placed in mathematical expressions directly from the token menu. DEL deletes selected token.</li>
+        </ul>
+    </p>
+    <p>
+        5.23 (7.Oct 2012)
+        <ul>
+            <li>Added more dynamic calculation of when a user disappears from "who" list, this time increases by 10 if the user has fortune points and is multiplied by the number of lines the user has in the server log (dice rolls etc). Mainly done so users
+                can give fortune points to passive users in B5. This problem is an unintended effect of changes made to increase client stability, the server now only tests if a user is online when the server communicates
+                with the client.</li>
+        </ul>
+    </p>
+    <p>
+        5.24 (9.Oct 2012)
+        <ul>
+            <li>Fortune dice would only be counted if your roll was 2t6 in B5, all other combinations had their own bugs, fixed.</li>
+            <li>Uses background colors and font colors that are default for the user's windows/browser theme instead of forcing through its own from the start.</li>
+            <li>INSERT key to define a token without sending it to processing on the server (roll it up), i.e. define it for later.</li>
+        </ul>
+    </p>
+    <p>
+        5.30 (9.Oct 2012)
+        <ul>
+            <li>Suggestion dropdown for dice field.</li>
+            <li>Arrow-up and Arrow-down, to bring up previous results in dice and name field, have been replaced with CTRL-ARROW-UP and CTRL-ARROW-DOWN. This is done to avoid collision with the new suggestion box, also typically an unused combination.</li>
+        </ul>
+    </p>
+    <p>
+        5.31 (15.Oct 2012)
+        <ul>
+            <li>Colors for GM weren't set to system default from start, but to red, black etc regardless, fixed.</li>
+            <li>Shows "loading..." in dice field while javascript is being loaded and initialized.</li>
+            <li>Added ability in server to dump logs of all users' activity to file, to try to reproduce the rarer errors.</li>
+            <li>Security error in GM part of server, which made it possible to get all GM's info without password, with a direct call to port 8082.</li>
+        </ul>
+    </p>
+    <p>
+        5.35 (19.Oct 2012)
+        <ul>
+            <li>All previous results for the user are saved in the client and aren't lost even if the server restarts.</li>
+        </ul>
+    </p>
+    <p>
+        5.40 (26.Oct 2012)
+        <ul>
+            <li>T0 was processed as standard die, so it was seen as t6 etc, fixed. T0=0 always.</li>
+            <li>Security fix, user's login is locked to the IP they come from.</li>
+            <li>New commands "buttons on" and "buttons off" these show buttons so shortcut-key functions can be reached with the mouse.</li>
+            <li>Bugs would appear if no tokens were defined, fixed.</li>
+            <li>CTRL+F1 gives you a bit of help text for the selected function, system, password etc.</li>
+        </ul>
+    </p>
+    <p>
+        5.41 (31.Oct 2012)
+        <ul>
+            <li>WWW links in quotation marks and write are now clickable, this lets the user open webpages that only they can see. (You can then open a new dice client and that way view notes etc in MDVC.)</li>
+            <li>Added the command url [web address] shows a webpage in your window and no one else's.</li>
+        </ul>
+    </p>
+    <p>
+        5.42 (3.Nov 2012)
+        <ul>
+            <li>Added loading image to avoid users starting to use the client prematurely.</li>
+            <li>Help text for CTRL-F1 is shown when clients are loaded.</li>
+        </ul>
+    </p>
+    <p>
+        5.50 (18.Nov 2012)
+        <ul>
+            <li>Support for Opera Mobile (not Mini) for android.</li>
+            <li>Check of write command to avoid malformatted write settings, which led to the client locking permanently.</li>
+            <li>Web addresses with = in them were terminated at the = sign, fixed.</li>
+            <li>Regular text with ... was interpreted as a web address in comment and write text, fixed.</li>
+            <li>Buttons on command didn't work when name field wasn't shown, fixed.</li>
+        </ul>
+    </p>
+    <p>
+        5.60 (2.Dec 2012)
+        <ul>
+            <li>If you have many tokens you want to edit or define you can press INSERT when the dice field is empty and a separate editor for tokens is shown. Each token must be written on its own line.</li>
+        </ul>
+    </p>
+    <p>
+        5.61 (24.Jan 2013)
+        <ul>Added a superwatch timer to the player client, this should ensure that the regular watchdog always runs. It's run by a series of browser events, at the same time it shows a clock in the player window, demonstrates that it's running (removed
+            in later versions).</ul>
+    </p>
+    <p>
+        5.62 (?)
+        <ul>Lost version</ul>
+    </p>
+    <p>
+        5.63 (?)
+        <ul>Lost version</ul>
+    </p>
+    <p>
+        6.00 (13.Feb 2013)
+        <ul>
+            <li>Recovered from backup: Server 5.41, Player Client 5.63, GM Client 5.63, Player Help 5.61, GM Help 5.41.</li>
+            <li>5.42 restore: Loading image and CTRL-F1 on load.</li>
+            <li>5.50 restore: Opera Mobile support, write sanity check, web-addr with =, write ... fix and buttons on bug when name field is invisible.</li>
+            <li>5.60 restore: Token editor.</li>
+            <li>6.61 restore: Super watchdog.</li>
+        </ul>
+    </p>
+    <p>
+        6.01 (22.Feb 2013)
+        <ul>
+            <li>Ability to set number of lines with dice results shown, with new log # command.</li>
+            <li>Added horizontal line and new line as markers in clients that 1hour+/15min+ has passed between two results.</li>
+            <li>Removed a common error in suggest.js.</li>
+        </ul>
+    </p>
+    <p>
+        6.02 (1.Mar 2013)
+        <ul>
+            <li>Added a quick reload button, r next to ?. Should be tried before full reload. It runs the Hyperwatchdog.</li>
+            <li>Added a slightly slower reload button, R next to ?. Should be tried before full reload and after r. It completely resets the server connection, without loading scripts and graphics.</li>
+            <li>Hyperwatchdog checks with the server if it's actually in contact with the client, so the client doesn't just think it's connected. Check every 60sec, timeout 13sec.</li>
+            <li>Checks with the server if it's actually in contact with the client every time a die is rolled, so the client doesn't just think it's connected.</li>
+            <li>Adjustment of the client's automatic reset of the server if the server has decided that the client is already connected and refuses new connections.</li>
+            <li>Password is saved from time to time for the server, so an automatic restart of the server doesn't reset the password.</li>
+            <li>Saves the system choice from time to time.</li>
+            <li>Server now only sends the 10 most recent results from the last 15 minutes to the client, less reprocessing for the client when a reload is done.</li>
+            <li>Compressed javascripts and reduced the total download load to half. Original code available on request.</li>
+            <li>Tokens with ø æ å had problems.</li>
+            <li>Tokens inside comments were processed.</li>
+            <li>Recursive token bugs, several. defining IQ:0 and then Diplomacy:IQ+3 is now possible.</li>
+            <li>Larger clearer emoticons.</li>
+        </ul>
+    </p>
+    <p>
+        6.10 (2.Mar 2013)
+        <ul>
+            <li>Server caches common files in ram, for less latency during loading of webpages.</li>
+            <li>Added bold R button for complete reinitialization of webpage and server connection. Recommend starting with r, R, bold R and if it doesn't work RELOAD.</li>
+            <li>Favicon support, not supported by mdvc.</li>
+        </ul>
+    </p>
+    <p>
+        6.11 (5.Mar 2013)
+        <ul>
+            <li>Workarounds to better handle link breaks every approx 1700 seconds, unknown cause.</li>
+        </ul>
+    </p>
+    <p>
+        6.12 (12.Mar 2013)
+        <ul>
+            <li>Case-insensitive handling of tokens.</li>
+            <li>Tokens in suggest list are now shown only as the token name, and not the data after the colon.</li>
+            <li>Tokens that have never been run end up in the suggest list.</li>
+            <li>Better detection of user's browser.</li>
+            <li>Suggest list didn't update if system was changed after load.</li>
+        </ul>
+    </p>
+    <p>
+        6.13 (31.May 2013)
+        <ul>
+            <li>Bug: who results would be printed again if GM got an incoming chat message.</li>
+            <li>Tokens defined as nil or null aren't shown, primarily for use with global minuses from damage.</li>
+        </ul>
+    </p>
+    <p>
+        6.14 (4.Jun 2013)
+        <ul>
+            <li>Tokens can now contain "_", "?" and "&".</li>
+            <li>When a token was deleted it was run and would go to the server as a regular dice roll.</li>
+            <li>Tokens are now completely case insensitive, became a bit unpredictable with partially case insensitive.</li>
+        </ul>
+    </p>
+    <p>
+        6.15 (13.Jun 2013)
+        <ul>
+            <li>Bug in 6.14: Crash during loading if the user hadn't defined any tokens.</li>
+        </ul>
+    </p>
+    <p>
+        6.16 (20.Jun 2013)
+        <ul>
+            <li>Write to a non-registered user now gives a message from the server. Before these just disappeared so if you misspelled a user's name, there was no way to know.</li>
+            <li>Write to two or more users e.g. write bob,"Pasadena Smith" hi hi, had several critical bugs, fixed.</li>
+        </ul>
+    </p>
+    <p>
+        6.17 (4.Jul 2013)
+        <ul>
+            <li>Bug: write chat messages and/or usernames that contained "error" generated "guru meditation", fixed.</li>
+            <li>If an expression results in "syntax error" the expression will remain in the dice field and focus will be set back to the dice field.</li>
+            <li>Clicking on a previous expression that resulted in "syntax error" will no longer run that expression, but just copy it to the dice field.</li>
+        </ul>
+    </p>
+    <p>
+        6.18 (27.Jul 2013)
+        <ul>
+            <li>Stat on now shows statistical info after all rolls after the function is activated, statistical info is shown in italics. (Before it was with line above, below and new line, but only after the last result. And for a period after that after all results,
+                bug.)</li>
+        </ul>
+    </p>
+    <p>
+        6.20 (6.Aug 2013)
+        <ul>
+            <li>Pulldown menu tokens.</li>
+            <li>Bug: Tokens like al:t6 and al_more:t6 could be mixed together.</li>
+            <li>Bug: The reserved token values Null and Nil were case sensitive, so only null and nil worked.</li>
+        </ul>
+    </p>
+    <p>
+        6.21 (4.Feb 2021)
+        <ul>
+            <li>"who" shows MDVC version if using an MDVC client, "T100" in Windows menu in MDVC.</li>
+        </ul>
+    </p>
+    <p>
+        6.22 (15.Feb 2021)
+        <ul>
+            <li>Ability to add your own html and javascript to possibly set up a form.</li>
+            <li>Bug: Rev date added to javascript, so they update in MDVC and chromium.</li>
+            <li>Bug: System image appears again without having to switch system.</li>
+        </ul>
+    </p>
+    <p>
+        6.30 (16.Feb 2021)
+        <ul>
+            <li>Tales from the Loop system added.</li>
+        </ul>
+    </p>
+    <p>
+        6.31 (18.Feb 2021)
+        <ul>
+            <li>Push command added.</li>
+        </ul>
+    </p>
+    <p>
+        6.32 (19.Feb 2021)
+        <ul>
+            <li>Bug: In loop (1t6+2) gave syntax error, fixed.</li>
+        </ul>
+    </p>
+    <p>
+        6.33 (19.Feb 2021)
+        <ul>
+            <li>Bug: In loop (1t6) and (1T6)-(1T6) gave syntax error, fixed.</li>
+        </ul>
+    </p>
+    <p>
+        6.34 (20.Feb 2021)
+        <ul>
+            <li>loop math, 3t6-2t6+1 becomes 1t6+1</li>
+            <li>Bug: Several loop bugs, fixed.</li>
+        </ul>
+    </p>
+    <p>
+        6.35 (20.Feb 2021)
+        <ul>
+            <li>push now only pushes for current user, avoids problems for GM and settings where players see others' rolls.</li>
+        </ul>
+    </p>
+    <p>
+        6.36 (23.Feb 2021)
+        <ul>
+            <li>Bug: CTRL shortcut functions had stopped working, fixed.</li>
+        </ul>
+    </p>
+    <p>
+        6.37 (24.Feb 2021)
+        <ul>
+            <li>Ability to add your own css, style sheets.</li>
+            <li>Fix HTML tag help and add help for SCRIPT and CSS tag.</li>
+        </ul>
+    </p>
+    <p>
+        6.38 (24.Feb 2021)
+        <ul>
+            <li>Server can now deliver .woff2 and otf font files. CORE.woff2 added for Coriolis.</li>
+        </ul>
+    </p>
+    <p>
+        6.40 (25.Feb 2021)
+        <ul>
+            <li>T66, T666, T6666... rolls added for system loop.</li>
+        </ul>
+    </p>
+    <p>
+        6.41 (26.Feb 2021)
+        <ul>
+            <li>ä, Ä, ö and Ö are now legal characters in tokens.</li>
+            <li>Color change due to link status, moved from "Password" to
+                <B>R</B>. Red bad, black good.</li>
+        </ul>
+    </p>
+    <p>
+        6.42 (27.Feb 2021)
+        <ul>
+            <li>Bug: In push. If you succeeded both on first roll and on push, the second wouldn't count, among others. Fixed
+        </ul>
+    </p>
+    <p>
+        6.43 (28.Feb 2021)
+        <ul>
+            <li>push now takes modifications, so you can add to a push. For Coriolis and similar Free League games.</li>
+            <li>push now remembers if you use t,d,T,D in your rolls e.g. 6t6.</li>
+            <li>Bug: Several obscure bugs in loop parser. Fixed
+        </ul>
+    </p>
+    <p>
+        6.44 (1.Mar 2021)
+        <ul>
+            <li>TokensToDictionary subroutine delivers javascript dict for user form.</li>
+        </ul>
+    </p>
+    <p>
+        6.45 (3.Mar 2021)
+        <ul>
+            <li>Turned off logs running in background and filling up browser storage.</li>
+            <li>Added NAME ID tag to names of automatically created pulldown menus.</li>
+            <li>Changed AddToken, DelToken and ModToken so they can run without updating LocalStorage.</li>
+        </ul>
+    </p>
+    <p>
+        6.46 (6.Mar 2021)
+        <ul>
+            <li>Bug: Broadcast to a list of users (more than one) didn't work.</li>
+        </ul>
+    </p>
+    <p>
+        6.47 (7.Mar 2021)
+        <ul>
+            <li>Bug: De-dyslexia-fied help text.</li>
+        </ul>
+    </p>
+    <p>
+        6.50 (7.Mar 2021)
+        <ul>
+            <li>Incomplete Mutant0.</li>
+        </ul>
+    </p>
+    <p>
+        6.51 (9.Mar 2021)
+        <ul>
+            <li>Server identifies itself as TSim now in packet headers.</li>
+            <li>y(ellow) or e(attribute), g(reen) or f(skill), b(lack) or p(gear) added as letters for Mutant0. d and t only work as regular dice, while the others are Mutant0 dice. d66, d666 etc are as for Mutant0</li>
+        </ul>
+    </p>
+    <p>
+        6.52 (10.Mar 2021)
+        <ul>
+            <li>Mutant0 now uses <a href=https://mathjs.org/docs/expressions/syntax.html>mathjs parser</a>.</li>
+        </ul>
+    </p>
+    <p>
+        6.53 (11.Mar 2021)
+        <ul>
+            <li>Push for Mutant0.</li>
+            <li>Documentation for Mutant0.</li>
+        </ul>
+    </p>
+    <p>
+        6.54 (11.Mar 2021)
+        <ul>
+            <li>Bug: Mutant0 results would be shown double or garbled occasionally.</li>
+        </ul>
+    </p>
+    <p>
+        6.55 (12.Mar 2021)
+        <ul>
+            <li>Mutant0 shows broken dice, 1s for yellow and black dice.</li>
+            <li>Counts together 1s from push.</li>
+            <li>Bug: Fix various bugs with comments.</li>
+        </ul>
+    </p>
+    <p>
+        6.56 (13.Mar 2021)
+        <ul>
+            <li>Bug: Div errors in Loop math.</li>
+            <li>Bug: Div errors in push, for Loop and Mutant0.</li>
+        </ul>
+    </p>
+    <p>
+        6.57 (20.Mar 2021)
+        <ul>
+            <li>Changes in Save_Token_Edit function to make it possible to load different parts of tokens independently, just js for example.</li>
+            <li>Added warning not to use html escape characters in tokens</li>
+            <li>Bug: Spelling error in Mutant success message.</li>
+        </ul>
+    </p>
+    <p>
+        6.58 (25.Mar 2021)
+        <ul>
+            <li>Mutant0 math.</li>
+            <li>Changes in Save_Token_Edit function to make it possible to add new tokens without deleting the old ones.</li>
+        </ul>
+    </p>
+    <p>
+        6.59 (29.Mar 2021)
+        <ul>
+            <li>Mutant0 error messages.</li>
+            <li>Fix for multiple users on same IP. Outside of MDVC the user's name is no longer fetched from the last name used on that IP, but from browser cookie.</li>
+            <li>TSim no longer has its own css file, so it doesn't interfere with the player's own.</li>
+        </ul>
+    </p>
+    <p>
+        6.60 (7.Apr 2021)
+        <ul>
+            <li>Drag and drop of token files to dice field.</li>
+        </ul>
+    </p>
+    <p>
+        6.61 (15.Apr 2021)
+        <ul>
+            <li>Export command to save tokens added. export (all,html,js,css or token).</li>
+            <li>js parse_Get_oldresults returns timestamp.</li>
+        </ul>
+    </p>
+    <p>
+        6.62 (19.Apr 2021)
+        <ul>
+            <li>Bug: "broadcast all" had stopped working.</li>
+        </ul>
+    </p>
+    <p>
+        6.63 (26.Apr 2021)
+        <ul>
+            <li>Bug: Vision+Search:t6+3t6 had stopped working. Define multiple tokens simultaneously.</li>
+        </ul>
+    </p>
+    <p>
+        6.64 (4.May 2021)
+        <ul>
+            <li>Bug: write with url works better.</li>
+        </ul>
+    </p>
+    <p>
+        6.65 (9.May 2021)
+        <ul>
+            <li>export and drag'n drop format changed to UTF-8.</li>
+            <li>Bug: export, pulldown token couldn't be exported.</li>
+        </ul>
+    </p>
+    <p>
+        6.66 (17.May 2021)
+        <ul>
+            <li>Bug: Definition of single token with minus value became positive.</li>
+        </ul>
+    </p>
+    <p>
+        6.67 (24.May 2021)
+        <ul>
+            <li>Labyrinth RPG is included. 3H6 and 4L6 are new methods, take highest / lowest.</li>
+        </ul>
+    </p>
+    <p>
+        6.68 (7.Jun 2021)
+        <ul>
+            <li>Bug: Drag and drop of token files could fail after transition to UTF in 6.65.</li>
+        </ul>
+    </p>
+    <p>
+        6.69 (7.Jun 2021)
+        <ul>
+            <li>Help text is no longer deleted if results come in for other users.</li>
+            <li>Loop: If you get a value less than 1T, it's rounded up to 1T.</li>
+        </ul>
+    </p>
+    <p>
+        6.70 (13.Jun 2021)
+        <ul>
+            <li>Log defaults to 50 and not 0, so only 50 lines are shown without running the log command.</li>
+            <li>MDVC: Pauses half the time while the dice log is first loaded, to avoid the client freezing MDVC.</li>
+        </ul>
+    </p>
+    <p>
+        6.71 (28.Nov 2021)
+        <ul>
+            <li>Svärdets Sång, system. But T8, T10 or T12 not implemented.</li>
+        </ul>
+    </p>
+    <p>
+        6.72 (1.Dec 2021)
+        <ul>
+            <li>Svärdets Sång with T8, T10 and T12.</li>
+        </ul>
+    </p>
+    <p>
+        6.73 (26.Jan 2022)
+        <ul>
+            <li>Card deck functions, commands ls, pull, return, card and swap.</li>
+        </ul>
+    </p>
+    <p>
+        6.74 (1.Feb 2022)
+        <ul>
+            <li>return can now be used for more than one card.</li>
+        </ul>
+    </p>
+    <p>
+        6.75 (21.Feb 2022)
+        <ul>
+            <li>Bug: Register token and roll simultaneously didn't work in Loop, Mutant0, Labyrinth or Svärdets Sång.</li>
+            <li>Bug: Tokens crashed in pulldown when they were run in Loop, Mutant0, Labyrinth and Svärdets Sång.</li>
+            <li>Bug: Minor error in one of the functions that maintain connection with server.</li>
+        </ul>
+    </p>
+    <p>
+        6.76 (4.Apr 2022)
+        <ul>
+            <li>Compressed export formats: ztxt, zjs, zcss, ztoken, zhtml</li>
+        </ul>
+    </p>
+    <p>
+        6.77 (29.Apr 2022)
+        <ul>
+            <li>Ability to use write to send tokens and other form data to others.</li>
+        </ul>
+    </p>
+    <p>
+        6.78 (12.May 2022)
+        <ul>
+            <li>Bug: Sending single token values didn't work.</li>
+            <li>Bug: Load token click crashed GM, thoroughly.</li>
+        </ul>
+    </p>
+    <p>
+        6.79 (23.May 2022)
+        <ul>
+            <li>write token now has \c to send ",".</li>
+        </ul>
+    </p>
+    <p>
+        6.80 (24.May 2022)
+        <ul>
+            <li>Bug: Fix of token view for mdvc, now shows token in same window.</li>
+        </ul>
+    </p>
+    <p>
+        6.81 (4.Jun 2022)
+        <ul>
+            <li>Bug: write token bug if using " or '.</li>
+        </ul>
+    </p>
+    <p>
+        6.82 (13.Jun 2022)
+        <ul>
+            <li>Token view in mdvc now has a back link.</li>
+        </ul>
+    </p>
+    <p>
+        6.83 (4.Jul 2022)
+        <ul>
+            <li>Better support for RP names with spaces.</li>
+        </ul>
+    </p>
+    <p>
+        6.84 (4.Jul 2022)
+        <ul>
+            <li>As 6.83 for ", #, %, &, ', +, comma, < and >.</li>
+        </ul>
+    </p>
+    <p>
+        6.85 (5.Jul 2022)
+        <ul>
+            <li>Uses system emojis instead of internal gifs.</li>
+        </ul>
+    </p>
+    <p>
+        6.86 (22.Aug 2023)
+        <ul>
+            <li>Added commands log clean and log trim.</li>
+            <li>log clear, now deletes all saved data in the browser.</li>
+            <li>If localstorage is full or has a lot in it, the user will be asked if it should be deleted or trimmed down.</li>
+        </ul>
+    </p>
+    <p>
+        6.87 (29.Aug 2023)
+        <ul>
+            <li>Compresses and removes duplicates from localstorage server results at client load.</li>
+        </ul>
+    </p>
+    <p>
+        6.88 (6.Sep 2023)
+        <ul>
+            <li>Bug - The oldest, which can be the first if there are only them, would often not be shown.</li>
+        </ul>
+    </p>
+    <p>
+        6.89 (21.Sep 2023)
+        <ul>
+            <li>broadcast on|off - You can turn broadcasting off or on for everyone, and when you do this, the setting is saved. This means that even if the server restarts, this setting will still be the same. And most importantly, this setting will also apply to new users who log in after you've made the change. So you don't need to ask players to roll a die first.</li>
+        </ul>
+    </p>
+    <p>
+        6.90 (30.Sep 2023)
+        <ul>
+            <li>Forms can now be downloaded directly from TSim via help or <a href="/sheet/index.html">Download forms</a>.</li>
+            <li>Bug - Error in dice log could cause TSim not to load in browser, this now generates an error in the log instead.</li>
+        </ul>
+    </p>
+    <p>
+        6.91 (4.Oct 2023)
+        <ul>
+            <li>You can now update form by clicking on the 'f' at the top of the web page, the update is made to not overwrite character data, but take backup first in the beginning...</li>
+        </ul>
+    </p>
+    <p>
+        6.92 (23.Oct 2023)
+        <ul>
+            <li>Bug: Fix so update file isn't just read from cache and new version is discovered.</li>
+        </ul>
+    </p>
+    <p>
+        6.93 (30.Oct 2023)
+        <ul>
+            <li>f update link can now protect form tokens from update, when they're defined on server with regex. Protects things like T0000, T0001, T0002.... from being overwritten by an update.</li>
+            <li>Bug: f if a token was defined before, but not in the form on the server it was deleted.</li>
+            <li>f autoreload when updating form from server.</li>
+        </ul>
+    </p>
+    <p>
+        6.94 (28.Mar 2024)
+        <ul>
+            <li>Bug: Comments with Scandinavian characters, for example: "Understand" 1T6 lost the Scandinavian character.</li>
+            <li>Number of lines needed in log before user is asked to trim log is doubled, debug dump added to check when these trigger.</li>
+        </ul>
+    </p>
+    <p>
+        6.95 (8.Apr 2024)
+        <ul>
+            <li>Bug: Fix a series of error messages from null or undefined objects.</li>
+            <li>Bug: Fix of JSON error for systems that don't have a form.</li>
+        </ul>
+    </p>
+    <p>
+        6.96 (15.Apr 2024)
+        <ul>
+            <li>Bug: Fix - 1945:TypeError: Cannot read properties of undefined (reading 'split'), GetHTMLterning, RPmain.js.</li>
+            <li>Bug: Fix - 76:Uncaught TypeError: Cannot read properties of undefined (reading 'offsetParent'), findPosY, suggest.js</li>
+        </ul>
+    </p>
+    <p>
+        6.97 (28.Apr 2024)
+        <ul>
+            <li>Bug: Fix - 62:Uncaught TypeError: Cannot read properties of undefined (reading 'offsetParent'), findPosX, suggest.js</li>
+            <li>Bug: No longer need to reload when switching from one form to another.</li>
+        </ul>
+    </p>
+    <p>
+        6.98 (13.May 2024)
+        <ul>
+            <li>Bug: If a Scandinavian letter was written more than once on a line they wouldn't be sent correctly.</li>
+        </ul>
+    </p>
+    <p>
+        6.99 (3.Oct 2024)
+        <ul>
+            <li>Bug: Problems extracting values for dice if only one result is registered for the user.</li>
+        </ul>
+    </p>
+    <p>
+        7.00 (24.Jan 2026)
+        <ul>
+            <li>Port from Delphi6 to node.js<li>
+            <li>Integrated Truly Random's TRND SND generator into the server itself. Makes the server independent of Windows and free.</li>
+            <li>Server is now https. Ports are the same. 8081 and 8082</li>
+            <li>New icon.</li>
+        </ul>
+    </p>
+    <p>
+        7.01 Terry (28.Jan 2026)
+        <ul>
+            <li>Support for multiple clients simultaneously with the same username. You can now open multiple browser tabs or windows with the same player without messages being lost.</li>
+            <li>New command <b>who -a</b> that shows detailed list of all connected clients with browser, version and username.</li>
+            <li>Improved detection of browsers (Edge, Opera, Brave, Vivaldi, MDVC).</li>
+            <li><b>Improved security:</b> Session-based authentication with 24 hour duration. Passwords are sent via HTTP Authorization headers.</li>
+            <li><b>Login with username and password:</b> Players must now have an account. Passwords are encrypted with bcrypt.</li>
+            <li><b>Password requirements:</b> Minimum 8 characters with at least one uppercase letter, one lowercase letter and one number.</li>
+            <li><b>Login protection:</b> After 5 failed attempts the account is locked for 15 minutes.</li>
+            <li><b>DOS protection:</b> Rate limiting that allows normal use but blocks overload attacks.</li>
+            <li>New command <b>logout</b> to log out.</li>
+            <li>New command <b>users</b> to list all registered users.</li>
+            <li>New command <b>useradd</b> to create new users.</li>
+            <li>New command <b>userdel</b> to delete users.</li>
+            <li>New command <b>passwd</b> to change own password.</li>
+            <li>New command <b>setpasswd</b> to set password for other users (GM only).</li>
+            <li>New command <b>su</b> to switch to another user.</li>
+            <li>New command <b>sessiontime</b> to set login duration (1-720 hours).</li>
+            <li>New command <b>entropy</b> to control audio entropy source (start, stop, status, devices, volume, noise, meter).</li>
+            <li>New command <b>rngdump</b> to download random bytes for testing.</li>
+            <li><b>Entropy quality monitoring:</b> Server monitors volume and noise level. Dice rolls are automatically blocked on poor quality and resume when quality is good again.</li>
+            <li><b>Entropy autostart:</b> Can be configured to start automatically with server via config.json.</li>
+        </ul>
+    </p>
+    <p>
+        7.02 Dupont (9.Feb 2026)
+        <ul>
+            <li><b>WebDAV file storage:</b> Each player now has their own home folder on the server, available as network drive (WebDAV). Mounted at <code>/dav/</code> on the player port (18081).</li>
+            <li><b>WebDAV authentication:</b> Supports both Express session (browser) and HTTP Basic auth (Windows Explorer, Finder).</li>
+            <li><b>WebDAV access control:</b> Owner has full access to their folder, other users have read-only access to <code>public_html/</code>. GM has full access everywhere.</li>
+            <li><b>Disk quotas:</b> Default 10 GB per user. WebDAV server blocks writing when quota is reached (HTTP 507).</li>
+            <li>New command <b>quota</b> for GM: View and manage disk quotas for all users. Syntax: <code>quota</code> (list all), <code>quota &lt;username&gt;</code> (view user), <code>quota &lt;username&gt; &lt;size&gt;</code> (set quota, e.g., "10GB", "500MB").</li>
+            <li>New command <b>quota</b> for players: View own disk usage and quota limit.</li>
+            <li>New command <b>export save</b>: Saves character sheet data to server under <code>exports/{system}/</code>. Supports all formats (txt, ztxt, html, js, css, token etc.).</li>
+            <li>New command <b>import list</b>: Shows saved export files for the selected system as clickable links.</li>
+            <li>New command <b>import &lt;filename&gt;</b>: Loads a saved export file from server.</li>
+            <li><b>File commands</b> (f-prefix): New set of file handling commands: <b>fls</b> (list files), <b>fcd</b> (change directory), <b>fpwd</b> (print working directory), <b>fmkdir</b> (make directory), <b>frm</b> (remove file), <b>frmdir</b> (remove directory), <b>fup</b> (upload file), <b>fdown</b> (download file), <b>fmv</b> (move/rename file), <b>fcat</b> (view file contents). Navigate, upload/download, delete and view files directly from the dice field.</li>
+            <li><b>Brotli compression:</b> Files uploaded with <b>fup</b> are automatically compressed with Brotli (~70-90% reduction). Use <b>fup raw</b> for uncompressed upload.</li>
+            <li>Bugfix: <b>logout</b> command now works for players (not just GM).</li>
+            <li><b>Hidden files:</b> Dotfiles (.-prefix) in <code>public_html/</code> are now hidden from HTTP access (return 404). Still visible via WebDAV.</li>
+            <li><b>.access access control:</b> New <code>.access</code> file to control who can read files in <code>public_html/</code> via HTTP. Supports <code>allow: all</code>, <code>allow: none</code>, and named users. Inherited to subfolders. Format: one directive per line (<code>allow: alice</code>, <code>allow: bob</code>, <code>deny: charlie</code>).</li>
+            <li><b>Game GM (game groups):</b> Players can create games, invite others, become Game GM for their group. Commands: <b>game create &lt;gamename&gt;</b>, <b>game delete &lt;gamename&gt;</b>, <b>game invite &lt;username&gt;</b>, <b>game uninvite &lt;username&gt;</b>, <b>game accept &lt;gamename&gt;</b>, <b>game decline &lt;gamename&gt;</b>, <b>game enter &lt;gamename&gt;</b>, <b>game exit</b>, <b>game list</b>, <b>game info</b>, <b>game broadcast &lt;from&gt; &lt;to&gt; &lt;on|off&gt;</b>. Game GM controls broadcasting within the game group, and <code>write all</code> is scoped to the current game.</li>
+            <li><b>Roll History Persistence:</b> Dice roll history now persists across server restarts. Dual logging system writes to both master log (<code>SL/logs/rolls.log</code>) and per-user logs (<code>{username}/logs/rolls.log</code>). On startup, server loads the 250 most recent rolls per character name (10-second timeout). Master log is used for history loading; per-user logs are for long-term archival.</li>
+            <li><b>Roll log format:</b> JSON-line format with fields: <code>timestamp</code>, <code>iso</code> (ISO 8601 timestamp), <code>username</code> (account name), <code>displayName</code> (character name), <code>system</code> (game system code), <code>expression</code> (dice notation), <code>result</code> (roll result), <code>payload</code> (full formatted output sent to client).</li>
+            <li>New file command <b>fcp</b>: Copy files within WebDAV filesystem. Supports both files and directories.</li>
+            <li>New file command <b>fln</b>: Create links (symbolic links on Unix, hard links on Windows).</li>
+            <li><b>GM roll log access:</b> GM can access all user roll logs via WebDAV at <code>/dav/&lt;username&gt;/logs/rolls.log</code> or the master log at <code>/dav/SL/logs/rolls.log</code>.</li>
+        </ul>
+    </p>
+    <p>
+        7.03 Castafiore (16.Feb 2026)
+        <ul>
+            <li><b>WebSocket support:</b> The server now accepts WebSocket connections on both ports (player 18081 and GM 18082). WebSocket clients receive dice results, chat messages and other queue messages instantly without polling. The existing HTTP polling (<code>kom=T</code>) continues to work unchanged for legacy clients.</li>
+            <li><b>Binary streaming protocol:</b> WebSocket clients can open named streams to send binary data (video frames, audio, files, game state) to specific recipients or all connected clients. The server routes binary frames directly to recipients without re-encoding.</li>
+            <li><b>WebSocket authentication:</b> Uses the same <code>tsim.sid</code> session cookie as HTTP. Unauthenticated connections are rejected (401). GM port requires GM session (403 for players). No new authentication mechanism needed.</li>
+            <li><b>WebSocket heartbeat:</b> Server sends ping every 30 seconds. Connections without response for 60 seconds are automatically terminated.</li>
+            <li><b>Linux-style file permissions:</b> Files and directories now have owner/group/other read-write-execute permissions (rwx), stored in <code>.permissions.json</code> sidecar files. Use <a href="#chmod"><code>chmod</code></a> to set permissions (octal like <code>755</code> or symbolic like <code>u+x,g-w</code>), <a href="#chown"><code>chown</code></a>/<code>chgrp</code> to change ownership. GM bypasses all permission checks. Existing files without permissions work identically (defaults: 644 for files, 755 for directories).</li>
+            <li><b>Group system:</b> Independent group system for file sharing. Create groups with <a href="#groups"><code>groupadd</code></a>, manage members with <code>groupmod</code>, list with <code>groups</code>. All users are in the default "users" group. Set a file's group and grant group permissions to share with specific people.</li>
+            <li><b>Cross-user file access:</b> Access other users' files with <code>~username/path</code> syntax in all file commands (<code>fls</code>, <code>fcat</code>, <code>fdown</code>, etc.), subject to rwx permissions.</li>
+            <li><b>Permission display:</b> <code>fls -a</code> now shows full permission info: <code>drwxr-xr-x alice:users</code> for each entry.</li>
+        </ul>
+    </p>
+    <p>
+        7.04 Nestor (9.Apr 2026)
+        <ul>
+            <li><b>Lobby quick launch:</b> Added a <b>VellumOS</b> button in the lobby top navigation. It opens the latest VellumOS PWA directly.</li>
+            <li><b>Character Sheets panel:</b> The lobby character sheet list can now be hidden and reopened on demand. The open/closed state is remembered locally.</li>
+            <li><b>Terminal navigation:</b> Added the <code>lobby</code> command in the terminal to return directly to the lobby.</li>
+        </ul>
+    </p>
+    <hr>
+    <p>
+        <i>Use the Administrator address shown at startup. Give players the configured player address, not the administrator address.</i>
+    </p>
+</body>
+
+</html>

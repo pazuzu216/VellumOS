@@ -1,0 +1,160 @@
+{
+  "_exportType": "appearance_theme",
+  "_exportVersion": 2,
+  "_exportTimestamp": 1772648275306,
+  "_exportDate": "2026-03-04T18:17:55.306Z",
+  "name": "CoC Default Look",
+  "systemId": "coc-4e",
+  "modePolicy": "force-light",
+  "shared": {
+    "snapToEdge": true,
+    "lightDragMode": true,
+    "showClock": false,
+    "iconSizePreset": "medium",
+    "taskbarSettings": {
+      "size": "medium",
+      "contentMode": "both",
+      "widthMode": "normal",
+      "navMode": "auto",
+      "iconSize": "medium"
+    },
+    "windowTopSettings": {
+      "size": "medium",
+      "bgType": "gradient",
+      "bgColor": "#455A64",
+      "bgGradientColor1": "#455A64",
+      "bgGradientColor2": "#37474F",
+      "bgGradientDirection": "to right",
+      "bgUrl": "",
+      "bgUrlFit": "cover",
+      "bgServerImageUrl": "",
+      "bgServerFit": "cover",
+      "bgOpacity": 1
+    },
+    "mousePointerSettings": {
+      "style": "system",
+      "size": "medium"
+    },
+    "screensaverSettings": {
+      "type": "none",
+      "wait": 300,
+      "starfield": {
+        "speed": 5,
+        "density": 200
+      },
+      "mystify": {
+        "lines": 2,
+        "speed": 3
+      },
+      "flyingLogos": {
+        "count": 5,
+        "speed": 3
+      },
+      "matrix": {
+        "speed": 5,
+        "color": "#00ff00"
+      },
+      "tentacles": {
+        "count": 6,
+        "speed": 3
+      },
+      "deepOnes": {
+        "count": 8,
+        "speed": 3,
+        "bubbles": 50
+      },
+      "deathStar": {
+        "speed": 3,
+        "density": 150
+      }
+    }
+  },
+  "modes": {
+    "dark": {
+      "colorSettings": {
+        "ui": {
+          "accentColor": "#4CAF50",
+          "headerColor": "#1a1a1a",
+          "backgroundColor": "#0d0d0d"
+        },
+        "sheet": {
+          "fieldBg": "#3c3c3c",
+          "fieldText": "#e0e0e0",
+          "fieldFocus": "#50503c"
+        },
+        "rolls": {
+          "successColor": "#4CAF50",
+          "failColor": "#f44336",
+          "critColor": "#FFD700"
+        }
+      },
+      "fontSettings": {
+        "ui": {
+          "fontFamily": "system-ui, -apple-system, sans-serif",
+          "fontSize": "14px"
+        },
+        "sheet": {
+          "fontFamily": "inherit",
+          "fontSize": "12px"
+        },
+        "header": {
+          "fontFamily": "inherit",
+          "fontWeight": "600"
+        }
+      },
+      "wallpaperSettings": {
+        "type": "gradient",
+        "url": "",
+        "urlFit": "cover",
+        "urlRefreshIntervalMs": 0,
+        "solidColor": "#1a1a1a",
+        "gradientColor1": "#1a1a2e",
+        "gradientColor2": "#16213e",
+        "gradientDirection": "to bottom"
+      }
+    },
+    "light": {
+      "colorSettings": {
+        "ui": {
+          "accentColor": "#4CAF50",
+          "headerColor": "#f0f0f0",
+          "backgroundColor": "#ffffff"
+        },
+        "sheet": {
+          "fieldBg": "rgba(255, 255, 255, 0.7)",
+          "fieldText": "#1a1a1a",
+          "fieldFocus": "rgba(255, 255, 200, 0.9)"
+        },
+        "rolls": {
+          "successColor": "#4CAF50",
+          "failColor": "#f44336",
+          "critColor": "#FFD700"
+        }
+      },
+      "fontSettings": {
+        "ui": {
+          "fontFamily": "system-ui, -apple-system, sans-serif",
+          "fontSize": "14px"
+        },
+        "sheet": {
+          "fontFamily": "inherit",
+          "fontSize": "12px"
+        },
+        "header": {
+          "fontFamily": "inherit",
+          "fontWeight": "600"
+        }
+      },
+      "wallpaperSettings": {
+        "type": "gradient",
+        "url": "",
+        "urlFit": "cover",
+        "urlRefreshIntervalMs": 0,
+        "solidColor": "#1a1a1a",
+        "gradientColor1": "#f2f3f5",
+        "gradientColor2": "#dfe3e8",
+        "gradientDirection": "to bottom"
+      }
+    }
+  }
+}

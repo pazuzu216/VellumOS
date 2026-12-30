@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Counter</title>
+<style>
+  body { text-align: center; font: 1rem system-ui; color: #173431; }
+  output { display: block; font-size: 3rem; font-weight: 600; margin: 1rem 0; }
+  button { padding: .6rem 1rem; font: inherit; border: 0; border-radius: 4px; cursor: pointer; }
+  #add { color: white; background: #16745f; }
+  #add:hover { background: #105843; }
+</style>
+<output aria-label="Count">0</output>
+<button id="add">Add one</button>
+<button id="reset">Reset</button>
+<p role="alert"></p>
+<script src="../../packages/server/legacy/apps/player-rolls/coc-app-sdk.js"></script>
+<script>
+  const sdk = new CocAppSDK();
+  let count = 0;
+  function update(value) {
+    count = value;
+    document.querySelector('output').value = String(count);
+    sdk.setTitle('Count: ' + count).catch(() => {
+      document.querySelector('[role=alert]').textContent = 'Host title unavailable';
+    });
+  }
+  document.querySelector('#add').onclick = () => update(count + 1);
+  document.querySelector('#reset').onclick = () => update(0);
+  update(0);
+</script>
+</html>

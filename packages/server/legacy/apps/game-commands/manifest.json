@@ -1,0 +1,38 @@
+{
+    "name": "Game Lobby",
+    "deploymentProfiles": ["vtt"],
+    "icon": "/apps/game-commands/icon.svg?v=1.1.9",
+    "iconName": null,
+    "url": "/apps/game-commands/index.html?v=1.1.9",
+    "version": "1.1.9",
+    "description": "Vellum game lobby for creating games, entering sessions, inviting players, setting default sheets, and configuring broadcast.",
+    "permissions": [
+        "network",
+        "notifications"
+    ],
+    "windowPrefs": {
+        "width": 820,
+        "height": 640
+    },
+    "minSize": {
+        "width": 520,
+        "height": 420
+    },
+    "author": "Gisle Kirkhaug",
+    "license": "GPL 3.0",
+    "categories": [
+        "tools",
+        "games"
+    ],
+    "package": {
+        "baseUrl": "/apps/game-commands/",
+        "files": [
+            "index.html",
+            "icon.svg",
+            "css/app.css",
+            "js/host-bridge.js",
+            "js/app.js",
+            "manifest.json"
+        ]
+    }
+}

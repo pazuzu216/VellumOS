@@ -1,0 +1,6 @@
+﻿<svg image-rendering="pixelated" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="2" fill="#00cca0"/>
+  <path d="M6 12a6 6 0 0 1 12 0" stroke="#14fdce" stroke-width="2" stroke-linecap="square"/>
+  <path d="M4 12a8 8 0 0 1 16 0" stroke="#14fdce" stroke-width="2" stroke-linecap="square"/>
+  <rect x="11" y="4" width="2" height="6" rx="1" fill="#00cca0"/>
+</svg>

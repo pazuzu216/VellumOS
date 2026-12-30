@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script src="../vellum-app-lifecycle.js?v=1.4.0"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TTRPG Map</title>
+    <link rel="stylesheet" href="css/app.css?v=0.7.548">
+</head>
+<body>
+<div id="app">
+  <div class="menu-bar" id="menuBar">
+    <div class="menu-group" data-menu="file">
+      <button class="menu-trigger" type="button">File</button>
+      <div class="menu-popup">
+        <button class="menu-item" type="button" data-menu-action="new-scene">New Scene</button>
+        <button class="menu-item" type="button" data-menu-action="publish-live">Publish Live Scene</button>
+        <button class="menu-item" type="button" data-menu-action="upload-map">Upload Map</button>
+        <button class="menu-item" type="button" data-menu-action="upload-media">Upload Media</button>
+        <button class="menu-item" type="button" data-menu-action="upload-token">New Token</button>
+        <button class="menu-item" type="button" data-menu-action="refresh-assets">Refresh Assets</button>
+        <button class="menu-item" type="button" data-menu-action="movement-diagnostics">Download Movement Report</button>
+      </div>
+    </div>
+    <div class="menu-group" data-menu="edit">
+      <button class="menu-trigger" type="button">Edit</button>
+      <div class="menu-popup">
+        <button class="menu-item" type="button" data-menu-action="undo">Undo</button>
+        <button class="menu-item" type="button" data-menu-action="redo">Redo</button>
+        <button class="menu-item" type="button" data-menu-action="bring-forward">Bring Forward</button>
+        <button class="menu-item" type="button" data-menu-action="send-backward">Send Back</button>
+        <button class="menu-item" type="button" data-menu-action="delete-selected">Delete Selected</button>
+        <button class="menu-item" type="button" data-menu-action="clear-player-drawings">Clear Player Drawings</button>
+        <button class="menu-item" type="button" data-menu-action="clear-fog">Clear Fog</button>
+      </div>
+    </div>
+    <div class="menu-group" data-menu="tools">
+      <button class="menu-trigger" type="button">Tools</button>
+      <div class="menu-popup">
+        <button class="menu-item" type="button" data-menu-tool="select">Select</button>
+        <button class="menu-item" type="button" data-menu-tool="pan">Pan</button>
+        <button class="menu-item" type="button" data-menu-tool="pen">Pen</button>
+        <button class="menu-item" type="button" data-menu-tool="line">Line</button>
+        <button class="menu-item" type="button" data-menu-tool="rect">Rectangle</button>
+        <button class="menu-item" type="button" data-menu-tool="ellipse">Ellipse</button>
+        <button class="menu-item" type="button" data-menu-tool="arrow">Arrow</button>
+        <button class="menu-item" type="button" data-menu-tool="text">Text</button>
+        <button class="menu-item" type="button" data-menu-tool="contour">Contour</button>
+        <button class="menu-item" type="button" data-menu-tool="height-area">Height Area</button>
+        <button class="menu-item" type="button" data-menu-tool="erase">Erase</button>
+        <button class="menu-item" type="button" data-menu-tool="fog-reveal">Reveal Fog</button>
+        <button class="menu-item" type="button" data-menu-tool="fog-hide">Hide Fog</button>
+        <button class="menu-item" type="button" data-menu-tool="fog-feather">Feather Fog</button>
+        <button class="menu-item" type="button" data-menu-tool="fog-ellipse">Reveal Bubble</button>
+        <button class="menu-item" type="button" data-menu-tool="fog-ellipse-hide">Hide Bubble</button>
+        <button class="menu-item" type="button" data-menu-tool="fog-rect">Reveal Rectangle</button>
+        <button class="menu-item" type="button" data-menu-tool="fog-rect-hide">Hide Rectangle</button>
+      </div>
+    </div>
+    <div class="menu-group" data-menu="effects">
+      <button class="menu-trigger" type="button">Effects</button>
+      <div class="menu-popup">
+        <button class="menu-item" type="button" data-menu-grid="off">Grid Off</button>
+        <button class="menu-item" type="button" data-menu-grid="square">Square Grid</button>
+        <button class="menu-item" type="button" data-menu-grid="hex-flat">Hex Flat</button>
+        <button class="menu-item" type="button" data-menu-grid="hex-pointy">Hex Pointy</button>
+        <button class="menu-item" type="button" data-menu-action="toggle-snap">Toggle Snap</button>
+        <button class="menu-item" type="button" data-menu-layer="gm">GM Draw Layer</button>
+        <button class="menu-item" type="button" data-menu-layer="player">Player Draw Layer</button>
+      </div>
+    </div>
+    <div class="menu-group" data-menu="window">
+      <button class="menu-trigger" type="button">Window</button>
+      <div class="menu-popup">
+        <button class="menu-item" type="button" data-menu-window="toolbox">Toolbox</button>
+        <button class="menu-item" type="button" data-menu-window="draw">Draw</button>
+        <button class="menu-item" type="button" data-menu-window="scene">Scene</button>
+        <button class="menu-item" type="button" data-menu-window="info">Info</button>
+        <button class="menu-item" type="button" data-menu-window="fog">Fog</button>
+        <button class="menu-item" type="button" data-menu-window="selection">Selection</button>
+        <button class="menu-item" type="button" data-menu-window="assets">Assets</button>
+        <button class="menu-item" type="button" data-menu-window="media">Media</button>
+      </div>
+    </div>
+    <div class="menu-spacer"></div>
+    <div class="menu-title" id="projectLabel">TTRPG Map</div>
+  </div>
+
+  <div class="map-safe-mode-bar" id="mapSafeModeBar" role="status" hidden>
+    <span>Safe mode: map rendering paused.</span>
+    <button id="resumeRenderingBtn" type="button">Resume Rendering</button>
+  </div>
+  <div class="main">
+    <div class="workspace-shell" id="workspaceShell">
+      <section class="workspace-topbar workspace-card" id="commandStrip">
+        <div class="workspace-card-body command-strip-body">
+          <div class="command-strip-block compact-row compact-row-stretch" id="commandSceneControls">
+            <select id="sceneSelect"></select>
+          </div>
+          <div class="command-strip-block selected-token-topbar" id="selectedTokenTopbar" hidden>
+            <span class="selected-token-topbar-label" id="selectedTokenTopbarLabel">Token</span>
+            <select id="selectedTokenVariantSelect" hidden></select>
+            <span class="badge" id="selectedTokenAltitudeBadge">Z 0 m</span>
+            <span class="badge" id="selectedTokenFacingBadge">Facing 000 deg</span>
+          </div>
+          <div class="command-strip-block command-strip-badges">
+            <div class="badge" id="currentSceneBadge">No scene</div>
+            <div class="badge" id="sceneRevisionLabel">REV 0</div>
+            <div class="badge warn" id="publishBadge">Draft</div>
+          </div>
+          <div class="command-strip-block compact-row" id="commandActionStrip">
+            <button id="publishSceneBtn" class="primary" type="button">Publish Live</button>
+            <button id="addSceneBtn" class="ghost" type="button">+ Scene</button>
+            <button id="uploadMapBtn" class="primary" type="button">Upload Map</button>
+            <button id="uploadMediaBtn" type="button">Upload Media</button>
+            <button id="uploadTokenBtn" type="button">New Token</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="workspace-main workspace-stage">
+        <aside class="tool-window workspace-card tool-rail" id="toolboxWindow" data-window="toolbox" data-collapsed="true">
+          <div class="workspace-card-head">
+            <div class="workspace-card-title">Tools</div>
+            <button id="toolRailToggleBtn" type="button">></button>
+          </div>
+          <div class="workspace-card-body tool-rail-body">
+            <div class="zoom-bar zoom-bar-inline">
+              <button id="zoomOutBtn" type="button">-</button>
+              <button id="zoomResetBtn" type="button">100%</button>
+              <button id="zoomInBtn" type="button">+</button>
+            </div>
+            <div class="tool-group height-view-tools">
+              <div class="tool-group-label">Height View</div>
+              <div class="field-full">
+                <label for="viewHeightInput">View Height (m)</label>
+                <input type="number" id="viewHeightInput" step="0.5" value="0">
+              </div>
+              <button id="viewHeightCutToggleBtn" type="button">Show All Heights</button>
+              <button id="contourVisibilityToggleBtn" type="button">Contours On</button>
+            </div>
+            <div id="toolButtons">
+              <div class="tool-group">
+                <div class="tool-group-label">Navigate</div>
+                <div class="toolbar toolbox-grid">
+                  <button data-tool="select" class="active" type="button">Select</button>
+                  <button data-tool="pan" type="button">Pan</button>
+                </div>
+              </div>
+              <div class="tool-group" id="toolboxFogTools">
+                <div class="tool-group-label">Fog</div>
+                <div class="toolbar toolbox-grid">
+                  <button data-tool="fog-reveal" type="button">Fog+</button>
+                  <button data-tool="fog-hide" type="button">Fog-</button>
+                  <button data-tool="fog-feather" type="button">Feather</button>
+                  <button data-tool="fog-ellipse" type="button">Bubble+</button>
+                  <button data-tool="fog-ellipse-hide" type="button">Bubble-</button>
+                  <button data-tool="fog-rect" type="button">Rect+</button>
+                  <button data-tool="fog-rect-hide" type="button">Rect-</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <div class="workspace-board-stage">
+          <div class="workspace" id="workspace">
+            <div class="board-shell" id="boardShell" data-tool="select">
+              <canvas id="boardCanvas" class="board-canvas" tabindex="0" aria-label="Map"></canvas>
+              <div id="dynamicOverlayLayer" class="dynamic-overlay-layer" aria-label="Map dynamic overlays"></div>
+              <div id="heightmapEditorHud" class="heightmap-editor-hud" hidden>
+                <div class="heightmap-editor-panel">
+                  <div class="heightmap-editor-panel-head">
+                    <div>
+                      <div class="heightmap-editor-panel-title">Heightmap Editor</div>
+                      <div class="heightmap-editor-panel-meta" id="heightmapEditorStatus">Discrete raster heights</div>
+                      <div id="heightmapSurfaceBusyTop" class="heightmap-editor-busy-indicator heightmap-editor-busy-indicator-top" hidden>
+                        <span class="heightmap-editor-busy-spinner" aria-hidden="true"></span>
+                        <span>Working...</span>
+                      </div>
+                    </div>
+                    <button type="button" id="heightmapApplyBtn" class="primary">Finish Heightmap</button>
+                  </div>
+                  <div class="heightmap-editor-section">
+                    <div class="heightmap-editor-section-title">Levels</div>
+                    <div class="heightmap-editor-grid">
+                      <label>Min <input id="heightmapMinInput" type="number" step="0.5" value="-6"></label>
+                      <label>Ground <input id="heightmapGroundInput" type="number" step="0.5" value="0"></label>
+                      <label>Max <input id="heightmapMaxInput" type="number" step="0.5" value="12"></label>
+                      <label>Levels <input id="heightmapLevelCountInput" type="number" min="2" max="64" step="1" value="12"></label>
+                    </div>
+                    <div class="heightmap-editor-grid">
+                      <label>Opacity <input id="heightmapOpacityInput" type="range" min="0.05" max="0.85" step="0.05" value="0.45"></label>
+                      <label>Brush <input id="heightmapBrushInput" type="range" min="1" max="96" step="1" value="18"></label>
+                    </div>
+                    <div class="heightmap-editor-row">
+                      <label class="heightmap-editor-check"><input id="heightmapShowContoursInput" type="checkbox" checked> Show Contours</label>
+                      <label class="heightmap-editor-check"><input id="heightmapVisiblePlayersInput" type="checkbox"> Visible to Players</label>
+                      <label class="heightmap-editor-check" title="Advanced: keep old polygon height areas active even though they override the heightmap where they overlap."><input id="heightmapKeepOverridesInput" type="checkbox"> Keep polygon height overrides</label>
+                    </div>
+                    <label class="heightmap-editor-level-select">Current Level <select id="heightmapCurrentLevelSelect"></select></label>
+                  </div>
+                  <div class="heightmap-editor-section">
+                    <div class="heightmap-editor-section-title">Select Surface</div>
+                    <div class="heightmap-editor-surface-lede">Click a raw-depth surface, adjust the preview, then add it to the selected heightmap level.</div>
+                    <div class="heightmap-editor-tool-grid" role="toolbar" aria-label="Heightmap surface selection">
+                      <button type="button" data-heightmap-tool="surface" class="primary">Select Surface</button>
+                      <button type="button" id="heightmapSurfaceTighterBtn">Tighter</button>
+                      <button type="button" id="heightmapSurfaceLooserBtn">Looser</button>
+                      <button type="button" id="heightmapSurfaceSmoothBtn">Smooth</button>
+                      <button type="button" id="heightmapSurfaceSnapBtn">Snap Edge</button>
+                      <button type="button" id="heightmapSurfaceCancelBtn">Cancel</button>
+                    </div>
+                    <div class="heightmap-editor-grid">
+                      <div class="heightmap-editor-slider-step">
+                        <button type="button" id="heightmapSurfaceToleranceDownBtn" class="heightmap-editor-step-btn" title="Next smaller surface">&lt;</button>
+                        <label>Tolerance <input id="heightmapSurfaceToleranceInput" type="range" min="0.0001" max="1" step="0.0001" value="0.026"></label>
+                        <button type="button" id="heightmapSurfaceToleranceUpBtn" class="heightmap-editor-step-btn" title="Next larger surface">&gt;</button>
+                      </div>
+                      <label>Grow/Shrink <input id="heightmapSurfaceGrowInput" type="range" min="-48" max="48" step="1" value="0"></label>
+                    </div>
+                    <div class="heightmap-editor-action-grid">
+                      <button type="button" id="heightmapSurfacePaintBtn" class="primary">Add Selected Area to Heightmap</button>
+                      <button type="button" id="heightmapSurfaceEraseBtn">Erase to Ground</button>
+                    </div>
+                    <div id="heightmapSurfaceBusy" class="heightmap-editor-busy-indicator" hidden>
+                      <span class="heightmap-editor-busy-spinner" aria-hidden="true"></span>
+                      <span>Working...</span>
+                    </div>
+                    <div id="heightmapSurfaceStatus" class="heightmap-editor-surface-status">Click a raw-depth surface to preview.</div>
+                  </div>
+                  <div class="heightmap-editor-section heightmap-editor-secondary-tools">
+                    <div class="heightmap-editor-section-title">Tools</div>
+                    <div class="heightmap-editor-tool-grid" role="toolbar" aria-label="Heightmap tools">
+                      <button type="button" data-heightmap-tool="paint" class="primary">Set Level Brush</button>
+                      <button type="button" data-heightmap-tool="erase">Erase to Ground</button>
+                      <button type="button" data-heightmap-tool="flood">Flood Same Level</button>
+                      <button type="button" data-heightmap-tool="smooth">Smooth</button>
+                      <button type="button" data-heightmap-tool="eyedropper">Eyedropper</button>
+                      <button type="button" id="heightmapFillDepthBtn">Fill From Depth</button>
+                    </div>
+                  </div>
+                  <details class="heightmap-editor-section heightmap-editor-advanced-ai">
+                    <summary>Advanced AI</summary>
+                    <div class="heightmap-editor-action-grid heightmap-editor-ai-grid">
+                      <button type="button" id="heightmapAiIdentifyBtn" class="primary">AI Identify Terrain</button>
+                      <button type="button" id="heightmapAiProposeBtn" class="primary">AI Propose Heightmap</button>
+                      <button type="button" id="heightmapAiCancelBtn">Cancel</button>
+                      <button type="button" data-heightmap-proposal-filter="all" class="active">All</button>
+                      <button type="button" data-heightmap-proposal-filter="positive">Positive</button>
+                      <button type="button" data-heightmap-proposal-filter="negative">Negative</button>
+                      <button type="button" data-heightmap-proposal-filter="ignored">Ignored</button>
+                      <button type="button" data-heightmap-proposal-filter="low">Low Conf</button>
+                      <button type="button" id="heightmapAcceptHighBtn">Accept High</button>
+                      <button type="button" id="heightmapAcceptAllBtn">Accept All</button>
+                      <button type="button" id="heightmapAcceptSelectedBtn">Accept Selected</button>
+                      <button type="button" id="heightmapMergeProposalBtn">Merge Into Current</button>
+                      <button type="button" id="heightmapReplaceProposalBtn">Replace Current</button>
+                      <button type="button" id="heightmapCancelProposalBtn">Clear Proposal</button>
+                    </div>
+                    <div id="heightmapProposalClassSummary" class="heightmap-editor-proposal-summary">No semantic proposal yet.</div>
+                  </details>
+                  <div class="heightmap-editor-section">
+                    <div class="heightmap-editor-section-title">Actions</div>
+                    <div class="heightmap-editor-action-grid">
+                      <button type="button" id="heightmapUndoBtn">Undo</button>
+                      <button type="button" id="heightmapRedoBtn">Redo</button>
+                      <button type="button" id="heightmapCloseBtn">Close</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div id="heightEditorHud" class="height-editor-hud" hidden>
+                <div class="height-editor-panel">
+                  <div class="height-editor-panel-head">
+                    <div>
+                      <div class="height-editor-panel-title">Height Editor</div>
+                      <div class="height-editor-panel-meta">Depth-assisted masks</div>
+                    </div>
+                    <button type="button" data-height-editor-action="commit" class="primary">Commit to Draft</button>
+                  </div>
+                  <div class="height-editor-section height-editor-depth-picker">
+                    <div class="height-editor-section-title">Depth Picker</div>
+                    <div class="height-editor-action-grid" role="toolbar" aria-label="Depth Picker">
+                      <button type="button" data-height-editor-tool="depth-picker" class="primary">Depth Picker</button>
+                      <button type="button" data-height-editor-action="picker-prev">Prev Candidate</button>
+                      <button type="button" data-height-editor-action="picker-next">Next Candidate</button>
+                      <button type="button" data-height-editor-action="picker-tighter">Tighter</button>
+                      <button type="button" data-height-editor-action="picker-looser">Looser</button>
+                      <button type="button" data-height-editor-action="picker-accept-add" class="primary">Accept Add</button>
+                      <button type="button" data-height-editor-action="picker-accept-replace">Accept Replace</button>
+                      <button type="button" data-height-editor-action="picker-accept-erase">Accept Erase</button>
+                      <button type="button" data-height-editor-action="picker-cancel">Cancel</button>
+                    </div>
+                    <div class="height-editor-action-grid height-editor-auto-grid" role="toolbar" aria-label="Auto Pick Surfaces">
+                      <button type="button" data-height-editor-action="auto-pick" class="primary">Auto Pick Surfaces</button>
+                      <button type="button" data-height-editor-action="auto-clear">Clear Auto Picks</button>
+                      <button type="button" data-height-editor-action="auto-filter-all">All</button>
+                      <button type="button" data-height-editor-action="auto-filter-high">High Confidence</button>
+                      <button type="button" data-height-editor-action="auto-filter-low">Low Confidence</button>
+                      <button type="button" data-height-editor-action="auto-filter-positive">Positive</button>
+                      <button type="button" data-height-editor-action="auto-filter-depressions">Depressions</button>
+                    </div>
+                    <div class="height-editor-action-grid height-editor-fusion-grid" role="toolbar" aria-label="AI Terrain Fusion">
+                      <button type="button" data-height-editor-action="fusion-run" class="primary">AI Terrain Fusion</button>
+                      <button type="button" data-height-editor-action="fusion-clear">Clear Fusion Picks</button>
+                      <button type="button" data-height-editor-action="fusion-filter-all">All</button>
+                      <button type="button" data-height-editor-action="fusion-filter-high">High Confidence</button>
+                      <button type="button" data-height-editor-action="fusion-filter-low">Low Confidence</button>
+                      <button type="button" data-height-editor-action="fusion-filter-positive">Positive</button>
+                      <button type="button" data-height-editor-action="fusion-filter-depressions">Depressions</button>
+                    </div>
+                    <div id="heightEditorDepthPickerStatus" class="height-editor-sample-status">Click inside a raw-depth surface to get component candidates.</div>
+                  </div>
+                  <div class="height-editor-section height-editor-layers">
+                    <div class="height-editor-section-title">Height Masks</div>
+                    <div id="heightEditorLayerList" class="height-editor-layer-list"></div>
+                  </div>
+                  <div class="height-editor-section height-editor-magnetic">
+                    <div class="height-editor-section-title">Advanced Magnetic Lasso</div>
+                    <div class="height-editor-action-grid" role="toolbar" aria-label="Magnetic Lasso">
+                      <button type="button" data-height-editor-tool="lasso" class="primary">Magnetic Lasso</button>
+                      <button type="button" data-height-editor-action="lasso-grow">Grow</button>
+                      <button type="button" data-height-editor-action="lasso-shrink">Shrink</button>
+                      <button type="button" data-height-editor-action="lasso-smooth">Smooth</button>
+                      <button type="button" data-height-editor-action="lasso-accept-add" class="primary">Accept Add</button>
+                      <button type="button" data-height-editor-action="lasso-accept-replace">Accept Replace</button>
+                      <button type="button" data-height-editor-action="lasso-accept-erase">Accept Erase</button>
+                      <button type="button" data-height-editor-action="lasso-cancel">Cancel</button>
+                    </div>
+                    <div class="height-editor-magnetic-controls">
+                      <label>Edge Snap <input id="heightEditorMagneticEdgeSnapInput" type="range" min="0" max="1" step="0.05" value="0.85"></label>
+                      <span id="heightEditorMagneticEdgeSnapValue">85%</span>
+                      <label>Edge Width <input id="heightEditorMagneticEdgeWidthInput" type="range" min="2" max="64" step="1" value="18"></label>
+                      <span id="heightEditorMagneticEdgeWidthValue">18 px</span>
+                      <label>Depth Pull <input id="heightEditorMagneticDepthPullInput" type="range" min="0.25" max="4" step="0.05" value="1.65"></label>
+                      <span id="heightEditorMagneticDepthPullValue">1.65x</span>
+                    </div>
+                    <div id="heightEditorMagneticStatus" class="height-editor-sample-status">Draw a rough outline around a surface, then release for preview.</div>
+                  </div>
+                  <div class="height-editor-section height-editor-wand">
+                    <div class="height-editor-section-title">Advanced Magic Wand</div>
+                    <div class="height-editor-action-grid" role="toolbar" aria-label="Magic Wand">
+                      <button type="button" data-height-editor-tool="wand" class="primary">Magic Wand</button>
+                      <button type="button" data-height-editor-action="wand-grow">Grow</button>
+                      <button type="button" data-height-editor-action="wand-shrink">Shrink</button>
+                      <button type="button" data-height-editor-action="wand-smooth">Smooth</button>
+                      <button type="button" data-height-editor-action="wand-accept-add" class="primary">Accept Add</button>
+                      <button type="button" data-height-editor-action="wand-accept-replace">Accept Replace</button>
+                      <button type="button" data-height-editor-action="wand-accept-erase">Accept Erase</button>
+                      <button type="button" data-height-editor-action="wand-cancel">Cancel</button>
+                    </div>
+                    <div class="height-editor-wand-controls">
+                      <label>Strictness <input id="heightEditorWandStrictnessInput" type="range" min="0.45" max="2.25" step="0.05" value="1"></label>
+                      <span id="heightEditorWandStrictnessValue">100%</span>
+                    </div>
+                    <div id="heightEditorWandStatus" class="height-editor-sample-status">Click a visible surface to preview a mask.</div>
+                  </div>
+                  <div class="height-editor-section">
+                    <div class="height-editor-section-title">Mask Tools</div>
+                    <div class="height-editor-tool-grid" role="toolbar" aria-label="Height Editor tools">
+                      <button type="button" data-height-editor-tool="select">Select</button>
+                      <button type="button" data-height-editor-tool="add">Add Brush</button>
+                      <button type="button" data-height-editor-tool="erase">Erase Brush</button>
+                      <button type="button" data-height-editor-tool="carve">Carve Depth</button>
+                      <button type="button" data-height-editor-tool="flood">Flood</button>
+                      <button type="button" data-height-editor-tool="lasso">Lasso</button>
+                      <button type="button" data-height-editor-tool="rect">Rect</button>
+                      <button type="button" data-height-editor-tool="snap">Snap Edge</button>
+                      <button type="button" data-height-editor-tool="smooth">Smooth</button>
+                      <button type="button" data-height-editor-tool="split">Split</button>
+                      <button type="button" data-height-editor-tool="stitch">Stitch</button>
+                    </div>
+                  </div>
+                  <div class="height-editor-section">
+                    <div class="height-editor-section-title">Operation</div>
+                    <div class="height-editor-mode-grid" role="toolbar" aria-label="Height Editor operation mode">
+                      <button type="button" data-height-editor-mode="add">Add</button>
+                      <button type="button" data-height-editor-mode="erase">Erase</button>
+                      <button type="button" data-height-editor-mode="replace">Replace</button>
+                    </div>
+                  </div>
+                  <div class="height-editor-section height-editor-controls" aria-label="Height Editor brush settings">
+                    <label>Radius <input id="heightEditorRadiusInput" type="range" min="3" max="96" step="1" value="18"></label>
+                    <span id="heightEditorRadiusValue">18 px</span>
+                    <label>Tolerance <input id="heightEditorToleranceInput" type="range" min="0.001" max="0.25" step="0.001" value="0.055"></label>
+                    <span id="heightEditorToleranceValue">5,5%</span>
+                    <label>Altitude <input id="heightEditorSelectedAltitudeInput" type="number" step="0.5" value="0"></label>
+                    <span>m</span>
+                  </div>
+                  <div class="height-editor-section height-editor-levels" aria-label="Height Editor level tools">
+                    <div class="height-editor-section-title">Bulk Levels</div>
+                    <div class="height-editor-level-grid">
+                      <label>Base <input id="heightEditorLevelBaseInput" type="number" step="0.5" value="0"></label>
+                      <label>Step <input id="heightEditorLevelStepInput" type="number" step="0.5" value="1"></label>
+                      <label>Count <input id="heightEditorLevelCountInput" type="number" min="1" max="96" step="1" value="8"></label>
+                    </div>
+                    <div class="height-editor-level-actions">
+                      <button type="button" data-height-editor-action="add-levels">Add Level Layers</button>
+                      <button type="button" data-height-editor-action="assign-levels">Assign Visible</button>
+                      <button type="button" data-height-editor-action="snap-levels">Snap Visible</button>
+                    </div>
+                  </div>
+                  <div class="height-editor-section">
+                    <div class="height-editor-section-title">Actions</div>
+                    <div class="height-editor-action-grid">
+                      <button type="button" data-height-editor-action="undo">Undo</button>
+                      <button type="button" data-height-editor-action="redo">Redo</button>
+                      <button type="button" data-height-editor-action="invert">Invert</button>
+                      <button type="button" data-height-editor-action="clear">Clear</button>
+                      <button type="button" data-height-editor-action="merge">Merge</button>
+                      <button type="button" data-height-editor-action="commit" class="primary">Commit to Draft</button>
+                      <button type="button" data-height-editor-action="discard" class="danger">Discard Edit</button>
+                    </div>
+                  </div>
+                  <div class="height-editor-section height-editor-level-propagation">
+                    <div class="height-editor-section-title">Advanced Level Propagation</div>
+                    <div class="height-editor-action-grid" role="toolbar" aria-label="AI Level Propagation">
+                      <button type="button" data-height-editor-tool="mark-level">Mark Level</button>
+                      <button type="button" data-height-editor-action="level-build">Build Levels</button>
+                      <button type="button" data-height-editor-action="level-add-suggestions">Add Suggestions</button>
+                      <button type="button" data-height-editor-action="level-clear">Clear Samples</button>
+                      <button type="button" data-height-editor-action="level-preview-levels">Level Propagation</button>
+                      <button type="button" data-height-editor-action="level-preview-confidence">Confidence</button>
+                      <button type="button" data-height-editor-action="level-preview-boundaries">Boundaries</button>
+                    </div>
+                    <div id="heightEditorLevelSampleStatus" class="height-editor-sample-status">0 level sample(s)</div>
+                    <div id="heightEditorLevelSampleList" class="height-editor-sample-list"></div>
+                  </div>
+                  <div class="height-editor-section">
+                    <div class="height-editor-section-title">Advanced Scribble AI</div>
+                    <div class="height-editor-action-grid">
+                      <button type="button" data-height-editor-tool="mark-height">Mark Height</button>
+                      <button type="button" data-height-editor-tool="mark-ignore">Mark Ignore</button>
+                      <button type="button" data-height-editor-action="scribble-build">Build From Scribbles</button>
+                      <button type="button" data-height-editor-action="scribble-clear">Clear Scribbles</button>
+                      <button type="button" data-height-editor-action="scribble-score">Scribble Score</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div id="toast" class="overlay-toast"></div>
+            </div>
+          </div>
+
+          <aside class="workspace-card inspector-shell overlay-panel overlay-inspector" id="inspectorShell" data-open="false">
+          <div class="workspace-card-head">
+            <div>
+              <div class="workspace-card-title" id="inspectorTitle">Inspector</div>
+              <div class="workspace-card-meta" id="inspectorMetaLabel">Contextual controls</div>
+            </div>
+            <button id="inspectorCloseBtn" type="button">Close</button>
+          </div>
+          <div class="inspector-tabs" id="inspectorTabs">
+            <button type="button" data-inspector-tab="selection">Selection</button>
+            <button type="button" data-inspector-tab="scene">Scene</button>
+            <button type="button" data-inspector-tab="info">Info</button>
+            <button type="button" data-inspector-tab="draw">Draw</button>
+            <button type="button" data-inspector-tab="fog">Fog</button>
+          </div>
+          <div class="workspace-card-body inspector-body">
+            <section class="tool-window inspector-panel" id="selectionWindow" data-window="selection">
+              <div class="inspector-stack">
+                <div class="inspector-section selection-summary-section">
+                  <div class="inspector-section-title">Object</div>
+                  <div class="inspector-section-meta" id="selectionTypeLabel">None</div>
+                </div>
+                <div class="inspector-section" id="selectionPointerToolsRow">
+                  <div class="inspector-section-title">Pointer</div>
+                  <div class="compact-row">
+                    <button id="laserPointerBtn" type="button" aria-pressed="false">Laser Pointer</button>
+                  </div>
+                  <div class="mini-note">Toggle, then click or drag on the map. The pointer is shared with everyone viewing the map.</div>
+                </div>
+                <div class="inspector-section">
+                  <div class="inspector-section-title">Base</div>
+                  <div class="field-full">
+                    <label for="selectedLabelInput">Label</label>
+                    <input type="text" id="selectedLabelInput" maxlength="80">
+                  </div>
+                  <div class="field-full" id="selectionTokenOwnerField" hidden>
+                    <label for="selectedOwnerLoginInput">Owner</label>
+                    <select id="selectedOwnerLoginInput"></select>
+                  </div>
+                </div>
+                <div class="inspector-section">
+                  <div class="inspector-section-title">Transform</div>
+                  <div class="field-grid">
+                    <div class="field">
+                      <label for="selectedXInput">X</label>
+                      <input type="number" id="selectedXInput" step="1">
+                    </div>
+                    <div class="field">
+                      <label for="selectedYInput">Y</label>
+                      <input type="number" id="selectedYInput" step="1">
+                    </div>
+                    <div class="field" id="selectedWidthField" hidden>
+                      <label for="selectedWidthInput">Width</label>
+                      <input type="number" id="selectedWidthInput" step="1" min="1">
+                    </div>
+                    <div class="field" id="selectedHeightField" hidden>
+                      <label for="selectedHeightInput">Height</label>
+                      <input type="number" id="selectedHeightInput" step="1" min="1">
+                    </div>
+                    <div class="field" id="selectedScaleField" hidden>
+                      <label for="selectedScaleInput">Scale %</label>
+                      <input type="number" id="selectedScaleInput" step="1" min="1">
+                    </div>
+                    <div class="field" id="selectedLockedField" hidden>
+                      <label for="selectedLockedInput">Lock</label>
+                      <select id="selectedLockedInput">
+                        <option value="locked">Locked</option>
+                        <option value="unlocked">Unlocked</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label id="selectedRotationLabel" for="selectedRotationInput">Rotation</label>
+                      <input type="number" id="selectedRotationInput" step="1">
+                    </div>
+                    <div class="field" id="selectedTokenArtRotationField" hidden>
+                      <label for="selectedTokenArtRotationInput">Token Rotation</label>
+                      <input type="number" id="selectedTokenArtRotationInput" step="1">
+                    </div>
+                    <div class="field" id="selectedAltitudeField" hidden>
+                      <label for="selectedAltitudeInput">Altitude (m)</label>
+                      <input type="number" id="selectedAltitudeInput" step="0.5">
+                    </div>
+                    <div class="field" id="selectedContourVisibilityField" hidden>
+                      <label for="selectedContourVisibilityInput">Show to Players</label>
+                      <select id="selectedContourVisibilityInput">
+                        <option value="off">GM Only</option>
+                        <option value="on">Show</option>
+                      </select>
+                    </div>
+                    <div class="field" id="selectedHeightEnabledField" hidden>
+                      <label for="selectedHeightEnabledInput">Movement</label>
+                      <select id="selectedHeightEnabledInput">
+                        <option value="on">Active</option>
+                        <option value="off">Ignored</option>
+                      </select>
+                    </div>
+                    <div class="field" id="selectedZField">
+                      <label for="selectedZInput">Z Index</label>
+                      <input type="number" id="selectedZInput" step="1">
+                    </div>
+                    <div class="field field-full" id="selectionLevelField" hidden>
+                      <label for="selectedLevelInput">Level</label>
+                      <select id="selectedLevelInput"></select>
+                      <div id="selectionLevelDebug" class="selection-level-debug">Levels: scene 0 / select 0 / app</div>
+                      <div id="selectionLevelChoices" class="selection-level-choices"></div>
+                    </div>
+                    <div class="field field-full" id="selectionLayerDiagnostics" hidden></div>
+                  </div>
+                  <div class="compact-row selection-rotation-row">
+                    <button id="rotateSelectedLeftBtn" type="button">-15 deg</button>
+                    <button id="rotateSelectedRightBtn" type="button">+15 deg</button>
+                    <button id="resetSelectedRotationBtn" type="button">Reset</button>
+                  </div>
+                  <div class="compact-row selection-rotation-row" id="selectedTokenArtRotationButtons" hidden>
+                    <button id="rotateTokenArtLeftBtn" type="button">Art -15 deg</button>
+                    <button id="rotateTokenArtRightBtn" type="button">Art +15 deg</button>
+                    <button id="resetTokenArtRotationBtn" type="button">Reset Art</button>
+                  </div>
+                  <div class="mini-note">Shortcut: `Q / E`, hold `Shift` for 45 deg.</div>
+                </div>
+                <div class="inspector-section" id="selectionOrderingRow">
+                  <div class="inspector-section-title">Layer Order</div>
+                  <div class="compact-row">
+                    <button id="bringForwardBtn" type="button">Bring Forward</button>
+                    <button id="sendBackwardBtn" type="button">Send Back</button>
+                  </div>
+                  <div class="mini-note">Changes which object renders in front when things overlap.</div>
+                </div>
+                <div class="inspector-section" id="selectionActionsRow">
+                  <div class="inspector-section-title">Actions</div>
+                  <div class="compact-row">
+                    <button id="selectedLockToggleBtn" type="button" hidden>Unlock</button>
+                    <button id="deleteSelectedBtn" type="button">Delete</button>
+                  </div>
+                </div>
+                <div class="inspector-section" id="selectionTokenClipboardRow" hidden>
+                  <div class="inspector-section-title">Token Clipboard</div>
+                  <div class="inspector-section-meta" id="selectionTokenClipboardStatus">No token selection.</div>
+                  <div class="compact-row">
+                    <button id="copySelectedTokensBtn" type="button">Copy</button>
+                    <button id="pasteTokenClipboardBtn" type="button">Paste</button>
+                    <button id="clearTokenMultiSelectionBtn" type="button">Clear</button>
+                  </div>
+                  <div class="mini-note">GM only. Ctrl-click tokens to add/remove them. Ctrl+C copies; Ctrl+V pastes into the active scene.</div>
+                </div>
+                <div class="inspector-section" id="selectionTokenVariantFields" hidden>
+                  <div class="inspector-section-title">Status / Variant</div>
+                  <div id="selectedTokenVariantButtons" class="token-variant-buttons"></div>
+                  <div class="mini-note">Quick switch changes artwork only for this placed token.</div>
+                </div>
+              </div>
+            </section>
+
+            <section class="tool-window inspector-panel" id="infoWindow" data-window="info">
+              <div class="inspector-stack">
+                <div class="inspector-section">
+                  <div class="inspector-section-title">Live Scene Info</div>
+                  <div class="inspector-section-meta">Scene and local view</div>
+                </div>
+                <div class="inspector-section">
+                  <div class="field-grid info-grid">
+                    <div class="field field-full">
+                      <label>Current Scene</label>
+                      <div class="info-value" id="infoSceneName">No scene</div>
+                    </div>
+                    <div class="field">
+                      <label>Live Revision</label>
+                      <div class="info-value" id="infoLiveRevision">REV 0</div>
+                    </div>
+                    <div class="field">
+                      <label>Snapshot Status</label>
+                      <div class="info-value" id="infoLiveStatus">Live snapshot</div>
+                    </div>
+                    <div class="field">
+                      <label>GM Status</label>
+                      <div class="info-value" id="infoGmStatus">GM offline</div>
+                    </div>
+                    <div class="field">
+                      <label>Project Scale</label>
+                      <div class="info-value" id="infoScaleValue">1 m per cell</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="tool-window inspector-panel" id="sceneWindow" data-window="scene">
+              <div class="inspector-stack">
+                <div class="inspector-section">
+                  <div class="inspector-section-title">Scene Setup</div>
+                  <div class="field-full">
+                    <label for="projectNameInput">Project Name</label>
+                    <input type="text" id="projectNameInput" maxlength="100">
+                  </div>
+                  <div class="field-full">
+                    <label for="sceneNameInput">Scene Name</label>
+                    <input type="text" id="sceneNameInput" maxlength="100">
+                  </div>
+                  <div class="field-grid">
+                    <div class="field field-full">
+                      <label for="gridModeSelect">Grid</label>
+                      <select id="gridModeSelect">
+                        <option value="off">Off</option>
+                        <option value="square">Square</option>
+                        <option value="hex-flat">Hex Flat</option>
+                        <option value="hex-pointy">Hex Pointy</option>
+                      </select>
+                    </div>
+                    <div class="field field-full">
+                      <button id="snapToggleBtn" class="ghost" type="button">Snap Off</button>
+                    </div>
+                  </div>
+                </div>
+                <details class="inspector-foldout">
+                  <summary>Project Scale</summary>
+                  <div class="field-grid" id="projectMeasurementSection">
+                    <div class="field">
+                      <label for="measurementValueInput">Distance per Cell</label>
+                      <input type="number" id="measurementValueInput" min="0.01" step="0.01">
+                    </div>
+                    <div class="field">
+                      <label for="measurementUnitSelect">Unit</label>
+                      <select id="measurementUnitSelect">
+                        <option value="m">m</option>
+                        <option value="yd">yd</option>
+                        <option value="ft">ft</option>
+                        <option value="mi">mi</option>
+                        <option value="km">km</option>
+                        <option value="au">au</option>
+                        <option value="pc">pc</option>
+                        <option value="ly">ly</option>
+                      </select>
+                    </div>
+                  </div>
+                </details>
+                <details class="inspector-foldout" hidden>
+                  <summary>Height Layers</summary>
+                  <div class="field-grid">
+                    <div class="field field-full" hidden>
+                      <label for="levelSelect">Top / Edit Level</label>
+                      <select id="levelSelect"></select>
+                    </div>
+                    <div class="field field-full">
+                      <div class="info-value" id="levelStatusLabel">No level</div>
+                    </div>
+                    <div class="field field-full">
+                      <label for="levelStackModeSelect">GM View</label>
+                      <select id="levelStackModeSelect">
+                        <option value="stack">Stack View</option>
+                        <option value="isolated">Isolated Level</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="compact-row level-actions">
+                    <button id="addLevelBtn" type="button">Add Level</button>
+                    <button id="duplicateLevelBtn" type="button">Duplicate</button>
+                    <button id="renameLevelBtn" type="button">Rename</button>
+                  </div>
+                  <div class="compact-row level-actions">
+                    <button id="deleteLevelBtn" type="button">Delete</button>
+                    <button id="showLevelToPlayersBtn" class="primary" type="button">Show to Players</button>
+                  </div>
+                  <div id="levelManagerList" class="level-manager-list"></div>
+                  <div id="levelDiagnostics" class="level-diagnostics"></div>
+                  <div class="compact-row level-actions">
+                    <button id="rebuildLevelsBtn" type="button">Rebuild Levels</button>
+                    <button id="repairLevelsBtn" type="button">Split Maps</button>
+                    <button id="restoreLevelsBtn" type="button">Restore Snapshots</button>
+                  </div>
+                  <div class="mini-note">Click a level row to make it the top editing level. Stack View shows lower levels underneath.</div>
+                </details>
+                <details class="inspector-foldout">
+                  <summary>Advanced Grid</summary>
+                  <div class="field-grid">
+                    <div class="field">
+                      <label for="gridSizeInput">Grid Size</label>
+                      <input type="number" id="gridSizeInput" min="8" max="512" step="1">
+                    </div>
+                    <div class="field">
+                      <label for="gridOpacityInput">Grid Opacity</label>
+                      <input type="range" id="gridOpacityInput" min="0" max="1" step="0.05">
+                    </div>
+                    <div class="field">
+                      <label for="gridOffsetXInput">Grid Offset X</label>
+                      <input type="number" id="gridOffsetXInput" step="1">
+                    </div>
+                    <div class="field">
+                      <label for="gridOffsetYInput">Grid Offset Y</label>
+                      <input type="number" id="gridOffsetYInput" step="1">
+                    </div>
+                  </div>
+                </details>
+                <details class="inspector-foldout">
+                  <summary>Cleanup</summary>
+                  <div class="compact-row">
+                    <button id="clearPlayerDrawingsBtn" type="button">Clear Player Drawings</button>
+                  </div>
+                </details>
+              </div>
+            </section>
+
+            <section class="tool-window inspector-panel" id="drawWindow" data-window="draw">
+              <div class="inspector-stack">
+                <div class="inspector-section draw-palette-section">
+                  <div class="inspector-section-title">Tools</div>
+                  <div class="toolbar draw-tool-grid" id="drawToolButtons">
+                    <button class="draw-tool-button" data-tool="pen" type="button" title="Pen" aria-label="Pen">
+                      <svg class="draw-tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 19l3-.7 9.2-9.2-2.3-2.3L5.7 16z"></path>
+                        <path d="M13.8 4.8l2.3 2.3 1.4-1.4a1.6 1.6 0 0 0 0-2.3 1.6 1.6 0 0 0-2.3 0z"></path>
+                      </svg>
+                      <span class="draw-tool-label">Pen</span>
+                    </button>
+                    <button class="draw-tool-button" data-tool="line" type="button" title="Line" aria-label="Line">
+                      <svg class="draw-tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 17L19 7"></path>
+                        <circle cx="5" cy="17" r="2"></circle>
+                        <circle cx="19" cy="7" r="2"></circle>
+                      </svg>
+                      <span class="draw-tool-label">Line</span>
+                    </button>
+                    <button class="draw-tool-button" data-tool="rect" type="button" title="Rectangle" aria-label="Rectangle">
+                      <svg class="draw-tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="5" y="7" width="14" height="10"></rect>
+                      </svg>
+                      <span class="draw-tool-label">Rect</span>
+                    </button>
+                    <button class="draw-tool-button" data-tool="ellipse" type="button" title="Ellipse" aria-label="Ellipse">
+                      <svg class="draw-tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <ellipse cx="12" cy="12" rx="7" ry="5"></ellipse>
+                      </svg>
+                      <span class="draw-tool-label">Ellipse</span>
+                    </button>
+                    <button class="draw-tool-button" data-tool="arrow" type="button" title="Arrow" aria-label="Arrow">
+                      <svg class="draw-tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 17L17 7"></path>
+                        <path d="M11 7h6v6"></path>
+                      </svg>
+                      <span class="draw-tool-label">Arrow</span>
+                    </button>
+                    <button class="draw-tool-button" data-tool="text" type="button" title="Text" aria-label="Text">
+                      <svg class="draw-tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M6 6h12"></path>
+                        <path d="M12 6v12"></path>
+                        <path d="M9 18h6"></path>
+                      </svg>
+                      <span class="draw-tool-label">Text</span>
+                    </button>
+                    <button class="draw-tool-button" data-tool="contour" type="button" title="Contour" aria-label="Contour">
+                      <svg class="draw-tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 17c3.5-5 6.5 4 10-1s4.5-7 6-4"></path>
+                        <path d="M5 7c2.5 3 5.5-2 8 1s4.5 1 6-2"></path>
+                      </svg>
+                      <span class="draw-tool-label">Contour</span>
+                    </button>
+                    <button class="draw-tool-button" data-tool="height-area" type="button" title="Height Area" aria-label="Height Area">
+                      <svg class="draw-tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 17l4-10 8 2 2 8-7 3z"></path>
+                        <path d="M9 7l3 13"></path>
+                      </svg>
+                      <span class="draw-tool-label">Height</span>
+                    </button>
+                    <button class="draw-tool-button" data-tool="erase" type="button" title="Erase" aria-label="Erase">
+                      <svg class="draw-tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M8 18h8"></path>
+                        <path d="M7 14l6-7 5 5-6 6H9z"></path>
+                      </svg>
+                      <span class="draw-tool-label">Erase</span>
+                    </button>
+                  </div>
+                  <div class="draw-active-tool-label" id="drawActiveToolLabel">Selected: Pen</div>
+                </div>
+                <div class="inspector-section draw-palette-section" id="drawContourFields" hidden>
+                  <div class="inspector-section-title">Height</div>
+                  <div class="field-grid draw-palette-grid">
+                    <div class="field field-full">
+                      <label for="drawContourAltitudeInput">Height (m)</label>
+                      <input type="number" id="drawContourAltitudeInput" step="0.5" value="0">
+                    </div>
+                  </div>
+                </div>
+                <div class="inspector-section draw-palette-section" id="aiHeightTools" hidden>
+                  <div class="inspector-section-title">AI Height</div>
+                  <div class="field-grid draw-palette-grid">
+                    <div class="field">
+                      <label for="aiHeightGroundInput">Ground (m)</label>
+                      <input type="number" id="aiHeightGroundInput" step="0.5" value="0">
+                    </div>
+                    <div class="field">
+                      <label for="aiHeightMaxInput">Max (m)</label>
+                      <input type="number" id="aiHeightMaxInput" step="0.5" value="12">
+                    </div>
+                    <div class="field field-full">
+                      <label for="aiHeightSensitivityInput">Sensitivity</label>
+                      <div class="range-label">
+                        <span></span>
+                        <span id="aiHeightSensitivityValue" class="range-readout">1.8x</span>
+                      </div>
+                      <input type="range" id="aiHeightSensitivityInput" min="1" max="5" step="0.1" value="1.8">
+                    </div>
+                    <details class="inspector-foldout ai-height-advanced-model">
+                      <summary>Advanced Model</summary>
+                      <div class="field-grid draw-palette-grid">
+                        <div class="field field-full">
+                          <label for="aiHeightEngineSelect">Engine</label>
+                          <select id="aiHeightEngineSelect">
+                            <option value="depth-model">Feature Model</option>
+                            <option value="heuristic">Fast Local</option>
+                          </select>
+                        </div>
+                        <div class="field field-full">
+                          <label for="aiHeightQualitySelect">Feature Quality</label>
+                          <select id="aiHeightQualitySelect">
+                            <option value="balanced">Balanced</option>
+                            <option value="large">Large</option>
+                            <option value="ultra">Ultra</option>
+                            <option value="faithful">Faithful Depth</option>
+                          </select>
+                        </div>
+                        <div class="field field-full">
+                          <label for="aiHeightEdgePrecisionSelect">Edge Precision</label>
+                          <select id="aiHeightEdgePrecisionSelect">
+                            <option value="standard">Standard</option>
+                            <option value="sam2">SAM2 Precision</option>
+                          </select>
+                        </div>
+                      </div>
+                    </details>
+                    <div class="field field-full">
+                      <button id="generateAiHeightBtn" class="primary" type="button">Generate Height Areas</button>
+                    </div>
+                  </div>
+                  <details class="inspector-foldout ai-height-perspective">
+                    <summary>Perspective Assist</summary>
+                    <div class="field-grid draw-palette-grid">
+                      <div class="field">
+                        <label for="aiHeightPerspectiveRefInput">Ref Height (m)</label>
+                        <input type="number" id="aiHeightPerspectiveRefInput" step="0.5" value="12">
+                      </div>
+                      <div class="field">
+                        <label>Status</label>
+                        <div class="info-value compact-status" id="aiHeightPerspectiveStatus">Unset</div>
+                      </div>
+                    </div>
+                    <div class="compact-row ai-height-actions">
+                      <button id="aiHeightPerspectiveGroundBtn" type="button">Set Ground Direction</button>
+                      <button id="aiHeightPerspectiveHeightBtn" type="button">Set Height Ref</button>
+                      <button id="aiHeightPerspectiveSampleBtn" type="button">Add Ground Sample</button>
+                      <button id="aiHeightPerspectiveClearBtn" type="button">Clear Perspective</button>
+                    </div>
+                  </details>
+                  <details class="inspector-foldout ai-height-perspective">
+                    <summary>Level Assist</summary>
+                    <div class="field-grid draw-palette-grid">
+                      <div class="field field-full">
+                        <label>Status</label>
+                        <div class="info-value compact-status" id="aiHeightLevelAssistStatus">No samples</div>
+                      </div>
+                      <div class="field field-full">
+                        <div id="aiHeightLevelAssistList" class="ai-height-level-list" hidden></div>
+                      </div>
+                    </div>
+                    <div class="compact-row ai-height-actions">
+                      <button id="aiHeightLevelSampleBtn" type="button">Add Level Sample</button>
+                      <button id="aiHeightGenerateLevelsBtn" type="button">Generate From Samples</button>
+                      <button id="aiHeightClearLevelsBtn" type="button">Clear Samples</button>
+                    </div>
+                  </details>
+                  <div class="compact-row ai-height-actions">
+                    <button id="applyAiHeightBtn" type="button">Apply Draft</button>
+                    <button id="rejectAiHeightBtn" type="button">Reject Draft</button>
+                  </div>
+                  <details class="inspector-foldout ai-height-advanced-tools">
+                    <summary>Advanced Cleanup</summary>
+                    <div class="compact-row ai-height-actions">
+                      <button id="aiHeightAddMissingBtn" type="button">Add Missing</button>
+                      <button id="aiHeightRefineEdgeBtn" type="button">Refine Edge</button>
+                    </div>
+                  </details>
+                  <div class="ai-height-depth-debug" id="aiHeightDepthDebugPanel" hidden>
+                    <div class="inspector-section-title">Depth Debug</div>
+                    <div class="field-grid draw-palette-grid" id="aiHeightDepthIslandControls" hidden>
+                      <div class="field field-full">
+                        <div class="range-label">
+                          <label for="aiHeightDepthLocalContrastInput">Local Contrast</label>
+                          <span id="aiHeightDepthLocalContrastValue" class="range-readout">8,0%</span>
+                        </div>
+                        <input type="range" id="aiHeightDepthLocalContrastInput" min="0.001" max="0.3" step="0.00025" value="0.08">
+                      </div>
+                      <div class="field field-full">
+                        <div class="range-label">
+                          <label for="aiHeightDepthDetailInput">Max Detail</label>
+                          <span id="aiHeightDepthDetailValue" class="range-readout">1x</span>
+                        </div>
+                        <input type="range" id="aiHeightDepthDetailInput" min="0.5" max="4" step="0.05" value="1">
+                      </div>
+                      <div class="field field-full">
+                        <div class="range-label">
+                          <label for="aiHeightDepthLevelsInput">Height Levels</label>
+                          <span id="aiHeightDepthLevelsValue" class="range-readout">5</span>
+                        </div>
+                        <input type="range" id="aiHeightDepthLevelsInput" min="2" max="24" step="1" value="5">
+                      </div>
+                      <div class="field field-full">
+                        <div class="range-label">
+                          <label for="aiHeightDepthMinAreaInput">Min Area</label>
+                          <span id="aiHeightDepthMinAreaValue" class="range-readout">1x</span>
+                        </div>
+                        <input type="range" id="aiHeightDepthMinAreaInput" min="0.1" max="3" step="0.1" value="1">
+                      </div>
+                      <div class="field field-full">
+                        <button id="aiHeightRebuildDepthBtn" type="button">Rebuild From Depth</button>
+                        <button id="aiHeightOpenHeightmapEditorBtn" class="ai-height-editor-entry" type="button">Open Heightmap Editor</button>
+                        <button id="aiHeightOpenEditorBtn" type="button">Open Advanced Height Editor</button>
+                      </div>
+                      <details class="inspector-foldout ai-height-depth-advanced">
+                        <summary>Depth View & Brush</summary>
+                        <div class="field-grid draw-palette-grid">
+                          <div class="field field-full">
+                            <label for="aiHeightDepthIslandPreviewSelect">Preview</label>
+                            <select id="aiHeightDepthIslandPreviewSelect">
+                              <option value="raw">Raw Depth</option>
+                              <option value="local">Local Contrast</option>
+                              <option value="surfaces">Surfaces</option>
+                              <option value="islands">Islands</option>
+                              <option value="rejected">Rejected Background</option>
+                              <option value="depressions">Depressions</option>
+                              <option value="terrain">Terrain</option>
+                              <option value="boundaries">Boundaries</option>
+                            </select>
+                          </div>
+                          <div class="field field-full">
+                            <button id="aiHeightDepthOverlayBtn" type="button">Show Overlay</button>
+                          </div>
+                          <div class="field field-full">
+                            <button id="aiHeightDepthBrushBtn" type="button">Depth Brush</button>
+                            <button id="aiHeightDepthBrushSnapBtn" type="button">Snap Brush</button>
+                          </div>
+                          <div class="field field-full">
+                            <label for="aiHeightDepthBrushModeSelect">Brush Mode</label>
+                            <select id="aiHeightDepthBrushModeSelect">
+                              <option value="add">Add</option>
+                              <option value="erase">Erase</option>
+                            </select>
+                          </div>
+                          <div class="field field-full">
+                            <div class="range-label">
+                              <label for="aiHeightDepthBrushRadiusInput">Brush Radius</label>
+                              <span id="aiHeightDepthBrushRadiusValue" class="range-readout">18 px</span>
+                            </div>
+                            <input type="range" id="aiHeightDepthBrushRadiusInput" min="3" max="96" step="1" value="18">
+                          </div>
+                          <div class="field field-full">
+                            <div class="range-label">
+                              <label for="aiHeightDepthBrushToleranceInput">Tolerance</label>
+                              <span id="aiHeightDepthBrushToleranceValue" class="range-readout">5,5%</span>
+                            </div>
+                            <input type="range" id="aiHeightDepthBrushToleranceInput" min="0.001" max="0.25" step="0.001" value="0.055">
+                          </div>
+                        </div>
+                      </details>
+                    </div>
+                    <canvas id="aiHeightDepthPreviewCanvas" width="256" height="144"></canvas>
+                    <div class="info-value compact-status" id="aiHeightDepthDebugMeta">No depth preview</div>
+                  </div>
+                  <div class="info-value ai-height-status" id="aiHeightStatus">Idle</div>
+                </div>
+                <div class="inspector-section draw-palette-section">
+                  <div class="inspector-section-title">Stroke</div>
+                  <div class="field-grid draw-palette-grid">
+                    <div class="field">
+                      <label for="drawStrokeColorInput">Stroke Color</label>
+                      <input type="color" id="drawStrokeColorInput" value="#74c1da">
+                    </div>
+                    <div class="field">
+                      <label for="drawStrokeOpacityInput">Stroke Opacity</label>
+                      <div class="range-label">
+                        <span></span>
+                        <span id="drawStrokeOpacityValue" class="range-readout">100%</span>
+                      </div>
+                      <input type="range" id="drawStrokeOpacityInput" min="0.05" max="1" step="0.05" value="1">
+                    </div>
+                    <div class="field">
+                      <label for="drawLineWidthInput">Stroke Width</label>
+                      <div class="range-label">
+                        <span></span>
+                        <span id="drawLineWidthValue" class="range-readout">4 px</span>
+                      </div>
+                      <input type="range" id="drawLineWidthInput" min="1" max="32" step="1" value="4">
+                    </div>
+                  </div>
+                </div>
+                <div class="inspector-section draw-palette-section">
+                  <div class="inspector-section-title">Fill</div>
+                  <div class="field-grid draw-palette-grid">
+                    <div class="field">
+                      <label for="drawFillEnabledInput">Fill</label>
+                      <select id="drawFillEnabledInput">
+                        <option value="off">Stroke Only</option>
+                        <option value="on">Stroke + Fill</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="drawFillColorInput">Fill Color</label>
+                      <input type="color" id="drawFillColorInput" value="#74c1da">
+                    </div>
+                    <div class="field">
+                      <label for="drawFillOpacityInput">Fill Opacity</label>
+                      <div class="range-label">
+                        <span></span>
+                        <span id="drawFillOpacityValue" class="range-readout">18%</span>
+                      </div>
+                      <input type="range" id="drawFillOpacityInput" min="0" max="1" step="0.05" value="0.18">
+                    </div>
+                  </div>
+                </div>
+                <div class="inspector-section draw-palette-section" id="drawTextFields">
+                  <div class="inspector-section-title">Text</div>
+                  <div class="field-grid draw-palette-grid">
+                    <div class="field field-full">
+                      <label for="drawTextContentInput">Text Content</label>
+                      <input type="text" id="drawTextContentInput" maxlength="120" value="Text">
+                    </div>
+                    <div class="field">
+                      <label for="drawFontSizeInput">Font Size</label>
+                      <div class="range-label">
+                        <span></span>
+                        <span id="drawFontSizeValue" class="range-readout">32 px</span>
+                      </div>
+                      <input type="range" id="drawFontSizeInput" min="12" max="96" step="1" value="32">
+                    </div>
+                    <div class="field">
+                      <label for="drawFontWeightInput">Bold</label>
+                      <select id="drawFontWeightInput">
+                        <option value="normal">Normal</option>
+                        <option value="bold">Bold</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                <div class="inspector-section draw-palette-section draw-palette-secondary" id="drawLayerField">
+                  <div class="inspector-section-title">Layer</div>
+                  <div class="field field-full">
+                    <label for="drawLayerSelect">Draw Layer</label>
+                    <select id="drawLayerSelect">
+                      <option value="gm">GM Layer</option>
+                      <option value="player">Player Layer</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="tool-window inspector-panel" id="fogWindow" data-window="fog">
+              <div class="inspector-stack">
+                <div class="inspector-section">
+                  <div class="inspector-section-title">Fog Settings</div>
+                  <div class="field-grid">
+                    <div class="field">
+                      <label for="fogOpacityInput">Scene Fog Max</label>
+                      <div class="range-label">
+                        <span></span>
+                        <span id="fogOpacityValue" class="range-readout">78%</span>
+                      </div>
+                      <input type="range" id="fogOpacityInput" min="0.05" max="1" step="0.01" value="0.78">
+                    </div>
+                    <div class="field">
+                      <label for="fogStrengthInput">New Fog Strength</label>
+                      <div class="range-label">
+                        <span></span>
+                        <span id="fogStrengthValue" class="range-readout">100%</span>
+                      </div>
+                      <input type="range" id="fogStrengthInput" min="0.05" max="1" step="0.05" value="1">
+                    </div>
+                    <div class="field">
+                      <label for="fogBrushSizeInput">Brush Size</label>
+                      <div class="range-label">
+                        <span></span>
+                        <span id="fogBrushSizeValue" class="range-readout">44 px</span>
+                      </div>
+                      <input type="range" id="fogBrushSizeInput" min="8" max="240" step="4" value="44">
+                    </div>
+                  </div>
+                </div>
+                <details class="inspector-foldout">
+                  <summary>Audience</summary>
+                  <div class="field-full">
+                    <label>Edit / Preview Targets</label>
+                    <div id="fogAudiencePicker" class="fog-audience-picker"></div>
+                    <div class="mini-note">`All Players` is exclusive. Selecting named players duplicates new fog into each selected player layer.</div>
+                  </div>
+                </details>
+                <details class="inspector-foldout">
+                  <summary>Preview</summary>
+                  <div class="field">
+                    <label for="gmFogViewSelect">GM View</label>
+                    <select id="gmFogViewSelect">
+                      <option value="ghost">Ghost Overlay</option>
+                      <option value="player">Player Preview</option>
+                    </select>
+                  </div>
+                </details>
+                <details class="inspector-foldout">
+                  <summary>Cleanup</summary>
+                  <div class="field field-full">
+                    <button id="clearFogBtn" type="button">Clear Selected Fog</button>
+                  </div>
+                </details>
+                <div class="mini-note">Selected audience is both the edit target and the GM preview target. Use `Player Preview` to inspect feathering exactly as that audience sees it.</div>
+              </div>
+            </section>
+          </div>
+        </aside>
+
+          <section class="workspace-card bottom-drawer overlay-panel overlay-library" id="bottomDrawer" data-open="false">
+            <div class="workspace-card-head">
+              <div class="drawer-tabs" id="bottomDrawerTabs">
+                <button type="button" data-drawer-tab="assets">Assets</button>
+                <button type="button" data-drawer-tab="media">Media</button>
+              </div>
+              <div class="compact-row">
+                <button id="refreshAssetsBtn" type="button">Refresh</button>
+                <button id="bottomDrawerToggleBtn" type="button">Hide</button>
+              </div>
+            </div>
+            <div class="workspace-card-body bottom-drawer-body">
+              <section class="tool-window drawer-panel" id="assetsWindow" data-window="assets">
+                <div class="drawer-panel-inner tool-window-scroll">
+                  <div id="assetList" class="asset-list"></div>
+                </div>
+              </section>
+
+              <section class="tool-window drawer-panel" id="mediaWindow" data-window="media">
+                <div class="drawer-panel-inner">
+                  <div class="inspector-section">
+                    <div class="inspector-section-title">Media Controls</div>
+                    <div class="timeline vertical">
+                      <div class="timeline-info" id="videoStatus">No video selected</div>
+                      <div class="compact-row">
+                        <button id="videoBackBtn" type="button">Frame -1</button>
+                        <button id="videoPlayBtn" class="primary" type="button">Play</button>
+                        <button id="videoPauseBtn" type="button">Pause</button>
+                        <button id="videoForwardBtn" type="button">Frame +1</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </section>
+      </div>
+    </div>
+  </div>
+
+  <nav class="map-mobile-dock" id="mapMobileDock" aria-label="Map controls">
+    <button type="button" data-map-mobile-action="select" title="Select">
+      <span class="map-mobile-dock-icon" aria-hidden="true">&#9678;</span>
+      <span>Select</span>
+    </button>
+    <button type="button" data-map-mobile-action="pan" title="Pan">
+      <span class="map-mobile-dock-icon" aria-hidden="true">&#10021;</span>
+      <span>Pan</span>
+    </button>
+    <button type="button" data-map-mobile-action="tools" title="Tools" aria-expanded="false">
+      <span class="map-mobile-dock-icon" aria-hidden="true">&#9881;</span>
+      <span>Tools</span>
+    </button>
+    <button type="button" data-map-mobile-action="inspect" title="Inspect selected object" aria-expanded="false">
+      <span class="map-mobile-dock-icon" aria-hidden="true">&#9432;</span>
+      <span>Inspect</span>
+    </button>
+    <button type="button" data-map-mobile-action="assets" title="Assets" aria-expanded="false">
+      <span class="map-mobile-dock-icon" aria-hidden="true">&#9638;</span>
+      <span>Assets</span>
+    </button>
+  </nav>
+
+  <div class="statusbar">
+    <div id="statusText">Booting TTRPG Map...</div>
+    <div class="statusbar-badges">
+      <div class="badge" id="roleBadge">Loading role</div>
+      <div class="badge" id="gmBadge">GM offline</div>
+    </div>
+    <div id="coordsText">X 0 Y 0</div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="cropperModal">
+  <div class="modal">
+    <div class="modal-head">
+      <strong id="cropperModalTitle">Token Builder</strong>
+      <button id="closeCropperBtn" type="button">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="crop-shell">
+        <canvas id="cropperCanvas" class="crop-canvas" width="560" height="560"></canvas>
+      </div>
+      <div class="panel">
+        <div class="panel-body">
+          <div class="field-full token-variant-toolbar">
+            <div class="field field-full">
+              <label for="cropperActiveVariantSelect">Active Variant</label>
+              <select id="cropperActiveVariantSelect"></select>
+            </div>
+            <div class="compact-row">
+              <button id="cropperAddVariantBtn" type="button">Add Variant</button>
+              <button id="cropperRemoveVariantBtn" type="button">Remove Variant</button>
+              <button id="cropperAddConditionVariantsBtn" type="button">Add Status Variants</button>
+              <button id="cropperRegenerateConditionVariantsBtn" type="button">Regenerate Status Variants</button>
+            </div>
+          </div>
+          <div class="field-grid token-variant-meta">
+            <div class="field">
+              <label for="cropperVariantNameInput">Variant Name</label>
+              <input type="text" id="cropperVariantNameInput" maxlength="48">
+            </div>
+            <div class="field field-full">
+              <label for="cropperVariantDefaultBtn">Default Variant</label>
+              <button id="cropperVariantDefaultBtn" type="button">Set Default</button>
+            </div>
+          </div>
+          <div class="field-full">
+            <label id="cropperLabelLabel" for="cropperLabelInput">Token Label</label>
+            <input type="text" id="cropperLabelInput" maxlength="80">
+          </div>
+          <div class="field-grid" id="cropperPlacementFields" hidden>
+            <div class="field">
+              <label for="cropperTokenKindSelect">Kind</label>
+              <select id="cropperTokenKindSelect">
+                <option value="standard">Token</option>
+                <option value="terrain">Terrain</option>
+              </select>
+            </div>
+            <div class="field" id="cropperAltitudeField">
+              <label for="cropperAltitudeInput">Altitude (m)</label>
+              <input type="number" id="cropperAltitudeInput" step="0.5" value="0">
+            </div>
+          </div>
+          <div class="compact-row token-source-actions">
+            <button id="cropperUseDefaultBtn" class="active" type="button">Letter Token</button>
+            <button id="cropperUploadImageBtn" type="button">Upload Image/Video</button>
+            <button id="cropperUseLinkedAssetBtn" type="button">Use Existing Asset</button>
+          </div>
+          <div class="field-full" id="cropperLinkedAssetGroup" hidden>
+            <div class="variant-link" id="cropperLinkedAssetMeta">No linked asset selected.</div>
+          </div>
+          <div id="cropperGeneratedControls" hidden>
+            <div class="field-grid">
+              <div class="field">
+                <label for="cropperLetterInput">Letter</label>
+                <input type="text" id="cropperLetterInput" maxlength="2">
+              </div>
+              <div class="field">
+                <label for="cropperFillColorInput">Color</label>
+                <input type="color" id="cropperFillColorInput" value="#2f7fd1">
+              </div>
+            </div>
+            <div class="field-full">
+              <div class="range-label">
+                <label for="cropperFillAlphaInput">Fill Opacity</label>
+                <span id="cropperFillAlphaValue" class="range-readout">100%</span>
+              </div>
+              <input type="range" id="cropperFillAlphaInput" min="0" max="1" step="0.01" value="1">
+            </div>
+            <div class="field-full">
+              <label>Quick Colors</label>
+              <div class="token-color-swatches">
+                <button class="token-color-swatch" type="button" data-token-color="#2f7fd1" style="--swatch:#2f7fd1" title="Azure"></button>
+                <button class="token-color-swatch" type="button" data-token-color="#d14f45" style="--swatch:#d14f45" title="Crimson"></button>
+                <button class="token-color-swatch" type="button" data-token-color="#208a64" style="--swatch:#208a64" title="Emerald"></button>
+                <button class="token-color-swatch" type="button" data-token-color="#875bd3" style="--swatch:#875bd3" title="Violet"></button>
+                <button class="token-color-swatch" type="button" data-token-color="#d08924" style="--swatch:#d08924" title="Amber"></button>
+                <button class="token-color-swatch" type="button" data-token-color="#17808a" style="--swatch:#17808a" title="Teal"></button>
+                <button class="token-color-swatch" type="button" data-token-color="#c0437c" style="--swatch:#c0437c" title="Rose"></button>
+                <button class="token-color-swatch" type="button" data-token-color="#667788" style="--swatch:#667788" title="Slate"></button>
+              </div>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <div class="range-label">
+                  <label for="cropperGlyphScaleInput">Letter Size</label>
+                  <span id="cropperGlyphScaleValue" class="range-readout">100%</span>
+                </div>
+                <input type="range" id="cropperGlyphScaleInput" min="0.8" max="1.35" step="0.01" value="1">
+              </div>
+              <div class="field">
+                <div class="range-label">
+                  <label for="cropperGlyphOutlineInput">Letter Thickness</label>
+                  <span id="cropperGlyphOutlineValue" class="range-readout">5%</span>
+                </div>
+                <input type="range" id="cropperGlyphOutlineInput" min="0" max="0.18" step="0.005" value="0.05">
+              </div>
+            </div>
+          </div>
+          <div id="cropperTokenEdgeControls">
+            <div class="field-grid">
+              <div class="field">
+                <label for="cropperRingColorInput">Edge Color</label>
+                <input type="color" id="cropperRingColorInput" value="#7fb3e3">
+              </div>
+              <div class="field">
+                <label for="cropperRingPatternSelect">Edge Pattern</label>
+                <select id="cropperRingPatternSelect">
+                  <option value="solid">Solid</option>
+                  <option value="dashed">Dashed</option>
+                  <option value="dotted">Dotted</option>
+                  <option value="double">Double</option>
+                </select>
+              </div>
+              <div class="field field-full">
+                <div class="range-label">
+                  <label for="cropperRingWidthInput">Edge Thickness</label>
+                  <span id="cropperRingWidthValue" class="range-readout">3.5%</span>
+                </div>
+                <input type="range" id="cropperRingWidthInput" min="0" max="0.14" step="0.001" value="0.035">
+              </div>
+            </div>
+          </div>
+          <div id="cropperImageControls">
+            <div class="field-full">
+              <label for="cropperZoomInput">Zoom</label>
+              <input type="range" id="cropperZoomInput" min="0.4" max="4" step="0.01" value="1">
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="cropperOffsetXInput">Offset X</label>
+                <input type="range" id="cropperOffsetXInput" min="-200" max="200" step="1" value="0">
+              </div>
+              <div class="field">
+                <label for="cropperOffsetYInput">Offset Y</label>
+                <input type="range" id="cropperOffsetYInput" min="-200" max="200" step="1" value="0">
+              </div>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="cropperTransparentColorInput">Transparent Color</label>
+                <input type="color" id="cropperTransparentColorInput" value="#ffffff">
+              </div>
+              <div class="field field-full">
+                <label for="cropperTransparencyToggleBtn">Transparency Key</label>
+                <button id="cropperTransparencyToggleBtn" type="button">Key Off</button>
+              </div>
+            </div>
+            <div class="field-full">
+              <div class="range-label">
+                <label for="cropperTransparentThresholdInput">Transparency Threshold</label>
+                <span id="cropperTransparentThresholdValue" class="range-readout">8%</span>
+              </div>
+              <input type="range" id="cropperTransparentThresholdInput" min="0" max="0.45" step="0.01" value="0.08">
+            </div>
+          </div>
+          <div class="field-full">
+            <label for="cropperShapeSelect">Shape</label>
+            <select id="cropperShapeSelect">
+              <option value="circle">Circle</option>
+              <option value="square">Square</option>
+              <option value="free">Free / Image Alpha</option>
+            </select>
+          </div>
+          <div class="field-full" id="cropperGridScaleGroup">
+            <div class="range-label">
+              <label for="cropperGridScaleInput">Grid Scale</label>
+              <span id="cropperGridScaleValue" class="range-readout">1x</span>
+            </div>
+            <input type="range" id="cropperGridScaleInput" min="0.25" max="24" step="0.25" value="1">
+          </div>
+          <div id="cropperFreeShapeControls" hidden>
+            <div class="field-grid">
+              <div class="field">
+                <div class="range-label">
+                  <label for="cropperGridWidthInput">Footprint Width</label>
+                  <span id="cropperGridWidthValue" class="range-readout">1x</span>
+                </div>
+                <input type="range" id="cropperGridWidthInput" min="0.25" max="24" step="0.25" value="1">
+              </div>
+              <div class="field">
+                <div class="range-label">
+                  <label for="cropperGridHeightInput">Footprint Height</label>
+                  <span id="cropperGridHeightValue" class="range-readout">1x</span>
+                </div>
+                <input type="range" id="cropperGridHeightInput" min="0.25" max="24" step="0.25" value="1">
+              </div>
+            </div>
+            <div class="field-full">
+              <label for="cropperImageFitSelect">Free Token Fit</label>
+              <select id="cropperImageFitSelect">
+                <option value="contain">Contain</option>
+                <option value="cover">Cover</option>
+                <option value="stretch">Stretch</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-full" id="cropperVariantSection">
+            <label>Token Layout</label>
+            <div class="mini-note">Shape and footprint are shared by all variants in this token.</div>
+          </div>
+          <div class="mini-note">Circle and square tokens use one shared grid scale. Free / Image Alpha tokens can key out one color, keep alpha, and use custom width and height in grid cells for both square and hex scenes.</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <div class="mini-note" id="cropperFootnote">New token -> adjust -> save token asset -> auto-place token</div>
+      <div class="compact-row">
+        <button id="cancelCropperBtn" type="button">Cancel</button>
+        <button id="saveCropperBtn" class="primary" type="button">Save Token</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="variantPickerModal">
+  <div class="modal modal-narrow">
+    <div class="modal-head">
+      <strong>Variant Picker</strong>
+      <button id="closeVariantPickerBtn" type="button">Close</button>
+    </div>
+    <div class="modal-body modal-body-single">
+      <div class="panel">
+        <div class="panel-body">
+          <div id="variantPickerList" class="variant-picker-list"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <div class="mini-note">Pick an existing token, image, or video asset to use as alternate token art.</div>
+      <div class="compact-row">
+        <button id="cancelVariantPickerBtn" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<input id="mapUploadInput" class="native-file-input" type="file" accept="image/*,.png,.jpg,.jpeg,.gif,.webp,.avif,.svg,.bmp">
+<input id="mediaUploadInput" class="native-file-input" type="file" accept="image/*,.png,.jpg,.jpeg,.gif,.webp,.avif,.svg,.bmp,video/*,.mp4,.webm,.ogv">
+<input id="tokenUploadInput" class="native-file-input" type="file" accept="image/*,.png,.jpg,.jpeg,.gif,.webp,.avif,.svg,.bmp,video/*,.mp4,.webm,.ogv">
+
+    <script src="/shared/operation-layer.js?v=c55a135111a6"></script>
+    <script src="coc-app-sdk.js?v=0.7.548"></script>
+    <script src="js/map-token-transfer.js?v=0.7.548"></script>
+<script src="js/map-confirmation.js?v=0.7.548"></script>
+    <script src="js/app.js?v=0.7.548"></script>
+</body>
+</html>

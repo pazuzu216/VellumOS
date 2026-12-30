@@ -1,0 +1,25 @@
+{
+  "name": "@tsim/entropy-agent",
+  "version": "0.2.4",
+  "private": true,
+  "main": "dist/packages/entropy-agent/src/index.js",
+  "types": "dist/packages/entropy-agent/src/index.d.ts",
+  "bin": {
+    "tsim-entropy-agent": "dist/packages/entropy-agent/src/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/packages/entropy-agent/src/index.js connect",
+    "lint": "eslint src --ext .ts",
+    "test": "echo \"(tests pending)\""
+  },
+  "dependencies": {
+    "@tsim/shared": "file:../shared",
+    "naudiodon": "^2.3.6",
+    "ws": "^8.21.0"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.18.1"
+  },
+  "license": "GPL-3.0-only"
+}

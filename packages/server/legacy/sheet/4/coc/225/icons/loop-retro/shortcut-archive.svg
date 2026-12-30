@@ -1,0 +1,13 @@
+<svg image-rendering="pixelated" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="bgArchiveShortcut" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd45c"/>
+      <stop offset="1" stop-color="#3152a4"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="21.5" height="21.5" rx="0" fill="url(#bgArchiveShortcut)" stroke="#17183f" stroke-opacity="0.5" stroke-width="1"/>
+  <rect x="5" y="6.5" width="13.5" height="12" rx="1.5" fill="#17183f" stroke="#ffd45c" stroke-width="0.5"/>
+  <rect x="5" y="6.5" width="13.5" height="2.5" fill="#3152a4"/>
+  <rect x="11" y="6.5" width="1.5" height="12" fill="#ffd45c" stroke="#ed7012" stroke-width="0.5"/>
+  <rect x="11.5" y="10" width="1" height="2.5" fill="#fff5d6"/>
+</svg>

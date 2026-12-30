@@ -1,0 +1,19 @@
+<svg image-rendering="pixelated" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ed7012"/>
+      <stop offset="1" stop-color="#17183f"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="21.5" height="21.5" rx="0" fill="url(#g)" stroke="#17183f" stroke-opacity="0.5" stroke-width="1"/>
+  <rect x="3" y="5" width="8" height="14" rx="1" fill="#17183f" stroke="#ed7012" stroke-width="0.5"/>
+  <rect x="13" y="5" width="8" height="14" rx="1" fill="#17183f" stroke="#ed7012" stroke-width="0.5"/>
+  <line x1="5" y1="8" x2="9" y2="8" stroke="#ffd45c" stroke-width="0.5"/>
+  <line x1="5" y1="10.5" x2="9" y2="10.5" stroke="#ffd45c" stroke-width="0.5"/>
+  <line x1="5" y1="13" x2="9" y2="13" stroke="#fff5d6" stroke-width="0.5"/>
+  <line x1="5" y1="15.5" x2="9" y2="15.5" stroke="#ffd45c" stroke-width="0.5"/>
+  <line x1="15" y1="8" x2="19" y2="8" stroke="#fff5d6" stroke-width="0.5"/>
+  <line x1="15" y1="10.5" x2="19" y2="10.5" stroke="#ffd45c" stroke-width="0.5"/>
+  <line x1="15" y1="13" x2="19" y2="13" stroke="#ffd45c" stroke-width="0.5"/>
+  <line x1="15" y1="15.5" x2="19" y2="15.5" stroke="#ffd45c" stroke-width="0.5"/>
+</svg>

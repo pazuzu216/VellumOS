@@ -1,0 +1,71 @@
+# VellumOS | Windows Preview
+
+Windows 10/11 x64 · Testpakke for lokal testing. Bruk en vanlig Windows-konto og en ny, kort mappesti. Pakk ut hele testpakken. La den indre ZIP-filen ligge urørt.
+
+Ved lengre spilløkter kan det oppstå forsinkelser og tidsavbrudd. Bruk testdata og ta privat sikkerhetskopi. Tilgang fra internett er ikke verifisert.
+
+## 1. Kontroller verktøyene
+
+Du trenger Git, Node.js 22 x64, npm 10.8.1, Python (helst 3.12), nett og Visual Studio 2022 Build Tools med Desktop development with C++, MSVC v143, MSBuild og Windows 10/11 SDK for x64. Åpne PowerShell i mappen med Install.cmd.
+
+    node -p "process.version + ' ' + process.arch"
+    npm.cmd --version
+    py -0p
+
+Install.cmd kontrollerer Node og npm før kildekoden pakkes ut. Ved feil vises funnet og påkrevd versjon. Start.cmd bruker samme kontroll.
+
+## 2. Velg lokale versjoner ved behov
+
+Har du feil Node-versjon? Pakk ut innholdet av Node.js 22 Windows x64 ZIP fra nodejs.org slik at tools\node\node.exe ligger i testmappen. Kjør første linje bare ved lokal Node. Kjør de to neste ved feil npm-versjon.
+
+    $env:Path = "$PWD\tools\node;$env:Path"
+    .\tools\node\npm.cmd install --prefix .\tools\npm --no-save --no-package-lock npm@10.8.1
+    .\tools\npm\node_modules\.bin\npm.cmd --version
+
+Ved systeminstallert Node 22 bruker du npm.cmd uten mappesti for installasjonskommandoen. Begge skriptene finner de lokale verktøyene automatisk. Ingen global npm-endring er nødvendig.
+
+Hvis py -0p viser flere versjoner, velg den installerte 3.12 i samme PowerShell-vindu som du starter installasjonen fra:
+
+    $env:NODE_GYP_FORCE_PYTHON = py -3.12 -c "import sys; print(sys.executable)"
+    & $env:NODE_GYP_FORCE_PYTHON --version
+    .\Install.cmd
+
+## 3. Installer én gang
+
+Ellers dobbeltklikker du Install.cmd. Kompilering under npm ci kan ta flere minutter uten utskrift. Vent på neste trinn eller en feilmelding. Velg 2 for General eller 1 for VTT, nettverksmodus (local som standard), valgfri watchdog, to ulike ledige porter og et nytt administratorpassord på minst 12 tegn. Passordet vises ikke mens du skriver.
+
+Vent på «Installation complete». Du trenger minst 3 GiB ledig før utpakking. Ved feil: rett årsaken og svar y for å prøve trinnet på nytt. Du kan også kjøre Install.cmd igjen og velge y for å fortsette i samme mappe. Ved endrede kilder, ufullstendig utpakking eller ukjent installasjon: bruk en ny mappe. Ikke installer over eksisterende data.
+
+# Start og test |
+
+## 4. Kontroller nettverket først
+
+Serveren kan lytte på flere nettverkskort, også virtuelle nettverkskort. En adresse med 127.0.0.1 viser hvordan du kobler til lokalt, ikke hvilke grensesnitt serveren lytter på. Les aktive nettverksprofiler i PowerShell:
+
+    Get-NetConnectionProfile | Select-Object InterfaceAlias, NetworkCategory
+    Get-NetFirewallProfile | Select-Object Name, Enabled
+
+Bruk bare et kjent testnett. Stopp ved ukjent tilkobling. Ikke endre profil eller brannmur, godta nye unntak eller åpne porter i ruteren. Bruk bare testdata.
+
+## 5. Vent på READY
+
+Dobbeltklikk Start.cmd og hold vinduet åpent. Adresser i loggen betyr ikke at begge portene er klare. Skriptet prøver på nytt ved tidlig tilkoblingsfeil. Vent på «READY (local) - both ports and deep health OK».
+
+Åpne Health-adressen. Status skal være «ok». Ved tidlig feil, vent noen sekunder og prøv igjen. Ved «NOT READY» etter tre minutter: les loggen, stopp med Ctrl+C og sjekk portene før nytt forsøk. Bytt eventuelt porter med Configure.cmd mens serveren er stoppet.
+
+## 6. Prøv valgt profil
+
+Åpne Administrator-adressen, logg inn som SL og opprett en testspiller med eget passord med store og små bokstaver og tall. Bruk en annen nettleserprofil til Player-adressen og logg inn som spilleren.
+
+General: Åpne File Manager. Velg This Device til venstre og Remote til høyre. Velg en liten testfil på enheten, behold fokus i venstre panel og klikk F5 Copy i appen. Last siden på nytt og åpne kopien fra Remote.
+
+VTT: Bruk en vanlig spiller i lobbyen. Skriv inn et spillnavn, velg General i spillmenyen og trykk Create. Spilleren blir GM for det spillet, uten å bli global administrator.
+
+## 7. Kontroller omstart
+
+Stopp testserveren med Ctrl+C. Kjør Start.cmd igjen, vent på READY og sjekk at filen eller spillet fortsatt er der. Rapporter Windows-versjon, nettleser, profil og siste fullførte trinn. Ikke del passord, logger, stier eller installasjonsmappen.
+
+
+Configure.cmd: Velg 1 for profil, 2 for nettverk og porter, 3 for Caddy, 4 for watchdog, 5 for kontroll, 6 for innstillinger eller 7 for å avslutte. Stopp serveren før endringer. Velg local for lokal tilgang. LAN krever valg av riktig nettverkskort. Navn på virtuelle kort er bare veiledende. Velg external for eksisterende Caddy. Tilgang fra internett er ikke testet.
+
+Se VellumOS/docs/windows-hosting.md for Caddy, watchdog og oppgradering. Ikke kjør Upgrade.cmd på en aktiv installasjon.

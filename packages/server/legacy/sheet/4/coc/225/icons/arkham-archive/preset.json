@@ -1,0 +1,12 @@
+{
+  "id": "arkham-archive",
+  "name": "Arkham Archive",
+  "description": "Ivory and brass pictograms on green archive plates.",
+  "iconPack": {
+    "basePath": "icons/arkham-archive",
+    "mapping": {
+      "app-ttrpg-map": "icons/arkham-archive/maps-app.svg",
+      "app-rules-calculator": "icons/arkham-archive/rules-app.svg"
+    }
+  }
+}

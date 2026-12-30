@@ -1,0 +1,72 @@
+name: VellumOS CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  guards:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.24.0'
+          package-manager-cache: false
+      - name: Leave release manifest updates to maintainers
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: git diff --exit-code --quiet $env:BASE_SHA HEAD -- vellumos-release.json
+      - name: Verify public snapshot
+        if: github.event_name != 'pull_request'
+        run: node scripts/check-public-readiness.cjs
+      - name: Public content and setup checks
+        run: node --test scripts/public-check.test.cjs scripts/vellumos-sw-navigation.test.cjs scripts/vellumos-install-check.test.cjs
+      - name: Optional app boundaries and isolated manifest references
+        run: node --test scripts/vellumos-release-manifests.test.cjs
+
+  windows-install:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.24.0'
+          package-manager-cache: false
+      - run: npm install --global npm@10.8.1
+      - run: node scripts/vellumos-install-check.cjs
+      - run: npm ci
+      - run: node --test scripts/setup-tsim-password.test.cjs
+      - run: npm audit --omit=dev
+      - run: npm audit --audit-level=high
+      - run: node node_modules/jest/bin/jest.js --config packages/tests/jest.config.cjs --runInBand --runTestsByPath packages/tests/src/vellumos_room_window_memory.test.ts packages/tests/src/release_log_privacy.test.ts
+      - run: node --test scripts/vellumos-dependency-security.test.cjs
+      - run: npm run vellumos:build
+      - run: npm run build
+      - name: Development dependency and test-runner regression controls
+        run: node --test scripts/vellumos-development-security.test.cjs
+      - name: Lint toolchain smoke without rewriting files
+        run: node node_modules/eslint/bin/eslint.js packages/tests/src/development_toolchain.test.ts packages/tests/src/vellumos_dialog_queue.test.ts
+      - name: Unchanged focused platform tests
+        run: node node_modules/jest/bin/jest.js --config packages/tests/jest.config.cjs --runInBand --runTestsByPath packages/tests/src/smoke.test.ts packages/tests/src/vellumos_dialog_queue.test.ts packages/tests/src/brotli_worker.test.ts packages/tests/src/audiobook_streaming.test.ts packages/tests/src/file_copy_api.test.ts
+      - name: Browser profile preservation regressions
+        run: node node_modules/jest/bin/jest.js --config packages/tests/jest.config.cjs --runInBand --runTestsByPath packages/tests/src/vellumos_browser_profile_preservation.test.ts
+      - run: npx playwright install chromium
+      - run: npm run test:release:ui

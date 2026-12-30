@@ -1,0 +1,21 @@
+<svg image-rendering="pixelated" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff5d6"/>
+      <stop offset="1" stop-color="#ffd45c"/>
+    </linearGradient>
+    <linearGradient id="banner" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd45c"/>
+      <stop offset="1" stop-color="#ed7012"/>
+    </linearGradient>
+  </defs>
+  <rect x="3.5" y="3" width="15" height="18" rx="2" fill="url(#paper)" stroke="#ed7012" stroke-width="0.5"/>
+  <rect x="3.5" y="3" width="15" height="4" rx="2" fill="url(#banner)"/>
+  <circle cx="9" cy="10" r="2" fill="#ffd45c" stroke="#ed7012" stroke-width="0.5"/>
+  <rect x="6.5" y="13" width="7.5" height="1.5" rx="1" fill="#ed7012"/>
+  <rect x="6.5" y="15.5" width="7.5" height="1" rx="0.5" fill="#ffd45c"/>
+  <rect x="6.5" y="17.5" width="6" height="1" rx="0.5" fill="#ffd45c"/>
+  <circle cx="18" cy="16.5" r="3" fill="#3152a4" stroke="#17183f" stroke-width="0.5"/>
+  <path d="M18 13.6l2.5 1.6-2.4 4-2.4-4z" fill="#ffd45c" opacity="1"/>
+  <circle cx="18" cy="16" r="0.5" fill="#17183f"/>
+</svg>

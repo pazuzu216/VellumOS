@@ -1,0 +1,5 @@
+﻿<svg image-rendering="pixelated" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <rect x="4" y="4" width="16" height="16" rx="2" fill="#00cca0"/>
+  <rect x="6" y="6" width="9" height="4" rx="1" fill="#14fdce"/>
+  <rect x="8" y="13" width="8" height="5" rx="1" fill="#063a21"/>
+</svg>

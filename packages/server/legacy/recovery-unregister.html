@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VellumOS Recovery</title>
+  <style>
+    body {
+      margin: 0;
+      font: 16px/1.5 Consolas, "Courier New", monospace;
+      background: #111;
+      color: #eee;
+      display: flex;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+    }
+    .card {
+      width: min(760px, calc(100vw - 32px));
+      padding: 24px;
+      border: 1px solid #444;
+      border-radius: 12px;
+      background: #1a1a1a;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 24px;
+    }
+    p {
+      margin: 0 0 12px;
+    }
+    pre {
+      margin: 16px 0;
+      padding: 12px;
+      background: #0b0b0b;
+      border: 1px solid #333;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 120px;
+    }
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    button, a {
+      appearance: none;
+      border: 1px solid #4a90e2;
+      background: #1f4f85;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      text-decoration: none;
+      cursor: pointer;
+      font: inherit;
+    }
+    button.secondary, a.secondary {
+      border-color: #666;
+      background: #2a2a2a;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>VellumOS Recovery</h1>
+    <p>This page runs outside the VellumOS service worker scope.</p>
+    <p>It unregisters service workers, clears caches, and removes known reload-loop guard keys without deleting user data.</p>
+    <pre id="log">Starting recovery...\n</pre>
+    <div class="actions">
+      <button id="runAgain" type="button">Run Recovery Again</button>
+      <a id="open225" href="/sheet/4/coc/225/index.html?recovered=1">Open VellumOS</a>
+      <a class="secondary" href="/sheet/4/coc/225/index.html?recovered=1&autoswreload=0">Open Without Auto Reload</a>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var KEYS_TO_REMOVE = [
+        'coc_boot_loop_guard_v1',
+        'coc_app_reload_state_v1',
+        'coc_app_reload_blocked_notice_v1',
+        'coc_roaming_system_etc_reload_guard',
+        'coc_roaming_home_reload_guard',
+        'coc_roaming_last_auto_reload_at',
+        'coc_room_pending_apply_id',
+        'coc_rooms_pending_apply_id',
+        'coc_pending_requested_room_id',
+        'swControllerReloadedAt'
+      ];
+
+      var logEl = document.getElementById('log');
+      function log(msg) {
+        if (!logEl) return;
+        logEl.textContent += String(msg || '') + '\n';
+      }
+
+      async function runRecovery() {
+        logEl.textContent = 'Starting recovery...\n';
+        try {
+          if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+            var regs = await navigator.serviceWorker.getRegistrations();
+            if (regs && regs.length) {
+              for (var i = 0; i < regs.length; i++) {
+                try {
+                  var scope = regs[i].scope || '(unknown scope)';
+                  var ok = await regs[i].unregister();
+                  log('SW unregister ' + scope + ': ' + ok);
+                } catch (swErr) {
+                  log('SW unregister failed: ' + (swErr && swErr.message ? swErr.message : swErr));
+                }
+              }
+            } else {
+              log('No service workers registered.');
+            }
+          } else {
+            log('Service workers not available in this browser.');
+          }
+
+          if (window.caches && caches.keys) {
+            var cacheKeys = await caches.keys();
+            if (cacheKeys.length) {
+              for (var j = 0; j < cacheKeys.length; j++) {
+                try {
+                  await caches.delete(cacheKeys[j]);
+                  log('Deleted cache: ' + cacheKeys[j]);
+                } catch (cacheErr) {
+                  log('Cache delete failed for ' + cacheKeys[j] + ': ' + (cacheErr && cacheErr.message ? cacheErr.message : cacheErr));
+                }
+              }
+            } else {
+              log('No caches to delete.');
+            }
+          } else {
+            log('Cache API not available.');
+          }
+
+          try {
+            for (var k = 0; k < KEYS_TO_REMOVE.length; k++) {
+              localStorage.removeItem(KEYS_TO_REMOVE[k]);
+            }
+            log('Removed reload/scope guard keys from localStorage.');
+          } catch (storageErr) {
+            log('LocalStorage cleanup failed: ' + (storageErr && storageErr.message ? storageErr.message : storageErr));
+          }
+
+          try {
+            sessionStorage.clear();
+            log('Cleared sessionStorage.');
+          } catch (sessionErr) {
+            log('sessionStorage clear failed: ' + (sessionErr && sessionErr.message ? sessionErr.message : sessionErr));
+          }
+
+          var target = '/sheet/4/coc/225/index.html?recovered=' + Date.now();
+          document.getElementById('open225').href = target;
+          log('Recovery finished.');
+          log('Next: open ' + target);
+        } catch (err) {
+          log('Recovery failed: ' + (err && err.message ? err.message : err));
+        }
+      }
+
+      document.getElementById('runAgain').addEventListener('click', function () {
+        runRecovery();
+      });
+
+      runRecovery();
+    })();
+  </script>
+</body>
+</html>

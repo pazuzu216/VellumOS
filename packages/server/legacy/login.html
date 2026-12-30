@@ -1,0 +1,660 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>TSim Server - Login</title>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #2c3e50;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .login-container {
+            background: #34495e;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            width: 350px;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #3498db;
+        }
+        .logo {
+            width: 48px;
+            height: 48px;
+            vertical-align: middle;
+            margin-right: 10px;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        .remember-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 8px 0 4px 0;
+            font-size: 14px;
+        }
+        .remember-row input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+            transform: scale(1.1);
+        }
+        .launch-choice {
+            margin: 16px 0 10px;
+        }
+        .launch-label {
+            margin-bottom: 8px;
+            color: #d6eaf8;
+            font-size: 13px;
+            font-weight: bold;
+        }
+        .launch-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .launch-option {
+            position: relative;
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 8px;
+            align-items: start;
+            min-height: 74px;
+            padding: 10px;
+            border: 1px solid #5d7186;
+            border-radius: 7px;
+            background: rgba(28, 43, 58, 0.72);
+            cursor: pointer;
+        }
+        .launch-option:hover {
+            border-color: #85c1e9;
+            background: rgba(41, 128, 185, 0.2);
+        }
+        .launch-option input[type="radio"] {
+            width: auto;
+            margin: 3px 0 0;
+        }
+        .launch-option span {
+            display: grid;
+            gap: 3px;
+            min-width: 0;
+        }
+        .launch-option strong {
+            color: #fff;
+            font-size: 15px;
+        }
+        .launch-option small {
+            color: #bdc3c7;
+            font-size: 11px;
+            line-height: 1.25;
+        }
+        .launch-option:has(input:checked) {
+            border-color: #3498db;
+            background: rgba(52, 152, 219, 0.24);
+            box-shadow: inset 0 0 0 1px rgba(52, 152, 219, 0.5);
+        }
+        .launch-default-row {
+            margin-top: 6px;
+            color: #d8e3ea;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 5px;
+            background: #3498db;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover { background: #2980b9; }
+        .switch-btn {
+            background: #95a5a6;
+            margin-top: 5px;
+        }
+        .switch-btn:hover { background: #7f8c8d; }
+        .secondary-btn {
+            background: #566573;
+            margin-top: 5px;
+        }
+        .secondary-btn:hover { background: #4a5968; }
+        .button-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .button-row button {
+            margin: 0;
+            width: 100%;
+        }
+        #message {
+            color: #e74c3c;
+            text-align: center;
+            margin-top: 10px;
+            min-height: 20px;
+        }
+        #message.info { color: #85c1e9; }
+        #message.success { color: #81c784; }
+        .form { display: none; }
+        .form.active { display: block; }
+        .info {
+            font-size: 12px;
+            color: #bdc3c7;
+            margin-top: 5px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h1><img src="/favicon.ico" alt="" class="logo">TSim Server</h1>
+
+        <!-- Login Form -->
+        <div id="loginForm" class="form active">
+            <input type="text" id="loginUsername" placeholder="Username" autocomplete="username">
+            <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password">
+            <div class="launch-choice" id="launchChoice" aria-label="Open after login">
+                <div class="launch-label">Open after login</div>
+                <div class="launch-options">
+                    <label class="launch-option">
+                        <input type="radio" name="launchTarget" value="vellumos" checked>
+                        <span>
+                            <strong>VellumOS</strong>
+                            <small>Go straight to the desktop and apps.</small>
+                        </span>
+                    </label>
+                    <label class="launch-option">
+                        <input type="radio" name="launchTarget" value="vtt">
+                        <span>
+                            <strong>VTT</strong>
+                            <small>Open the TSim lobby, games and terminal.</small>
+                        </span>
+                    </label>
+                </div>
+                <label class="remember-row launch-default-row">
+                    <input type="checkbox" id="rememberLaunchTarget" checked>
+                    <span>Use this as my default</span>
+                </label>
+            </div>
+            <label class="remember-row">
+                <input type="checkbox" id="rememberDevice" checked>
+                <span>Remember this device</span>
+            </label>
+            <button onclick="doLogin()">Log in</button>
+            <div class="button-row">
+                <button id="useRememberedBtn" class="secondary-btn" type="button" onclick="trySilentRefresh(true)" style="display:none">Use remembered device</button>
+                <button id="forgetDeviceBtn" class="secondary-btn" type="button" onclick="forgetRememberedDevice()">Forget device</button>
+            </div>
+        </div>
+
+        <div id="message"></div>
+    </div>
+
+    <script>
+        var loginParams = new URLSearchParams(window.location.search || '');
+        var suppressAutoRefresh = loginParams.get('loggedout') === '1';
+        var LAUNCH_TARGET_KEY = 'coc_login_launch_target';
+        var LAUNCH_TARGET_BY_USER_KEY = 'coc_login_launch_target_by_user_v1';
+        var LAUNCH_TARGET_MAP_COOKIE = 'coc_launch_target_map';
+        var runtimeDeploymentProfile = { id: 'vtt', defaultLaunchTarget: 'vellumos', features: { vtt: true } };
+        (function persistMdvcLaunchContext() {
+            try {
+                var keys = ['server', 'mdvcversion', 'clienthash', 'navn', 'room', 'room_manifest'];
+                var stored = {};
+                var hasValue = false;
+                for (var i = 0; i < keys.length; i++) {
+                    var value = String(loginParams.get(keys[i]) || '').trim();
+                    if (!value) continue;
+                    stored[keys[i]] = value;
+                    hasValue = true;
+                }
+                if (hasValue) {
+                    localStorage.setItem('coc_mdvc_launch_context', JSON.stringify(stored));
+                }
+            } catch (e) {}
+        })();
+
+        function readLaunchTargetValue(value) {
+            var raw = String(value || '').trim().toLowerCase();
+            if (raw === 'vellumos') return 'vellumos';
+            if (raw === 'vtt' || raw === 'lobby') return 'vtt';
+            return '';
+        }
+
+        function normalizeLaunchTarget(value) {
+            return readLaunchTargetValue(value) || 'vellumos';
+        }
+
+        function isGeneralDeploymentProfile() {
+            return runtimeDeploymentProfile &&
+                (runtimeDeploymentProfile.id === 'general' ||
+                    (runtimeDeploymentProfile.features && runtimeDeploymentProfile.features.vtt === false));
+        }
+
+        function applyRuntimeDeploymentProfile(profile) {
+            if (profile && typeof profile === 'object') {
+                runtimeDeploymentProfile = profile;
+            }
+            var launchChoice = document.getElementById('launchChoice');
+            if (isGeneralDeploymentProfile()) {
+                setSelectedLaunchTarget('vellumos');
+                if (launchChoice) launchChoice.style.display = 'none';
+            } else if (launchChoice) {
+                launchChoice.style.display = '';
+            }
+        }
+
+        function loadRuntimeDeploymentProfile() {
+            return fetch('/api/vellumos/runtime-profile', {
+                credentials: 'same-origin',
+                cache: 'no-store'
+            }).then(function(response) {
+                if (!response.ok) throw new Error('Profile request failed');
+                return response.json();
+            }).then(function(profile) {
+                applyRuntimeDeploymentProfile(profile);
+                return profile;
+            }).catch(function() {
+                applyRuntimeDeploymentProfile(runtimeDeploymentProfile);
+                return runtimeDeploymentProfile;
+            });
+        }
+
+        function normalizeLoginKey(value) {
+            return String(value || '').trim().toLowerCase();
+        }
+
+        function getSelectedLaunchTarget() {
+            if (isGeneralDeploymentProfile()) return 'vellumos';
+            var checked = document.querySelector('input[name="launchTarget"]:checked');
+            return normalizeLaunchTarget(checked ? checked.value : 'vellumos');
+        }
+
+        function setSelectedLaunchTarget(target) {
+            var normalized = normalizeLaunchTarget(target);
+            var input = document.querySelector('input[name="launchTarget"][value="' + normalized + '"]');
+            if (input) input.checked = true;
+        }
+
+        function loadLaunchTargetPreference() {
+            if (isGeneralDeploymentProfile()) {
+                setSelectedLaunchTarget('vellumos');
+                return;
+            }
+            var queryTarget = String(loginParams.get('launch') || '').trim();
+            var storedTarget = '';
+            try {
+                storedTarget = String(localStorage.getItem(LAUNCH_TARGET_KEY) || '').trim();
+            } catch (e) {}
+            if (!storedTarget) storedTarget = readLaunchTargetCookie();
+            if (queryTarget) {
+                setSelectedLaunchTarget(queryTarget);
+                return;
+            }
+            if (storedTarget) {
+                setSelectedLaunchTarget(storedTarget);
+                var remember = document.getElementById('rememberLaunchTarget');
+                if (remember) remember.checked = true;
+            }
+        }
+
+        function readStoredLaunchTargetMap() {
+            var result = {};
+            try {
+                var rawLocal = localStorage.getItem(LAUNCH_TARGET_BY_USER_KEY);
+                if (rawLocal) {
+                    var parsedLocal = JSON.parse(rawLocal);
+                    if (parsedLocal && typeof parsedLocal === 'object') {
+                        Object.keys(parsedLocal).forEach(function(key) {
+                            var userKey = normalizeLoginKey(key);
+                            var target = readLaunchTargetValue(parsedLocal[key]);
+                            if (userKey && target) result[userKey] = target;
+                        });
+                    }
+                }
+            } catch (e) {}
+            try {
+                var rawCookie = readCookieValue(LAUNCH_TARGET_MAP_COOKIE);
+                if (rawCookie) {
+                    var parsedCookie = JSON.parse(rawCookie);
+                    if (parsedCookie && typeof parsedCookie === 'object') {
+                        Object.keys(parsedCookie).forEach(function(key) {
+                            var userKey = normalizeLoginKey(key);
+                            var target = readLaunchTargetValue(parsedCookie[key]);
+                            if (userKey && target && !result[userKey]) result[userKey] = target;
+                        });
+                    }
+                }
+            } catch (e2) {}
+            return result;
+        }
+
+        function writeStoredLaunchTargetMap(map) {
+            var clean = {};
+            Object.keys(map || {}).forEach(function(key) {
+                var userKey = normalizeLoginKey(key);
+                var target = readLaunchTargetValue(map[key]);
+                if (userKey && target) clean[userKey] = target;
+            });
+            var encoded = JSON.stringify(clean);
+            try {
+                localStorage.setItem(LAUNCH_TARGET_BY_USER_KEY, encoded);
+            } catch (e) {}
+            var maxAge = 60 * 60 * 24 * 365;
+            document.cookie = LAUNCH_TARGET_MAP_COOKIE + '=' + encodeURIComponent(encoded) + '; Max-Age=' + maxAge + '; Path=/; SameSite=Lax';
+        }
+
+        function getLaunchTargetForUser(username) {
+            var userKey = normalizeLoginKey(username);
+            if (!userKey) return '';
+            var map = readStoredLaunchTargetMap();
+            return readLaunchTargetValue(map[userKey]);
+        }
+
+        function saveLaunchTargetPreferenceIfRequested(username, targetOverride) {
+            if (isGeneralDeploymentProfile()) return;
+            var remember = document.getElementById('rememberLaunchTarget');
+            if (!remember) return;
+            var selected = normalizeLaunchTarget(targetOverride || getSelectedLaunchTarget());
+            var userKey = normalizeLoginKey(username || (document.getElementById('loginUsername') || {}).value || '');
+            var map = readStoredLaunchTargetMap();
+            if (remember.checked) {
+                if (userKey) {
+                    map[userKey] = selected;
+                    writeStoredLaunchTargetMap(map);
+                }
+                try {
+                    localStorage.setItem(LAUNCH_TARGET_KEY, selected);
+                } catch (e) {}
+                writeLaunchTargetCookie(selected);
+            } else {
+                if (userKey && map[userKey]) {
+                    delete map[userKey];
+                    writeStoredLaunchTargetMap(map);
+                }
+                try {
+                    localStorage.removeItem(LAUNCH_TARGET_KEY);
+                } catch (e2) {}
+                clearLaunchTargetCookie();
+            }
+        }
+
+        function readCookieValue(name) {
+            try {
+                var prefix = String(name || '') + '=';
+                var parts = String(document.cookie || '').split(';');
+                for (var i = 0; i < parts.length; i++) {
+                    var pair = parts[i].trim();
+                    if (pair.indexOf(prefix) !== 0) continue;
+                    return decodeURIComponent(pair.substring(prefix.length));
+                }
+            } catch (e) {}
+            return '';
+        }
+
+        function readLaunchTargetCookie() {
+            return readLaunchTargetValue(readCookieValue('coc_launch_target'));
+        }
+
+        function writeLaunchTargetCookie(target) {
+            var normalized = normalizeLaunchTarget(target);
+            var maxAge = 60 * 60 * 24 * 365;
+            document.cookie = 'coc_launch_target=' + encodeURIComponent(normalized) + '; Max-Age=' + maxAge + '; Path=/; SameSite=Lax';
+        }
+
+        function clearLaunchTargetCookie() {
+            document.cookie = 'coc_launch_target=; Max-Age=0; Path=/; SameSite=Lax';
+        }
+
+        function readMdvcLaunchContext() {
+            var keys = ['server', 'mdvcversion', 'clienthash', 'navn', 'room', 'room_manifest'];
+            var stored = {};
+            var hasValue = false;
+            try {
+                for (var i = 0; i < keys.length; i++) {
+                    var currentValue = String(loginParams.get(keys[i]) || '').trim();
+                    if (!currentValue) continue;
+                    stored[keys[i]] = currentValue;
+                    hasValue = true;
+                }
+                if (hasValue) return stored;
+            } catch (e) {}
+            try {
+                var raw = localStorage.getItem('coc_mdvc_launch_context');
+                if (!raw) return null;
+                var parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== 'object') return null;
+                for (var j = 0; j < keys.length; j++) {
+                    var storedValue = String(parsed[keys[j]] || '').trim();
+                    if (!storedValue) continue;
+                    stored[keys[j]] = storedValue;
+                    hasValue = true;
+                }
+            } catch (e2) {}
+            return hasValue ? stored : null;
+        }
+
+        function appendMdvcContextToUrl(url) {
+            var ctx = readMdvcLaunchContext();
+            try {
+                var target = new URL(url, window.location.href);
+                if (!ctx) return target.toString();
+                var keys = ['server', 'mdvcversion', 'clienthash', 'navn', 'room', 'room_manifest'];
+                for (var i = 0; i < keys.length; i++) {
+                    if (!target.searchParams.has(keys[i]) && ctx[keys[i]]) {
+                        target.searchParams.set(keys[i], ctx[keys[i]]);
+                    }
+                }
+                return target.toString();
+            } catch (e) {
+                return url;
+            }
+        }
+
+        function setMessage(text, type) {
+            var el = document.getElementById('message');
+            el.className = type || '';
+            el.innerText = text || '';
+        }
+
+        function setBusy(isBusy, message, type) {
+            document.getElementById('loginUsername').disabled = !!isBusy;
+            document.getElementById('loginPassword').disabled = !!isBusy;
+            document.getElementById('rememberDevice').disabled = !!isBusy;
+            document.getElementById('rememberLaunchTarget').disabled = !!isBusy;
+            var launchInputs = document.querySelectorAll('input[name="launchTarget"]');
+            for (var j = 0; j < launchInputs.length; j++) {
+                launchInputs[j].disabled = !!isBusy || isGeneralDeploymentProfile();
+            }
+            var buttons = document.querySelectorAll('#loginForm button');
+            for (var i = 0; i < buttons.length; i++) {
+                buttons[i].disabled = !!isBusy;
+            }
+            if (message !== undefined) {
+                setMessage(message, type || 'info');
+            }
+        }
+
+        function redirectToLobby() {
+            if (isGeneralDeploymentProfile()) {
+                window.location.href = appendMdvcContextToUrl('/sheet/4/coc/225/?tsim_entry=login&deployment_profile=general');
+                return;
+            }
+            window.location.href = appendMdvcContextToUrl('/lobby?launch=vtt');
+        }
+
+        function parseSessionLoginUsername(text, fallbackUsername) {
+            var raw = String(text || '').trim();
+            if (raw.indexOf('|') >= 0) {
+                var parts = raw.split('|');
+                if (String(parts[0] || '').trim().toUpperCase() === 'OK') {
+                    return String(parts[4] || parts[1] || fallbackUsername || '').trim();
+                }
+            }
+            var upper = raw.toUpperCase();
+            if (upper === 'SL' || upper === 'GM' || upper === 'PLAYER' || upper === 'OK') {
+                return String(fallbackUsername || '').trim();
+            }
+            if (raw.indexOf(':') > 0) {
+                return String(raw.split(':')[0] || fallbackUsername || '').trim();
+            }
+            return String(fallbackUsername || '').trim();
+        }
+
+        function redirectAfterLogin(username, options) {
+            var opts = options || {};
+            var userTarget = getLaunchTargetForUser(username);
+            var target = isGeneralDeploymentProfile()
+                ? 'vellumos'
+                : (opts.savePreference ? getSelectedLaunchTarget() : (userTarget || getSelectedLaunchTarget()));
+            if (opts.savePreference || !userTarget) {
+                saveLaunchTargetPreferenceIfRequested(username, target);
+            } else {
+                writeStoredLaunchTargetMap(readStoredLaunchTargetMap());
+            }
+            if (target === 'vellumos') {
+                window.location.href = appendMdvcContextToUrl('/sheet/4/coc/225/?tsim_entry=login');
+                return;
+            }
+            redirectToLobby();
+        }
+
+        function doLogin() {
+            var username = document.getElementById('loginUsername').value.trim();
+            var password = document.getElementById('loginPassword').value;
+            var rememberDevice = !!document.getElementById('rememberDevice').checked;
+
+            if (!username || !password) {
+                setMessage('Fill in all fields');
+                return;
+            }
+
+            setBusy(true, 'Logging in...', 'info');
+            var req = new XMLHttpRequest();
+            req.open("POST", "/terning.html?kom=LOGIN&tid=" + Date.now(), true);
+            req.setRequestHeader("X-TSim-Request", "1");
+            req.setRequestHeader("Content-Type", "application/json");
+            req.onload = function() {
+                if (req.status === 200) {
+                    redirectAfterLogin(parseSessionLoginUsername(req.responseText, username), { savePreference: true });
+                } else {
+                    setBusy(false);
+                    setMessage(req.responseText || 'Login failed');
+                }
+            };
+            req.onerror = function() {
+                setBusy(false);
+                setMessage('Connection error');
+            };
+            req.send(JSON.stringify({
+                username: username,
+                password: password,
+                rememberDevice: rememberDevice
+            }));
+        }
+
+        function trySilentRefresh(userInitiated, retryCount) {
+            var initiated = !!userInitiated;
+            var retries = Number(retryCount || 0);
+            setBusy(true, initiated ? 'Trying remembered device...' : 'Checking remembered device...','info');
+            var req = new XMLHttpRequest();
+            req.open("POST", "/terning.html?kom=REFRESHSESSION&tid=" + Date.now(), true);
+            req.setRequestHeader("X-TSim-Request", "1");
+            req.setRequestHeader("Content-Type", "application/json");
+            req.onload = function() {
+                if (req.status === 200) {
+                    redirectAfterLogin(parseSessionLoginUsername(req.responseText, ''), { savePreference: false });
+                    return;
+                }
+                if ((req.status === 401 || req.status === 403) && retries < 1) {
+                    window.setTimeout(function() {
+                        trySilentRefresh(initiated, retries + 1);
+                    }, 500);
+                    return;
+                }
+                setBusy(false);
+                document.getElementById('useRememberedBtn').style.display = '';
+                if (initiated) {
+                    setMessage(req.responseText || 'No remembered device available');
+                } else if (suppressAutoRefresh) {
+                    setMessage('Logged out. The device is still remembered.', 'info');
+                } else if (loginParams.get('forgotdevice') === '1') {
+                    setMessage('Remembered device removed.', 'success');
+                } else {
+                    setMessage('');
+                }
+            };
+            req.onerror = function() {
+                setBusy(false);
+                document.getElementById('useRememberedBtn').style.display = '';
+                if (initiated) {
+                    setMessage('Connection error');
+                }
+            };
+            req.send('{}');
+        }
+        function forgetRememberedDevice() {
+            setBusy(true, 'Removing remembered device...', 'info');
+            var req = new XMLHttpRequest();
+            req.open("POST", "/terning.html?kom=FORGETDEVICE&tid=" + Date.now(), true);
+            req.setRequestHeader("X-TSim-Request", "1");
+            req.setRequestHeader("Content-Type", "application/json");
+            req.onload = function() {
+                setBusy(false);
+                setMessage(req.responseText || 'Remembered device removed', 'success');
+                document.getElementById('useRememberedBtn').style.display = 'none';
+                suppressAutoRefresh = true;
+            };
+            req.onerror = function() {
+                setBusy(false);
+                setMessage('Connection error');
+            };
+            req.send('{}');
+        }
+
+        // Handle Enter key
+        document.addEventListener('DOMContentLoaded', async function() {
+            await loadRuntimeDeploymentProfile();
+            loadLaunchTargetPreference();
+            document.getElementById('loginUsername').addEventListener('input', function(e) {
+                var target = getLaunchTargetForUser(e.target.value);
+                if (!target) return;
+                setSelectedLaunchTarget(target);
+                var remember = document.getElementById('rememberLaunchTarget');
+                if (remember) remember.checked = true;
+            });
+            document.getElementById('loginPassword').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') doLogin();
+            });
+            if (loginParams.get('forgotdevice') === '1') {
+                setMessage('Remembered device removed.', 'success');
+                suppressAutoRefresh = true;
+                document.getElementById('useRememberedBtn').style.display = 'none';
+                return;
+            }
+            if (suppressAutoRefresh) {
+                setMessage('Logged out. The device is still remembered.', 'info');
+                document.getElementById('useRememberedBtn').style.display = '';
+                return;
+            }
+            trySilentRefresh(false);
+        });
+    </script>
+</body>
+</html>

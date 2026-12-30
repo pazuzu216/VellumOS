@@ -1,0 +1,18 @@
+﻿<svg image-rendering="pixelated" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d8fff1"/>
+      <stop offset="1" stop-color="#14fdce"/>
+    </linearGradient>
+    <linearGradient id="pencil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14fdce"/>
+      <stop offset="1" stop-color="#00cca0"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="3" width="14" height="18" rx="2" fill="url(#paper)" stroke="#00cca0" stroke-width="0.5"/>
+  <rect x="4" y="3" width="14" height="4" rx="2" fill="#00cca0"/>
+  <rect x="7" y="9" width="8" height="1.5" rx="1" fill="#14fdce"/>
+  <rect x="7" y="12" width="7" height="1.5" rx="0.5" fill="#14fdce"/>
+  <path d="M13.5 9.5l6 6-2 2-6-6z" fill="url(#pencil)" stroke="#0c7b46" stroke-width="0.5"/>
+  <path d="M18.5 16.5l1.5 1.5-2.6 0.6z" fill="#0c7b46"/>
+</svg>

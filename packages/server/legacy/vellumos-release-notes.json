@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "releases": [
+    {
+      "component": "VellumOS",
+      "version": "2.25.43",
+      "date": "2026-11-29",
+      "build": "95b75ee0e6460011",
+      "notes": [
+        {
+          "id": "startup-routine-popups",
+          "category": "Fixed",
+          "text": "Routine room restoration and app startup messages no longer interrupt startup with technical pop-ups."
+        },
+        {
+          "id": "taskbar-active-window",
+          "category": "Fixed",
+          "text": "The taskbar highlights the front window instead of the first entry or a minimized window."
+        },
+        {
+          "id": "taskbar-click-minimize",
+          "category": "Changed",
+          "text": "Click the active app on the taskbar to minimize it. Clicking another app brings it forward or restores it."
+        },
+        {
+          "id": "taskbar-minimized-contrast",
+          "category": "Fixed",
+          "text": "Minimized apps are still marked on the taskbar, and their titles stay readable."
+        }
+      ]
+    },
+    {
+      "component": "VellumOS",
+      "version": "2.25.43",
+      "date": "2026-11-25",
+      "build": "ebb5b8d8211b3f70",
+      "notes": [
+        {
+          "id": "release-notes-titlebar-colors",
+          "category": "Fixed",
+          "text": "The minimize, maximize and close buttons in Release Notes use the same theme colors as other app windows."
+        }
+      ]
+    },
+    {
+      "component": "VellumOS",
+      "version": "2.25.43",
+      "date": "2026-11-25",
+      "build": "ae93062fbaf180dc",
+      "notes": [
+        {
+          "id": "release-notes-desktop-window",
+          "category": "Changed",
+          "text": "Release Notes opens in a standard desktop window. Move, resize or minimize it and keep using other apps without losing your selected component."
+        }
+      ]
+    },
+    {
+      "component": "VellumOS",
+      "version": "2.25.43",
+      "date": "2026-11-25",
+      "build": "9b80724acb7f9561",
+      "notes": [
+        {
+          "id": "desktop-release-notes",
+          "category": "Added",
+          "text": "Read system and app changes in Start > Help > Release Notes, including the last available copy when offline."
+        }
+      ]
+    },
+    {
+      "component": "TSim",
+      "version": "0.1.0",
+      "date": "2026-11-25",
+      "notes": [
+        {
+          "id": "general-roll-syntax-no-result",
+          "category": "Fixed",
+          "text": "Invalid free rolls, such as 2d6 3, no longer broadcast a misleading result. The next valid roll still works."
+        },
+        {
+          "id": "roll-pool-limit-no-partial-result",
+          "category": "Fixed",
+          "text": "Rolls that exceed the dice limit now return an error instead of publishing a partial result. Splitting a pool across several terms does not change its limit."
+        }
+      ]
+    },
+    {
+      "component": "VellumOS",
+      "version": "2.25.43",
+      "date": "2026-11-25",
+      "build": "79aab4d0b0a28ffc",
+      "notes": [
+        {
+          "id": "roll-history-literal-labels",
+          "category": "Fixed",
+          "text": "Dice history displays special characters in roll and skill names as text."
+        },
+        {
+          "id": "installed-apps-late-icon-refresh",
+          "category": "Fixed",
+          "text": "An icon refresh finishing late no longer makes a newly installed app disappear, brings back a removed app, or restores an older app version in the installed list."
+        }
+      ]
+    }
+  ]
+}

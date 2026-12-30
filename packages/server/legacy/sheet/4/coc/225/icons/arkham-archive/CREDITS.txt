@@ -1,0 +1,19 @@
+Arkham Archive icon pack
+
+Five source pictograms are from Game-icons.net under Creative Commons
+Attribution 3.0 Unported: https://creativecommons.org/licenses/by/3.0/
+
+handouts-inbox.svg: Envelope, Lorc
+https://game-icons.net/1x1/lorc/envelope.html
+house-rules.svg: Book cover, Lorc
+https://game-icons.net/1x1/lorc/book-cover.html
+initiative.svg: Pocket watch, Skoll
+https://game-icons.net/1x1/skoll/pocket-watch.html
+player-rolls.svg: Dice 10, Skoll
+https://game-icons.net/1x1/skoll/d10.html
+dice.svg: Rolling dice cup, Delapouite
+https://game-icons.net/1x1/delapouite/rolling-dice-cup.html
+
+Changes: recolored, scaled and placed on framed plates. Player Rolls pairs
+two rotated copies of Dice 10. The remaining 80 pictograms and plate design
+were drawn for this pack. No official game logos are included.

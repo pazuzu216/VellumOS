@@ -1,0 +1,133 @@
+name: VellumOS Extended tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      desktop:
+        description: Test General lifecycle, updates and VTT lobby
+        type: boolean
+        default: true
+      soak:
+        description: Also run three Maps checks and a 30-minute five-client session
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  desktop:
+    if: inputs.desktop
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.24.0'
+          package-manager-cache: false
+      - run: node scripts/vellumos-release.cjs verify --root=.
+      - run: npm install --global npm@10.8.1
+      - run: npm ci
+      - run: npm run vellumos:build
+      - run: npm run build
+      - run: npx playwright install chromium
+      - name: General lifecycle, throttled layout, updates and VTT lobby
+        shell: pwsh
+        run: |
+          foreach ($name in 'general1','general2','slow','updates','vtt') {
+            $env:VELLUMOS_CANDIDATE_CLIENT_CPU_RATE = if ($name -eq 'slow') { '4' } else { '1' }
+            [string[]]$mode = if ($name -eq 'vtt') { '--profile=vtt' } elseif ($name -eq 'updates') { '--profile=general','--checks=general-updates' } else { '--profile=general','--checks=general-lifecycle' }
+            $file = "$env:RUNNER_TEMP/$name.json"
+            node scripts/vellumos-candidate-smoke.cjs --root=. @mode "--report=$file" *> "$env:RUNNER_TEMP/$name.txt"
+            $code = $LASTEXITCODE
+            $r = Get-Content $file -Raw | ConvertFrom-Json
+            Write-Host "$name $($r.manifestSha256) $($r.status)"
+            $r.checkpoints | Select-Object name,status,durationMs | Format-Table
+            if ($code -ne 0 -or $r.status -ne 'passed') {
+              foreach ($step in $r.checkpoints) {
+                if ($step.status -eq 'failed') {
+                  [regex]::Matches($step.stack, 'vellumos-[a-z-]+\.cjs:\d+:\d+') | ForEach-Object { Write-Host $_.Value }
+                }
+              }
+              throw 'Desktop check failed'
+            }
+          }
+
+  soak:
+    if: inputs.soak
+    runs-on: windows-2022
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.24.0'
+          package-manager-cache: false
+      - run: node scripts/vellumos-release.cjs verify --root=.
+      - run: npm install --global npm@10.8.1
+      - run: npm ci
+      - run: npm run vellumos:build
+      - run: npm run build
+      - run: npx playwright install chromium
+      - name: Three independent Maps checks before sustained load
+        shell: pwsh
+        run: |
+          foreach ($n in 1..3) {
+            $file = "$env:RUNNER_TEMP/map-$n.json"
+            node scripts/vellumos-candidate-smoke.cjs --root=. --profile=vtt --checks=vtt-baseline "--report=$file" *> "$env:RUNNER_TEMP/map-$n.txt"
+            $code = $LASTEXITCODE
+            $r = Get-Content $file -Raw | ConvertFrom-Json
+            if ($code -ne 0 -or $r.status -ne 'passed' -or $r.observedClients -ne 5) {
+              foreach ($step in $r.checkpoints) {
+                if ($step.status -eq 'failed') {
+                  Write-Host $step.name
+                  [regex]::Matches($step.stack, 'vellumos-[a-z-]+\.cjs:\d+:\d+') | ForEach-Object { Write-Host $_.Value }
+                }
+              }
+              throw 'Five-client prerequisite failed'
+            }
+            Write-Host "Maps $n passed: $($r.manifestSha256)"
+          }
+      - name: Isolated five-client measurement
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'measurement'
+          New-Item -ItemType Directory -Path $dir
+          $monitor = Start-Job -ArgumentList $dir -ScriptBlock {
+            param($dir)
+            while ($true) {
+              Get-CimInstance Win32_PerfFormattedData_PerfProc_Process -Filter "Name LIKE 'node%'" |
+                Select-Object @{n='time';e={[DateTime]::UtcNow.ToString('o')}},IDProcess,PercentProcessorTime,WorkingSetPrivate,IOReadBytesPersec,IOWriteBytesPersec |
+                Export-Csv (Join-Path $dir 'resources.csv') -Append -NoTypeInformation
+              Start-Sleep -Seconds 2
+            }
+          }
+          try {
+            node scripts/vellumos-candidate-smoke.cjs --root=. --profile=vtt --checks=vtt-soak "--report=$env:RUNNER_TEMP/soak.json" *> "$env:RUNNER_TEMP/private.txt"
+            $code = $LASTEXITCODE
+            $r = Get-Content "$env:RUNNER_TEMP/soak.json" -Raw | ConvertFrom-Json
+            foreach ($step in $r.checkpoints) {
+              if ($step.status -eq 'failed') {
+                [regex]::Matches($step.stack, 'vellumos-[a-z-]+\.cjs:\d+:\d+') | ForEach-Object { Write-Host $_.Value }
+              }
+            }
+            $r | Select-Object status,manifestSha256,observedClients,soak,@{n='steps';e={$_.checkpoints | Select-Object name,status,durationMs}} |
+              ConvertTo-Json -Depth 10 | Set-Content (Join-Path $dir 'results.json')
+            $r.checkpoints | Select-Object name,status,durationMs
+            if ($code -ne 0 -or $r.status -ne 'passed' -or $r.soak.duration -lt 1800000) { throw 'Incomplete soak' }
+          } finally { Stop-Job $monitor }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: measurements
+          path: ${{ runner.temp }}/measurement
+          retention-days: 3

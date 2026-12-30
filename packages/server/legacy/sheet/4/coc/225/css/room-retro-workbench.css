@@ -1,0 +1,297 @@
+/* Room-scoped 1980s workstation chrome. Activated by room.theme.shared.chromeStyle. */
+body[data-room-chrome-style="retro-workbench"] {
+    --retro-ink: #17183f;
+    --retro-blue: #3152a4;
+    --retro-blue-light: #7189cc;
+    --retro-paper: #f3eed7;
+    --retro-panel: #d5d2bf;
+    --retro-panel-dark: #858a9a;
+    --retro-orange: #ed7012;
+    --retro-yellow: #ffd45c;
+    --retro-white: #fffdf0;
+    font-family: "VT323", "Lucida Console", monospace !important;
+    font-size: 19px;
+}
+
+body[data-room-chrome-style="retro-workbench"] .menu-bar {
+    min-height: 42px;
+    padding: 3px 5px;
+    background: var(--retro-panel) !important;
+    border: 0 !important;
+    border-top: 3px solid var(--retro-white) !important;
+    border-bottom: 3px solid var(--retro-ink) !important;
+    box-shadow: inset 2px 2px 0 var(--retro-paper), inset -2px -2px 0 var(--retro-panel-dark) !important;
+}
+
+body[data-room-chrome-style="retro-workbench"] .start-button,
+body[data-room-chrome-style="retro-workbench"] .menu-button,
+body[data-room-chrome-style="retro-workbench"] .toolbar-icon-btn {
+    border: 2px solid var(--retro-ink) !important;
+    border-radius: 0 !important;
+    background: var(--retro-panel) !important;
+    color: var(--retro-ink) !important;
+    box-shadow: inset 2px 2px 0 var(--retro-white), inset -2px -2px 0 var(--retro-panel-dark) !important;
+}
+
+body[data-room-chrome-style="retro-workbench"] .start-button {
+    min-width: 90px;
+    background: var(--retro-orange) !important;
+    color: var(--retro-white) !important;
+    text-shadow: 2px 2px 0 var(--retro-ink);
+}
+
+body[data-room-chrome-style="retro-workbench"] .start-button:hover,
+body[data-room-chrome-style="retro-workbench"] .menu-button:hover,
+body[data-room-chrome-style="retro-workbench"] .toolbar-icon-btn:hover {
+    background: var(--retro-yellow) !important;
+    color: var(--retro-ink) !important;
+    text-shadow: none;
+}
+
+body[data-room-chrome-style="retro-workbench"] .start-button:active,
+body[data-room-chrome-style="retro-workbench"] .menu-button:active,
+body[data-room-chrome-style="retro-workbench"] .toolbar-icon-btn:active {
+    box-shadow: inset 2px 2px 0 var(--retro-panel-dark), inset -2px -2px 0 var(--retro-white) !important;
+    transform: translate(1px, 1px);
+}
+
+body[data-room-chrome-style="retro-workbench"] .start-dropdown,
+body[data-room-chrome-style="retro-workbench"] .start-dropdown .menu-submenu,
+body[data-room-chrome-style="retro-workbench"] .desktop-icon-context-menu,
+body[data-room-chrome-style="retro-workbench"] .menu-context-menu,
+body[data-room-chrome-style="retro-workbench"] .taskbar-context-menu {
+    padding: 3px !important;
+    background: var(--retro-panel) !important;
+    color: var(--retro-ink) !important;
+    border: 3px solid var(--retro-ink) !important;
+    border-radius: 0 !important;
+    box-shadow: 5px 5px 0 rgba(23, 24, 63, 0.7), inset 2px 2px 0 var(--retro-white) !important;
+}
+
+body[data-room-chrome-style="retro-workbench"] .menu-option,
+body[data-room-chrome-style="retro-workbench"] .desktop-icon-context-menu-item,
+body[data-room-chrome-style="retro-workbench"] .menu-context-menu-item,
+body[data-room-chrome-style="retro-workbench"] .taskbar-menu-item {
+    min-height: 30px;
+    padding: 4px 10px !important;
+    color: var(--retro-ink) !important;
+    border-radius: 0 !important;
+    font-size: 18px !important;
+}
+
+body[data-room-chrome-style="retro-workbench"] .menu-option:hover,
+body[data-room-chrome-style="retro-workbench"] .desktop-icon-context-menu-item:hover,
+body[data-room-chrome-style="retro-workbench"] .menu-context-menu-item:hover,
+body[data-room-chrome-style="retro-workbench"] .taskbar-menu-item:hover {
+    background: var(--retro-orange) !important;
+    color: var(--retro-white) !important;
+}
+
+body[data-room-chrome-style="retro-workbench"] .app-host-panel,
+body[data-room-chrome-style="retro-workbench"] .sheet-container,
+body[data-room-chrome-style="retro-workbench"] .chat-panel,
+body[data-room-chrome-style="retro-workbench"] .calculator-panel,
+body[data-room-chrome-style="retro-workbench"] .notepad-panel,
+body[data-room-chrome-style="retro-workbench"] .paint-panel,
+body[data-room-chrome-style="retro-workbench"] .web-browser-panel,
+body[data-room-chrome-style="retro-workbench"] .pdf-reader-panel,
+body[data-room-chrome-style="retro-workbench"] .media-player-panel,
+body[data-room-chrome-style="retro-workbench"] .panel-container,
+body[data-room-chrome-style="retro-workbench"] .fm-panel,
+body[data-room-chrome-style="retro-workbench"] [class*="-panel"].open {
+    background: var(--retro-panel) !important;
+    border: 3px solid var(--retro-ink) !important;
+    border-radius: 0 !important;
+    outline: 2px solid var(--retro-white);
+    outline-offset: -5px;
+    box-shadow: 7px 7px 0 rgba(23, 24, 63, 0.72) !important;
+}
+
+body[data-room-chrome-style="retro-workbench"] .sheet-header,
+body[data-room-chrome-style="retro-workbench"] .keeper-panel-header,
+body[data-room-chrome-style="retro-workbench"] .combat-panel-header,
+body[data-room-chrome-style="retro-workbench"] .raw-command-header,
+body[data-room-chrome-style="retro-workbench"] .chat-header,
+body[data-room-chrome-style="retro-workbench"] .calculator-header,
+body[data-room-chrome-style="retro-workbench"] .taskbar-settings-header,
+body[data-room-chrome-style="retro-workbench"] .window-top-settings-header,
+body[data-room-chrome-style="retro-workbench"] .mouse-pointer-settings-header,
+body[data-room-chrome-style="retro-workbench"] .theme-settings-header,
+body[data-room-chrome-style="retro-workbench"] .font-settings-header,
+body[data-room-chrome-style="retro-workbench"] .color-settings-header,
+body[data-room-chrome-style="retro-workbench"] .wallpaper-settings-header,
+body[data-room-chrome-style="retro-workbench"] .screensaver-settings-header,
+body[data-room-chrome-style="retro-workbench"] .backup-settings-header,
+body[data-room-chrome-style="retro-workbench"] .documents-header,
+body[data-room-chrome-style="retro-workbench"] .media-player-header,
+body[data-room-chrome-style="retro-workbench"] .wizard-header,
+body[data-room-chrome-style="retro-workbench"] .notepad-header,
+body[data-room-chrome-style="retro-workbench"] .paint-header,
+body[data-room-chrome-style="retro-workbench"] .panel-header,
+body[data-room-chrome-style="retro-workbench"] .fm-header,
+body[data-room-chrome-style="retro-workbench"] .online-users-header,
+body[data-room-chrome-style="retro-workbench"] .app-host-header,
+body[data-room-chrome-style="retro-workbench"] .am-header {
+    min-height: 34px !important;
+    padding: 3px 5px !important;
+    background: repeating-linear-gradient(0deg, var(--retro-blue) 0 3px, var(--retro-blue-light) 3px 5px) !important;
+    color: var(--retro-white) !important;
+    border: 0 !important;
+    border-bottom: 3px solid var(--retro-ink) !important;
+    border-radius: 0 !important;
+    text-shadow: 2px 2px 0 var(--retro-ink);
+}
+
+body[data-room-chrome-style="retro-workbench"] [class*="-header"] h2,
+body[data-room-chrome-style="retro-workbench"] [class*="-header"] h3 {
+    width: fit-content;
+    margin: 0 6px !important;
+    padding: 0 7px;
+    background: var(--retro-blue);
+    color: var(--retro-white) !important;
+    font-family: "VT323", "Lucida Console", monospace !important;
+    font-size: 21px !important;
+    font-weight: 400 !important;
+    letter-spacing: 0 !important;
+    line-height: 1.15;
+}
+
+body[data-room-chrome-style="retro-workbench"] .panel-controls {
+    gap: 4px !important;
+}
+
+body[data-room-chrome-style="retro-workbench"] .panel-controls button {
+    width: 25px !important;
+    min-width: 25px !important;
+    height: 25px !important;
+    padding: 0 !important;
+    background: var(--retro-panel) !important;
+    color: var(--retro-ink) !important;
+    border: 2px solid var(--retro-ink) !important;
+    border-radius: 0 !important;
+    box-shadow: inset 2px 2px 0 var(--retro-white), inset -2px -2px 0 var(--retro-panel-dark) !important;
+    text-shadow: none;
+}
+
+body[data-room-chrome-style="retro-workbench"] .panel-controls button:hover {
+    background: var(--retro-yellow) !important;
+}
+
+body[data-room-chrome-style="retro-workbench"] .panel-controls .btn-close:hover {
+    background: var(--retro-orange) !important;
+    color: var(--retro-white) !important;
+}
+
+body[data-room-chrome-style="retro-workbench"] .panel-controls button:active {
+    box-shadow: inset 2px 2px 0 var(--retro-panel-dark), inset -2px -2px 0 var(--retro-white) !important;
+}
+
+body[data-room-chrome-style="retro-workbench"] .taskbar-wrapper,
+body[data-room-chrome-style="retro-workbench"] #taskbarWrapper {
+    min-height: 38px;
+    background: var(--retro-panel) !important;
+    border-top: 3px solid var(--retro-white);
+    box-shadow: inset 0 3px 0 var(--retro-panel-dark);
+}
+
+body[data-room-chrome-style="retro-workbench"] .taskbar {
+    gap: 5px;
+    padding: 3px 5px;
+}
+
+body[data-room-chrome-style="retro-workbench"] .taskbar-entry,
+body[data-room-chrome-style="retro-workbench"] .taskbar-nav-btn {
+    background: var(--retro-panel) !important;
+    color: var(--retro-ink) !important;
+    border: 2px solid var(--retro-ink) !important;
+    border-radius: 0 !important;
+    box-shadow: inset 2px 2px 0 var(--retro-white), inset -2px -2px 0 var(--retro-panel-dark) !important;
+    font-size: 17px !important;
+}
+
+body[data-room-chrome-style="retro-workbench"] .taskbar-entry.active {
+    background: var(--retro-yellow) !important;
+    box-shadow: inset 2px 2px 0 var(--retro-panel-dark), inset -2px -2px 0 var(--retro-white) !important;
+}
+
+body[data-room-chrome-style="retro-workbench"] .taskbar-entry.minimized {
+    border-style: dashed !important;
+}
+
+body[data-room-chrome-style="retro-workbench"] .taskbar-entry-title {
+    color: inherit !important;
+}
+
+body[data-room-chrome-style="retro-workbench"] .desktop-icon {
+    border: 1px solid transparent;
+    border-radius: 0 !important;
+    transition: none;
+}
+
+body[data-room-chrome-style="retro-workbench"] .desktop-icon:hover,
+body[data-room-chrome-style="retro-workbench"] .desktop-icon.selected {
+    background: var(--retro-orange) !important;
+    border-color: var(--retro-yellow);
+    outline: 1px dotted var(--retro-ink);
+}
+
+body[data-room-chrome-style="retro-workbench"] .desktop-icon-image img,
+body[data-room-chrome-style="retro-workbench"] .menu-icon,
+body[data-room-chrome-style="retro-workbench"] .panel-title-icon,
+body[data-room-chrome-style="retro-workbench"] .taskbar-icon,
+body[data-room-chrome-style="retro-workbench"] .start-icon {
+    image-rendering: pixelated;
+    filter: drop-shadow(2px 2px 0 rgba(23, 24, 63, 0.65));
+}
+
+body[data-room-chrome-style="retro-workbench"] .desktop-icon-label {
+    padding: 1px 4px;
+    background: var(--retro-blue);
+    color: var(--retro-white) !important;
+    font-size: 17px !important;
+    line-height: 1;
+}
+
+body[data-room-chrome-style="retro-workbench"] button,
+body[data-room-chrome-style="retro-workbench"] select,
+body[data-room-chrome-style="retro-workbench"] input,
+body[data-room-chrome-style="retro-workbench"] textarea {
+    border-radius: 0 !important;
+}
+
+body[data-room-chrome-style="retro-workbench"] ::-webkit-scrollbar {
+    width: 16px;
+    height: 16px;
+}
+
+body[data-room-chrome-style="retro-workbench"] ::-webkit-scrollbar-track {
+    background: repeating-linear-gradient(45deg, var(--retro-panel), var(--retro-panel) 2px, var(--retro-paper) 2px, var(--retro-paper) 4px);
+    border: 2px solid var(--retro-ink);
+}
+
+body[data-room-chrome-style="retro-workbench"] ::-webkit-scrollbar-thumb {
+    background: var(--retro-orange);
+    border: 2px solid var(--retro-ink);
+    border-radius: 0;
+    box-shadow: inset 2px 2px 0 var(--retro-yellow);
+}
+
+body[data-room-chrome-style="retro-workbench"] #splash-screen {
+    background: var(--retro-blue) !important;
+    image-rendering: pixelated;
+}
+
+@media (max-width: 720px) {
+    body[data-room-chrome-style="retro-workbench"] {
+        font-size: 17px;
+    }
+
+    body[data-room-chrome-style="retro-workbench"] [class*="-header"] h2,
+    body[data-room-chrome-style="retro-workbench"] [class*="-header"] h3 {
+        max-width: calc(100% - 100px);
+        overflow: hidden;
+        font-size: 18px !important;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}

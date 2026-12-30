@@ -1,0 +1,8 @@
+<svg image-rendering="pixelated" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff5d6"/><stop offset="1" stop-color="#ed7012"/></linearGradient></defs>
+  <rect x="5" y="3.5" width="14" height="17" rx="2" fill="url(#g)" stroke="#3152a4" stroke-width="0.5"/>
+  <rect x="8" y="7" width="8" height="1" rx="0.5" fill="#3152a4"/>
+  <rect x="8" y="10" width="6.5" height="1" rx="0.5" fill="#3152a4"/>
+  <circle cx="16.5" cy="16.5" r="3" fill="#ed7012" stroke="#3152a4" stroke-width="0.5"/>
+  <path d="M16.5 14.8v3.4M15 16.5h3.5" stroke="#fff5d6" stroke-width="1" stroke-linecap="square"/>
+</svg>

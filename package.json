@@ -1,0 +1,70 @@
+{
+  "name": "tsim-node-port",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "npm@10.8.1",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace @tsim/shared --workspace @tsim/entropy-agent --workspace @tsim/server",
+    "setup:tsim": "node scripts/setup-tsim.cjs",
+    "chat:pq-build": "esbuild scripts/chat-pq-worker.mjs --bundle --minify --outfile=packages/server/legacy/sheet/4/coc/225/js/modules/chat-pq-worker.js",
+    "vellumos:build": "npm run chat:pq-build && node scripts/generate-vellumos-build.cjs",
+    "vellumos:check": "node scripts/generate-vellumos-build.cjs --check",
+    "test": "npm run test --workspace @tsim/tests",
+    "public:check": "node scripts/check-public-readiness.cjs",
+    "release:verify": "node scripts/vellumos-release.cjs verify",
+    "test:release": "node --test scripts/setup-tsim-password.test.cjs scripts/vellumos-sw-navigation.test.cjs scripts/vellumos-candidate-tools.test.cjs scripts/vellumos-candidate-vtt.test.cjs scripts/vellumos-baseline-vtt.test.cjs scripts/vellumos-release-manifests.test.cjs scripts/public-check.test.cjs",
+    "test:release:ui": "node --test scripts/vellumos-legacy-tooltip.browser.test.cjs",
+    "test:release:boot": "node scripts/vellumos-candidate-smoke.cjs",
+    "serve:dual": "npm run serve --workspace @tsim/server"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.12",
+    "@types/node": "^22.8.1",
+    "@typescript-eslint/eslint-plugin": "^8.7.0",
+    "@typescript-eslint/parser": "^8.7.0",
+    "esbuild": "^0.27.2",
+    "eslint": "^10.0.2",
+    "jest": "^29.7.0",
+    "jest-jasmine2": "29.7.0",
+    "jsdom": "^20.0.3",
+    "node-notifier": "10.0.1",
+    "playwright": "^1.58.2",
+    "ts-node-dev": "^2.0.0",
+    "tsconfig-paths": "^4.2.0",
+    "typescript": "^5.6.2"
+  },
+  "dependencies": {
+    "@hpke/core": "1.10.1",
+    "@hpke/hybridkem-x-wing": "0.7.1",
+    "@noble/post-quantum": "0.8.1",
+    "@rabbit-company/x-wing": "1.0.0",
+    "brotli-wasm": "^3.0.1",
+    "lz-string": "^1.5.0",
+    "mathjs": "^11.11.1",
+    "monaco-editor": "^0.55.1",
+    "naudiodon": "^2.3.6"
+  },
+  "overrides": {
+    "cross-spawn@^7": "7.1.1",
+    "semver@^7": "7.8.6",
+    "semver@^6": "6.3.2",
+    "minimatch@^10": "11.0.10",
+    "jsdom": {
+      "parse5": "8.1.1"
+    },
+    "body-parser": "1.20.9",
+    "dompurify": "3.5.2",
+    "path-to-regexp": "0.1.13",
+    "proxy-addr": "2.0.8",
+    "qs": "6.16.2",
+    "node-notifier": {
+      ".": "10.0.1",
+      "uuid": "11.1.1"
+    },
+    "brace-expansion@^1.0.0": "1.1.21"
+  },
+  "license": "GPL-3.0-only"
+}
