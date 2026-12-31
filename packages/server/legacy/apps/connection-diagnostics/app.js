@@ -303,7 +303,7 @@
     try {
       state.userInfo = await Host.getUserInfo();
       els.gmReportsBtn.hidden = !(state.userInfo && (state.userInfo.isGM || state.userInfo.isSL));
-      els.exportReproBtn.hidden = !isGmUser();
+      els.exportReproBtn.hidden = !canExportServerLog();
       els.openReproBtn.hidden = !isGmUser();
     } catch (_) {
       state.userInfo = null;
@@ -3039,8 +3039,12 @@
     return 'tsim-hendelseslogg-' + timestamp + '.json';
   }
 
+  function canExportServerLog() {
+    return !!(state.userInfo && state.userInfo.loginUsername === 'SL' && state.userInfo.isSL);
+  }
+
   async function exportReproducibleEvents() {
-    if (!isGmUser() || state.exportingRepro) return;
+    if (!canExportServerLog() || state.exportingRepro) return;
     state.exportingRepro = true;
     render();
     try {

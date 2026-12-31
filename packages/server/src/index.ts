@@ -1222,22 +1222,19 @@ function attachWebSocketDebugRoute(
   journeyAudit?: JourneyAuditService,
 ) {
   const requireDebugAdmin = (req: any, res: any): boolean => {
-    const username = String(req.session?.username || "");
-    const displayName = String(req.session?.displayName || "");
-    const isAdmin = !!req.session?.isGM || isSlUsername(username) || isSlUsername(displayName);
     if (!req.session?.isPlayer && !req.session?.isGM) {
       res.status(401).json({ error: "Login required" });
       return false;
     }
-    if (!isAdmin) {
-      res.status(403).json({ error: "SL/admin required" });
+    // GM accounts and game keepers do not own server-wide diagnostics.
+    if (req.playerListener || req.session.username !== "SL" || !isSlUsername("SL")) {
+      res.status(403).json({ error: "SL required" });
       return false;
     }
     return true;
   };
 
   app.get("/api/debug/ws-state", async (req: any, res: any) => {
-    // Shared guard returns "SL/admin required" for authenticated non-admin users.
     if (!requireDebugAdmin(req, res)) return;
     try {
       const debugState = debugStateProvider ? debugStateProvider() : { websocketAvailable: false };
@@ -1431,7 +1428,6 @@ function attachWebSocketDebugRoute(
   });
 
   app.get("/api/debug/connection-report/:id", async (req: any, res: any) => {
-    // Shared guard returns "SL/admin required" for authenticated non-admin users.
     if (!requireDebugAdmin(req, res)) return;
     try {
       const report = diagnosticReportProvider

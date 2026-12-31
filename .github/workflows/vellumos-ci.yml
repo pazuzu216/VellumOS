@@ -60,6 +60,7 @@ jobs:
       - run: node --test scripts/vellumos-dependency-security.test.cjs
       - run: npm run vellumos:build
       - run: npm run build
+      - run: node --test scripts/diagnostic-roles.test.cjs
       - name: Development dependency and test-runner regression controls
         run: node --test scripts/vellumos-development-security.test.cjs
       - name: Lint toolchain smoke without rewriting files
