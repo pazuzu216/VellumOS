@@ -15,7 +15,7 @@ py -3 --version
 
 ## Install once
 
-1. From the [Windows Preview release](https://github.com/pazuzu216/VellumOS/releases/tag/v0.1.0-preview.2), download **VellumOS-Windows-Preview.zip**, not the automatic source archive. Compare its PowerShell `Get-FileHash` result with SHA256SUMS.txt before opening it.
+1. From the [Windows Preview release](https://github.com/pazuzu216/VellumOS/releases/tag/v0.1.0-preview.3), download **VellumOS-Windows-Preview.zip**, not the automatic source archive. Compare its PowerShell `Get-FileHash` result with SHA256SUMS.txt before opening it.
 2. Extract the kit into a new folder. Leave the inner source ZIP intact. Run **Install.cmd**. If a prerequisite fails, fix it and run the installer again.
 3. Choose **1** for VTT or **2** for General. Select **local** and keep the default ports if available. Choose a unique administrator password of at least 12 characters.
 4. Run **Start.cmd**. Wait for **READY (local)** and leave the terminal open. Use Start.cmd, not Install.cmd, next time.

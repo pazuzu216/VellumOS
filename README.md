@@ -12,7 +12,7 @@ desktop into a virtual tabletop for game night.
 
 *Preparing Northwatch in Paint and Notepad.* [Download the Twilight desktop wallpaper](docs/twilight.png).
 
-**[Read the User Guide](docs/guide/README.md)** | [Download PDF](https://github.com/pazuzu216/VellumOS/releases/download/v0.1.0-preview.2/VellumOS-Getting-Started.pdf) | [SHA-256](https://github.com/pazuzu216/VellumOS/releases/download/v0.1.0-preview.2/VellumOS-Getting-Started.pdf.sha256)
+**[Read the User Guide](docs/guide/README.md)** | [Download PDF](https://github.com/pazuzu216/VellumOS/releases/download/v0.1.0-preview.3/VellumOS-Getting-Started.pdf) | [SHA-256](https://github.com/pazuzu216/VellumOS/releases/download/v0.1.0-preview.3/VellumOS-Getting-Started.pdf.sha256)
 
 ## What can you do with it?
 
@@ -74,10 +74,10 @@ TSim runs on **Node.js**. Windows is the tested installation path for this
 preview. See [Linux from source](#linux-from-source-experimental) for an
 untested alternative.
 
-**[Download the Windows kit](https://github.com/pazuzu216/VellumOS/releases/download/v0.1.0-preview.2/VellumOS-Windows-Preview.zip)** ·
+**[Download the Windows kit](https://github.com/pazuzu216/VellumOS/releases/download/v0.1.0-preview.3/VellumOS-Windows-Preview.zip)** ·
 [Installation guide in English](docs/vellumos-install-windows.md) ·
-[Norsk installasjonsguide (PDF)](https://github.com/pazuzu216/VellumOS/releases/download/v0.1.0-preview.2/VellumOS-Installation-Guide.pdf) ·
-[Release notes and checksums](https://github.com/pazuzu216/VellumOS/releases/tag/v0.1.0-preview.2)
+[Norsk installasjonsguide (PDF)](https://github.com/pazuzu216/VellumOS/releases/download/v0.1.0-preview.3/VellumOS-Installation-Guide.pdf) ·
+[Release notes and checksums](https://github.com/pazuzu216/VellumOS/releases/tag/v0.1.0-preview.3)
 
 ## Install on Windows
 
@@ -124,7 +124,7 @@ instead of installing over existing accounts or files.
 ## Build from source
 
 Skip this section if you used the Windows kit. Start in a fresh checkout
-or extract [VellumOS-Source.zip](https://github.com/pazuzu216/VellumOS/releases/download/v0.1.0-preview.2/VellumOS-Source.zip).
+or extract [VellumOS-Source.zip](https://github.com/pazuzu216/VellumOS/releases/download/v0.1.0-preview.3/VellumOS-Source.zip).
 Run commands from the directory containing `vellumos-release.json`.
 
 ### Linux from source (experimental)

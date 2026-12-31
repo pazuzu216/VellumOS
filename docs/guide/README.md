@@ -1,6 +1,6 @@
 # VellumOS & TSim: Getting Started
 
-Windows Preview 0.1.0-preview.2 | [Download the illustrated PDF](https://github.com/pazuzu216/VellumOS/releases/download/v0.1.0-preview.2/VellumOS-Getting-Started.pdf) | [SHA-256](https://github.com/pazuzu216/VellumOS/releases/download/v0.1.0-preview.2/VellumOS-Getting-Started.pdf.sha256)
+Windows Preview 0.1.0-preview.3 | [Download the illustrated PDF](https://github.com/pazuzu216/VellumOS/releases/download/v0.1.0-preview.3/VellumOS-Getting-Started.pdf) | [SHA-256](https://github.com/pazuzu216/VellumOS/releases/download/v0.1.0-preview.3/VellumOS-Getting-Started.pdf.sha256)
 
 **New desktop user?** Start at chapter 1. **Invited player?** Go to [Join a game](games.md). **Hosting?** Begin with [Windows setup](setup.md).
 

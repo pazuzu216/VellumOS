@@ -53,7 +53,8 @@
     "cross-spawn@^7": "7.1.1",
     "semver@^7": "7.8.6",
     "semver@^6": "6.3.2",
-    "minimatch@^10": "11.0.10",
+    "minimatch@^10": "11.0.25",
+    "js-yaml@^3": "3.15.3",
     "jsdom": {
       "parse5": "8.1.1"
     },
