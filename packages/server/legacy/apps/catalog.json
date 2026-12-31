@@ -81,7 +81,7 @@
       "icon": "/apps/keeper-handouts/icon.svg",
       "iconName": "handouts-archive",
       "manifestUrl": "/apps/keeper-handouts/manifest.json",
-      "version": "1.6",
+      "version": "1.10",
       "deploymentProfiles": [
         "vtt"
       ],

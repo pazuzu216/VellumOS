@@ -4656,6 +4656,7 @@
             }
             return reply.devices;
         },
+        sheetRoster: game => sendRequest('SHEET_ROSTER', { game }, 4000),
         userList: userList,   // replaces kom=U (returns Promise)
         verify: verify,       // replaces kom=V (returns Promise)
         broadcast: broadcast, // replaces kom=B

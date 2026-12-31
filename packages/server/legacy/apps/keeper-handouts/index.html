@@ -57,20 +57,33 @@ html, body {
 
 #scope-row {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
     margin-top: 6px;
 }
 
-#scope-row input {
-    padding: 4px 6px;
+.scope-field { position: relative; }
+.scope-field select {
+    width: 100%;
+    height: 28px;
+    cursor: pointer;
     border: 1px solid var(--border-color);
     border-radius: 3px;
     font-size: 12px;
     background: var(--bg-primary);
     color: var(--text-primary);
-    width: 100%;
 }
+.scope-field input {
+    position: absolute;
+    inset: 1px auto 1px 1px;
+    width: calc(100% - 25px);
+    padding: 0 4px;
+    border: none;
+    font-size: 12px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+}
+.scope-field select { padding-right: 24px; }
 
 .btn {
     padding: 4px 10px;
@@ -129,6 +142,10 @@ html, body {
     border-radius: 6px;
     cursor: default;
 }
+.h-item:has(.h-select:checked) { border-color: var(--keeper); box-shadow: inset 3px 0 var(--keeper); }
+.h-select { width: 17px; height: 17px; flex: none; cursor: pointer; }
+#batch-actions { margin-top: 6px; gap: 5px; }
+#batch-actions button:disabled { opacity: .55; cursor: default; }
 
 .h-preview {
     flex-shrink: 0;
@@ -262,12 +279,24 @@ html, body {
         </div>
         <div id="upload-status" role="status" aria-live="polite"></div>
         <div id="scope-row">
-            <input type="text" id="filter-campaign" placeholder="Campaign" list="camp-opts">
-            <input type="text" id="filter-adventure" placeholder="Adventure" list="adv-opts">
-            <input type="text" id="filter-chapter" placeholder="Chapter" list="chap-opts">
-            <datalist id="camp-opts"></datalist>
-            <datalist id="adv-opts"></datalist>
-            <datalist id="chap-opts"></datalist>
+            <div class="scope-field">
+                <input id="filter-campaign" placeholder="Campaign" aria-label="Campaign">
+                <select id="choose-campaign" aria-label="Choose Campaign"></select>
+            </div>
+            <div class="scope-field">
+                <input id="filter-adventure" placeholder="Adventure" aria-label="Adventure">
+                <select id="choose-adventure" aria-label="Choose Adventure"></select>
+            </div>
+            <div class="scope-field">
+                <input id="filter-chapter" placeholder="Chapter" aria-label="Chapter">
+                <select id="choose-chapter" aria-label="Choose Chapter"></select>
+            </div>
+        </div>
+        <div class="btn-row" id="batch-actions">
+            <button class="btn" id="select-visible" title="Select all visible handouts">Select all</button>
+            <button class="btn" id="clear-selected">Clear selection</button>
+            <button class="btn btn-keeper" id="send-selected" disabled>Distribute selected (0)</button>
+            <span id="hidden-selected" role="status"></span>
         </div>
     </div>
     <div id="empty-msg"></div>
@@ -285,6 +314,6 @@ html, body {
 </div>
 
 <script src="coc-app-sdk.js?v=1.4"></script>
-<script src="keeper-handouts.js?v=1.6"></script>
+<script src="keeper-handouts.js?v=1.10"></script>
 </body>
 </html>

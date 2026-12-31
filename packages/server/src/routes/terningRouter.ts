@@ -2577,6 +2577,12 @@ function getActiveGameContext(username: string): { name: string; gm: string; isG
     };
 }
 
+export function activeSheetMembers(login: string): string[] {
+    const active = getActiveGameContext(login);
+    return active?.isGM ? getGameMemberLogins(games.get(active.name)).filter(id =>
+        id !== login && !users.get(id)?.isSL && !/^(all|sl|keeper|gm)$/i.test(id)) : [];
+}
+
 function isActiveGameGm(username?: string): boolean {
     if (!username) return false;
     return !!getActiveGmGame(username);

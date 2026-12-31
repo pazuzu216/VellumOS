@@ -3,6 +3,24 @@
 
     // In-memory handout cache — populated from the host via IPC on subscribe and on each update.
     var _handouts = [];
+    const selected = new Set();
+    let visible = [];
+
+    function updateSelection() {
+        const hidden = selected.size - visible.filter(h => selected.has(h.id)).length;
+        const send = document.getElementById('send-selected');
+        send.disabled = !selected.size;
+        send.textContent = 'Distribute selected (' + selected.size + ')';
+        document.querySelectorAll('.h-item').forEach(item => {
+            const button = item.querySelector('.btn-distribute');
+            const included = item.querySelector('.h-select').checked;
+            button.textContent = included && selected.size > 1 ? 'Distribute (' + selected.size + ')' : 'Distribute';
+            button.disabled = selected.size > 1 && !included;
+        });
+        document.getElementById('select-visible').disabled = !visible.length;
+        document.getElementById('clear-selected').disabled = !selected.size;
+        document.getElementById('hidden-selected').textContent = hidden ? hidden + ' hidden' : '';
+    }
     var currentFilter = { campaign: '', adventure: '', chapter: '' };
     var uploadSequence = 0;
     var pendingUploadRequestId = '';
@@ -46,6 +64,8 @@
         latestSnapshotRevision = revision || latestSnapshotRevision;
         appliedSnapshotRevision = revision || appliedSnapshotRevision;
         _handouts = data.handouts;
+        const available = new Set(_handouts.map(h => h.id));
+        for (const id of selected) if (!available.has(id)) selected.delete(id);
         renderList();
     }
 
@@ -85,6 +105,11 @@
         var target = (window.parent !== window) ? window.parent : (window.opener || null);
         if (!target || event.source !== target) return;
         var data = event.data || {};
+        if (data.type === 'coc-host-keeper-handout-sent' && Array.isArray(data.ids)) {
+            data.ids.forEach(id => selected.delete(id));
+            renderList();
+            return;
+        }
         if (data.type !== 'coc-host-keeper-handout-upload-result') return;
         if (!pendingUploadRequestId || data.requestId !== pendingUploadRequestId) return;
         if (pendingUploadTimer) clearTimeout(pendingUploadTimer);
@@ -145,7 +170,7 @@
     }
 
     function getUniqueValues(list, key) {
-        var seen = {}, out = [];
+        var seen = Object.create(null), out = [];
         list.forEach(function (h) {
             var v = h[key];
             if (v && !seen[v]) { seen[v] = true; out.push(v); }
@@ -167,9 +192,10 @@
 
         var all = _handouts;
 
-        updateDatalist('camp-opts', getUniqueValues(all, 'campaign'));
-        updateDatalist('adv-opts', getUniqueValues(all, 'adventure'));
-        updateDatalist('chap-opts', getUniqueValues(all, 'chapter'));
+        updateChoices('campaign', 'All campaigns', all);
+        var campaign = all.filter(h => !currentFilter.campaign || h.campaign === currentFilter.campaign);
+        updateChoices('adventure', 'All adventures', campaign);
+        updateChoices('chapter', 'All chapters', campaign.filter(h => !currentFilter.adventure || h.adventure === currentFilter.adventure));
 
         var filtered = all.filter(function (h) {
             if (currentFilter.campaign && h.campaign !== currentFilter.campaign) return false;
@@ -187,6 +213,8 @@
             }
         }
 
+        visible = filtered;
+        updateSelection();
         listEl.innerHTML = '';
 
         if (all.length === 0) {
@@ -204,6 +232,7 @@
         filtered.forEach(function (h) {
             listEl.appendChild(buildItem(h));
         });
+        updateSelection();
     }
 
     function buildItem(h) {
@@ -212,6 +241,17 @@
 
         var item = document.createElement('div');
         item.className = 'h-item';
+        const check = document.createElement('input');
+        check.type = 'checkbox';
+        check.className = 'h-select';
+        check.setAttribute('aria-label', 'Select ' + h.name);
+        check.checked = selected.has(h.id);
+        check.onchange = () => {
+            if (check.checked) selected.add(h.id);
+            else selected.delete(h.id);
+            updateSelection();
+        };
+        item.append(check);
 
         // Preview thumbnail
         var preview = document.createElement('div');
@@ -263,7 +303,13 @@
         actions.className = 'h-actions';
 
         var viewBtn = makeBtn('View', 'btn-primary', function () { openHandout(h); });
-        var distBtn = makeBtn('Distribute', 'btn-distribute', function () { sendAction('distribute', { id: h.id }); });
+        var distBtn = makeBtn('Distribute', 'btn-distribute', function () {
+            if (selected.size > 1) {
+                if (selected.has(h.id)) document.getElementById('send-selected').click();
+                return;
+            }
+            sendAction('distribute', { id: h.id });
+        });
         var delBtn  = makeBtn('Delete',     'btn-danger',     function () { sendAction('delete', { id: h.id }); });
         actions.appendChild(viewBtn);
         actions.appendChild(distBtn);
@@ -285,15 +331,15 @@
         return btn;
     }
 
-    function updateDatalist(id, values) {
-        var el = document.getElementById(id);
-        if (!el) return;
-        el.innerHTML = '';
-        values.forEach(function (v) {
-            var opt = document.createElement('option');
-            opt.value = v;
-            el.appendChild(opt);
-        });
+    function updateChoices(key, allLabel, rows) {
+        var select = document.getElementById('choose-' + key);
+        const choices = getUniqueValues(rows, key);
+        // A focus refresh must not replace options under an open native picker.
+        if (select.options.length !== choices.length + 1 ||
+            choices.some((value, i) => select.options[i + 1].value !== value)) {
+            select.replaceChildren(new Option(allLabel, ''), ...choices.map(value => new Option(value, value)));
+        }
+        select.value = currentFilter[key];
     }
 
     // ---- UI: image viewer with zoom and pan ----
@@ -445,13 +491,6 @@
 
     // ---- Filter ----
 
-    function applyFilter() {
-        currentFilter.campaign = (document.getElementById('filter-campaign') || {}).value || '';
-        currentFilter.adventure = (document.getElementById('filter-adventure') || {}).value || '';
-        currentFilter.chapter = (document.getElementById('filter-chapter') || {}).value || '';
-        renderList();
-    }
-
     function clearFilter() {
         currentFilter = { campaign: '', adventure: '', chapter: '' };
         ['filter-campaign', 'filter-adventure', 'filter-chapter'].forEach(function (id) {
@@ -466,6 +505,17 @@
     function init() {
         var sdk = new CocAppSDK();
         sdk.setTitle('Handout Archive');
+        document.getElementById('select-visible').onclick = () => {
+            visible.forEach(h => selected.add(h.id));
+            renderList();
+        };
+        document.getElementById('clear-selected').onclick = () => {
+            selected.clear();
+            renderList();
+        };
+        document.getElementById('send-selected').onclick = () => {
+            if (selected.size) sendAction('distribute-many', { ids: [...selected] });
+        };
 
         function applyTheme(t) {
             document.body.classList.toggle('dark-mode', t === 'dark');
@@ -520,15 +570,29 @@
         var clearBtn = document.getElementById('filter-clear');
         if (clearBtn) clearBtn.onclick = clearFilter;
 
-        ['filter-campaign', 'filter-adventure', 'filter-chapter'].forEach(function (id) {
-            var el = document.getElementById(id);
-            if (el) {
-                el.addEventListener('keydown', function (e) {
-                    if (e.key === 'Enter') applyFilter();
+        var fields = ['campaign', 'adventure', 'chapter'];
+        fields.forEach(function (key, index) {
+            var input = document.getElementById('filter-' + key);
+            var select = document.getElementById('choose-' + key);
+            function commit(value) {
+                const trimmed = value.trim();
+                const matches = Array.from(select.options).filter(option =>
+                    option.value.toLowerCase() === trimmed.toLowerCase());
+                const next = matches.length === 1 ? matches[0].value : trimmed;
+                input.value = next;
+                if (next === currentFilter[key]) return;
+                currentFilter[key] = next;
+                fields.slice(index + 1).forEach(function (child) {
+                    currentFilter[child] = '';
+                    document.getElementById('filter-' + child).value = '';
                 });
-                // Auto-apply when a datalist option is picked with mouse / keyboard selection.
-                el.addEventListener('change', applyFilter);
+                renderList();
             }
+            input.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') commit(input.value);
+            });
+            input.addEventListener('change', () => commit(input.value));
+            select.addEventListener('change', () => commit(select.value));
         });
 
         // Static overlay close

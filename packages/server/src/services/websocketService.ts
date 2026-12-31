@@ -96,6 +96,7 @@ const {
   getUserGroups,
   getPrimaryGroup,
   getActiveGameContext,
+  activeSheetMembers,
   isKeeperUsername,
   canKeeperReadUserDiagnostics,
   getRecentUserOperationAgeMs,
@@ -514,6 +515,7 @@ type ClientMessage =
   | { type: "CHECK_SESSION"; requestId: number }
   | { type: "DIAGNOSTIC_STATUS"; requestId: number }
   | { type: "DIAGNOSTIC_CLIENT_MATRIX"; requestId: number }
+  | { type: "SHEET_ROSTER"; game: string; requestId: number }
   | { type: "DIAGNOSTIC_SCENARIO_START"; requestId: number; runId: string; durationMs?: number }
   | { type: "DIAGNOSTIC_SCENARIO_STATUS"; requestId: number; runId?: string }
   | { type: "DIAGNOSTIC_SCENARIO_STOP"; requestId: number; runId?: string }
@@ -4148,6 +4150,19 @@ export class WebSocketService {
             },
           },
         });
+        break;
+      }
+
+      case "SHEET_ROSTER": {
+        const game = getActiveGameContext(client.username);
+        const reply = { type: "SHEET_ROSTER_RESULT", requestId: msg.requestId };
+        if (!client.subscribed || client.port !== "player" || !game?.isGM || game.name !== msg.game) {
+          this.sendJson(client.ws, { ...reply, error: "SHEET_SCOPE_DENIED" });
+          break;
+        }
+        const online = new Set(this.chatPeers(client).map(peer => peer.username));
+        const rows = activeSheetMembers(client.username).map(login => ({ login, online: online.has(login) }));
+        this.sendJson(client.ws, { ...reply, game: game.name, rows });
         break;
       }
 

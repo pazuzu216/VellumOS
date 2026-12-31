@@ -4,7 +4,7 @@
   "icon": "/apps/keeper-handouts/icon.svg",
   "iconName": "handouts-archive",
   "url": "/apps/keeper-handouts/index.html",
-  "version": "1.6",
+  "version": "1.10",
   "description": "Keeper's handout library - upload, organize by campaign/adventure/chapter, and distribute images, audio, video, and documents to players.",
   "permissions": [],
   "windowPrefs": {

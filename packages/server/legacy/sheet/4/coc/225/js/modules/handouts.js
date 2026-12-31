@@ -788,8 +788,7 @@
                     const separator = entry.indexOf(':');
                     if (separator > 0 && /^accepted(?:\*|$)/i.test(entry.slice(separator + 1))) members.push(entry.slice(0, separator));
                 });
-                const target = members.find(member => member && [targetSession, cached].some(value =>
-                    value && value.toUpperCase() === String(member).toUpperCase()));
+                const target = members.find(member => member && member.toUpperCase() === targetSession.toUpperCase());
                 if (!target) throw new Error('GAME_RECIPIENT_NOT_VERIFIED');
                 return target;
             } finally { clearTimeout(timeout); }
@@ -1082,6 +1081,7 @@
         if (!changes.length) return;
         appStorage.setItem(key, JSON.stringify(list));
         if (ctx.keeper) {
+            if (batch && sending) return; // The queue publishes one complete archive at the end.
             refreshKeeperHandoutsList();
             broadcastKeeperHandoutsChannel();
         } else {
@@ -2058,12 +2058,68 @@
     }
 
     // Show distribution modal
-    async function showHandoutDistributionModal(handout) {
+    let batch = null;
+    window.showHandoutBatch = async function (ids, completed) {
+        const ctx = nameContext();
+        if (!ctx?.keeper || !Array.isArray(ids) || !ids.length || !ids.every(id => typeof id === 'string' && id)) {
+            throw new Error('Select handouts as the active game GM.');
+        }
+        const archive = new Map(loadHandouts(KEEPER_HANDOUTS_KEY, 'keeper').map(h => [h.id, h]));
+        const files = [...new Set(ids)].map(id => archive.get(id));
+        if (files.some(h => !h || !matchesOwner(h, ctx, true))) throw new Error('Selection unavailable in this game.');
+        await showHandoutDistributionModal(files[0], { files, completed, jobs: null });
+    };
+
+    function renderBatchFiles() {
+        const list = byId('handoutBatchFiles');
+        list.replaceChildren();
+        for (const file of batch.files) {
+            const label = document.createElement('label');
+            const box = document.createElement('input');
+            box.type = 'checkbox';
+            box.checked = true;
+            box.onchange = () => {
+                if (box.checked) batch.files.push(file);
+                else batch.files = batch.files.filter(h => h.id !== file.id);
+                label.style.opacity = box.checked ? '1' : '0.6';
+                updateSendButton();
+            };
+            const img = document.createElement('img');
+            img.loading = 'lazy';
+            img.alt = '';
+            img.src = previewSource(file);
+            const info = document.createElement('span');
+            info.textContent = file.name;
+            const scope = document.createElement('small');
+            scope.textContent = getHandoutScopeLabel(file);
+            info.append(scope);
+            label.append(box, img, info);
+            list.append(label);
+        }
+    }
+
+    function previewSource(handout) {
+        const inline = handout.imageData && !isGeneratedPlaceholderDataUrl(handout.imageData) ? handout.imageData : '';
+        return inline || (isImageMime(handout.mimeType, handout) ? resolveHandoutAssetUrl(handout, handout.timestamp) : '')
+            || buildMediaPlaceholderDataUrl(handout.mimeType);
+    }
+
+    async function showHandoutDistributionModal(handout, selection = null) {
+        if (sending) return;
         if (typeof handout === 'string') {
             handout = loadHandouts(KEEPER_HANDOUTS_KEY, 'keeper').find(entry => entry.id === handout);
         }
         if (!handout || typeof handout !== 'object' || !handout.id) throw new Error('HANDOUT_NOT_FOUND');
+        const context = nameContext();
+        if (!context && window.loginManager?.getActiveGameState?.()?.gameName) {
+            alert('Wait for the game connection to be verified, then try again.');
+            return;
+        }
+        batch = selection;
         currentHandoutForDistribution = handout;
+        byId('handoutResend').checked = false;
+        byId('handoutResend').onchange = updateSendButton;
+        resetRoster(context);
 
         // Clear manual recipients when opening new modal
         manualRecipients = [];
@@ -2075,9 +2131,17 @@
 
         if (!modal || !previewImg || !nameInput) return;
 
-        const inlinePreview = handout.imageData && !isGeneratedPlaceholderDataUrl(handout.imageData) ? handout.imageData : '';
-        previewImg.src = inlinePreview || (isImageMime(handout.mimeType, handout) ? resolveHandoutAssetUrl(handout, handout.timestamp) : '')
-            || buildMediaPlaceholderDataUrl(handout.mimeType);
+        modal.classList.toggle('batch', !!batch);
+        modal.querySelector('h3').lastChild.textContent = batch ? ' Distribute Handouts' : ' Distribute Handout';
+        byId('handoutBatch').hidden = !batch;
+        byId('cancelHandoutDistribution').textContent = 'Cancel';
+        if (batch) {
+            byId('handoutBatchFiles').inert = false;
+            byId('handoutBatchStatus').textContent = '';
+            byId('handoutBatchProgress').hidden = true;
+            byId('handoutResend').disabled = false;
+            renderBatchFiles();
+        } else previewImg.src = previewSource(handout);
         nameInput.value = handout.name;
         if (manualInput) manualInput.value = '';
 
@@ -2089,12 +2153,168 @@
         const distributeToAll = document.getElementById('distributeToAll');
         if (distributeToAll) distributeToAll.checked = false;
 
-        await refreshHandoutPlayerList();
         modal.style.display = 'flex';
+        await refreshHandoutPlayerList();
+    }
+
+    let rosterContext = null, rosterTimer, rosterVersion = 0, rosterRows = [], sending = false;
+    const chosen = new Map();
+    const changed = new Set();
+    const byId = id => document.getElementById(id);
+    const identity = row => JSON.stringify([row.login, row.online]);
+
+    function batchJobs(logins) {
+        const resend = byId('handoutResend').checked;
+        return batch.files.flatMap(file => logins.map(login => ({
+            file, login, status: !resend && file.distributedTo.includes(login) ? 'skipped' : 'failed'
+        })));
+    }
+
+    function updateSendButton() {
+        const button = byId('confirmHandoutDistribution');
+        button.disabled = sending || (!!rosterContext && !chosen.size);
+        button.textContent = rosterContext ? 'Send (' + chosen.size + ')' : 'Send Handout';
+        if (batch) {
+            const count = batch.files.length;
+            byId('handoutBatchCount').textContent = 'Selected handouts (' + count + ')';
+            button.disabled ||= !count;
+            button.textContent = 'Send ' + count + (count === 1 ? ' handout' : ' handouts') +
+                ' to ' + chosen.size + (chosen.size === 1 ? ' player' : ' players');
+            if (!batch.jobs) {
+                const jobs = batchJobs([...chosen.keys()]);
+                const skipped = jobs.filter(j => j.status === 'skipped');
+                const remaining = jobs.length - skipped.length;
+                byId('handoutBatchStatus').textContent = skipped.length
+                    ? 'Previously sent. Skipping:\n' + skipped.map(j => j.file.name + ' / ' + j.login).join('\n')
+                    : '';
+                if (skipped.length) button.textContent = 'Send ' + remaining + ' of ' + jobs.length + ' transfers';
+                button.disabled ||= !remaining;
+            } else {
+                const remaining = batch.jobs.filter(job => job.status === 'failed' && chosen.has(job.login)).length;
+                button.disabled ||= !remaining;
+                button.hidden = !remaining;
+                button.textContent = sending ? 'Sending...' : remaining ? 'Retry failed (' + remaining + ')' : '';
+            }
+        }
+    }
+
+    function resetRoster(context) {
+        clearTimeout(rosterTimer);
+        rosterVersion++;
+        rosterContext = context;
+        byId('confirmHandoutDistribution').hidden = false;
+        rosterRows = [];
+        chosen.clear();
+        changed.clear();
+        byId('handoutPlayerList').replaceChildren();
+        byId('handoutSearch').value = '';
+        byId('handoutRosterNotice').textContent = '';
+        byId('handoutRosterTools').hidden = !context;
+        byId('distributeToAll').parentElement.parentElement.hidden = !!context;
+        byId('handoutManualEntry').hidden = !!context;
+        updateSendButton();
+    }
+
+    function renderRoster() {
+        const list = byId('handoutPlayerList');
+        const scroll = list.scrollTop;
+        const expanded = list.querySelector('details')?.open;
+        const query = byId('handoutSearch').value.trim().toLowerCase();
+        const offline = document.createElement('details');
+        const summary = document.createElement('summary');
+        offline.append(summary);
+        const fragment = document.createDocumentFragment();
+        let count = 0, selectedOffline = 0;
+        for (const row of rosterRows) {
+            if (!row.login.toLowerCase().includes(query)) continue;
+            const label = document.createElement('label');
+            label.style.cssText = 'display:flex;align-items:center;gap:10px;padding:7px;cursor:pointer;color:#202626;border-radius:4px;margin-bottom:3px';
+            const box = document.createElement('input');
+            box.type = 'checkbox';
+            box.className = 'handout-player-checkbox';
+            box.value = row.login;
+            box.style.cssText = 'transition:none!important;transform:none!important;animation:none!important;flex:none';
+            box.checked = chosen.has(row.login);
+            const paint = () => {
+                label.style.background = changed.has(row.login) ? '#fff1ce' : box.checked ? '#c6ecdf' : '#f2f5f4';
+            };
+            paint();
+            box.onchange = () => {
+                if (box.checked) chosen.set(row.login, identity(row));
+                else chosen.delete(row.login);
+                changed.delete(row.login);
+                status.textContent = row.online ? 'Online' : 'Offline';
+                paint();
+                updateSendButton();
+                if (!changed.size) byId('handoutRosterNotice').textContent = '';
+            };
+            label.append(box);
+            const icon = document.createElement('span');
+            icon.style.cssText = 'flex:0 0 36px;height:36px;width:36px;object-fit:cover;border-radius:50%;background:#dae3e7;display:grid;place-items:center';
+            icon.textContent = row.login.slice(0, 2).toUpperCase();
+            const info = document.createElement('div');
+            info.style.cssText = 'flex:1;min-width:0;overflow-wrap:anywhere';
+            const title = document.createElement('strong');
+            title.textContent = row.login;
+            info.append(title);
+            const status = document.createElement('small');
+            status.textContent = changed.has(row.login) ? 'Reselect' : row.online ? 'Online' : 'Offline';
+            status.style.color = row.online ? '#126447' : '#464e55';
+            label.append(icon, info, status);
+            if (row.online) fragment.append(label);
+            else { offline.append(label); count++; if (box.checked) selectedOffline++; }
+        }
+        if (count) {
+            summary.textContent = 'Offline (' + count + ')';
+            offline.open = !!(expanded || query || selectedOffline);
+            fragment.append(offline);
+        }
+        if (!fragment.childNodes.length) fragment.append('No matching players');
+        list.replaceChildren(fragment);
+        list.scrollTop = scroll;
+        updateSendButton();
+    }
+
+    async function fetchRoster(ctx) {
+        if (!ctx.keeper || !sameContext(ctx)) throw new Error('Game changed');
+        const result = await window.TSimWebSocket.sheetRoster(ctx.game);
+        if (result.game !== ctx.game || !Array.isArray(result.rows) || !sameContext(ctx)) throw new Error('Roster unavailable');
+        return result.rows;
+    }
+
+    async function refreshRoster() {
+        clearTimeout(rosterTimer);
+        const version = ++rosterVersion;
+        const ctx = rosterContext;
+        try {
+            const rows = await fetchRoster(ctx);
+            if (version !== rosterVersion) return;
+            for (const [login, key] of chosen) {
+                const row = rows.find(r => r.login === login);
+                if (!row || identity(row) !== key) {
+                    chosen.delete(login);
+                    changed.add(login);
+                }
+            }
+            const sorted = rows.slice()
+                .sort((a,b) => Number(b.online) - Number(a.online) || a.login.localeCompare(b.login));
+            const needsRender = !rosterRows.length || JSON.stringify(rosterRows) !== JSON.stringify(sorted);
+            rosterRows = sorted;
+            if (needsRender) renderRoster();
+            else updateSendButton();
+            byId('handoutRosterNotice').textContent = changed.size ? 'Selection changed. Check: ' + [...changed].join(', ') : '';
+        } catch (error) {
+            if (version !== rosterVersion) return;
+            byId('handoutRosterNotice').textContent = 'Could not verify players. Refresh to retry.';
+            byId('confirmHandoutDistribution').disabled = true;
+        } finally {
+            if (version === rosterVersion && !sending) rosterTimer = setTimeout(refreshRoster, 4000);
+        }
     }
 
     // Refresh player list for handout distribution
     async function refreshHandoutPlayerList() {
+        if (rosterContext) return refreshRoster();
         const listContainer = document.getElementById('handoutPlayerList');
         if (!listContainer) return;
 
@@ -2333,6 +2553,7 @@
             const checkbox = document.createElement('input');
             checkbox.type = 'checkbox';
             checkbox.value = targetSession;
+            checkbox.dataset.online = String(isOnline);
             checkbox.className = 'handout-player-checkbox';
             checkbox.style.marginRight = '4px';
 
@@ -2417,6 +2638,145 @@
 
     // Confirm handout distribution
     async function confirmHandoutDistribution() {
+        if (sending || !currentHandoutForDistribution) return;
+        const ctx = rosterContext;
+        if (!ctx && window.loginManager?.getActiveGameState?.()?.gameName) return;
+        sending = true;
+        updateSendButton();
+        try {
+            if (ctx) {
+                const before = new Map(chosen);
+                const rows = await fetchRoster(ctx);
+                if (rosterContext !== ctx || !sameContext(ctx)) return;
+                if (before.size !== chosen.size || [...before].some(([login,key]) =>
+                    chosen.get(login) !== key || !rows.some(row => row.login === login && identity(row) === key))) {
+                    await refreshRoster();
+                    return;
+                }
+            }
+            if (batch) await sendBatch(ctx);
+            else await sendSelectedHandouts();
+        } catch (error) {
+            alert('Handout distribution stopped: ' + error.message);
+        } finally {
+            sending = false;
+            updateSendButton();
+            if (rosterContext === ctx && ctx) refreshRoster();
+        }
+    }
+
+    // Update only metadata: re-saving the entire library would rewrite inline media for every recipient.
+    function recordBatchAccess(ctx, file, login, sent) {
+        if (!sameContext(ctx)) throw new Error('Game changed');
+        const list = JSON.parse(appStorage.getItem(KEEPER_HANDOUTS_KEY) || '[]');
+        const record = list.find(h => h.id === file.id);
+        if (!record || !matchesOwner(record, ctx, true)) throw new Error('Handout unavailable');
+        record.distributedLogins = [...new Set([...(record.distributedLogins || []), ...file.distributedLogins])];
+        if (sent) record.distributedTo = [...new Set([...(record.distributedTo || []), login])];
+        appStorage.setItem(KEEPER_HANDOUTS_KEY, JSON.stringify(list));
+    }
+
+    async function sendBatch(ctx) {
+        const { files, completed } = batch;
+        const confirmed = new Map(chosen);
+        const resend = byId('handoutResend');
+        const progress = byId('handoutBatchProgress');
+        const status = byId('handoutBatchStatus');
+        const fallback = byId('handoutCompressionToggle').checked;
+        if (!batch.jobs) {
+            batch.jobs = batchJobs([...confirmed.keys()]);
+        }
+        const jobs = batch.jobs;
+        const queue = jobs.filter(j => j.status === 'failed' && confirmed.has(j.login));
+        updateSendButton();
+        const body = byId('handoutDistributionModal').querySelector('.modal-body');
+        body.inert = true;
+        resend.disabled = true;
+        byId('handoutBatchFiles').inert = true;
+        progress.hidden = !queue.length;
+        progress.max = queue.length || 1;
+        progress.value = 0;
+        clearTimeout(rosterTimer);
+        rosterVersion++;
+        let stopped = '';
+        const notes = [];
+        try {
+            for (const file of files) {
+                const targets = queue.filter(j => j.file === file);
+                if (!targets.length) continue;
+                const sent = [];
+                for (const job of targets) {
+                    const { login } = job;
+                    status.textContent = 'Sending ' + (progress.value + 1) + ' of ' + queue.length + ': ' + file.name + ' / ' + login;
+                    const rows = await fetchRoster(ctx);
+                    const live = rows.find(row => row.login === login);
+                    const valid = live && identity(live) === confirmed.get(login);
+                    if (!valid || changed.has(login)) {
+                        chosen.delete(login);
+                        changed.add(login);
+                        job.error = 'Reselect player';
+                        progress.value++;
+                        continue;
+                    }
+                    const current = JSON.parse(appStorage.getItem(KEEPER_HANDOUTS_KEY) || '[]').find(h => h.id === file.id);
+                    if (!current || !matchesOwner(current, ctx, true) || current.name !== file.name || (current.serverPath || '') !== file.serverPath) {
+                        job.error = 'Handout changed or removed';
+                        progress.value++;
+                        continue;
+                    }
+                    file.distributedLogins = [...new Set([...file.distributedLogins, ...(current.distributedLogins || [])])];
+                    file.nameRevision = current.nameRevision || 0;
+                    file.nameGame = ctx.game;
+                    file.nameOwner = ctx.gm;
+                    try {
+                        await sendHandoutToPlayer(file, login, fallback, null, {
+                            check: () => {
+                                if (!sameContext(ctx)) throw new Error('Game changed');
+                            },
+                            granted: logins => {
+                                file.distributedLogins = logins;
+                                recordBatchAccess(ctx, file, login, false);
+                            }
+                        });
+                        job.status = 'sent';
+                        sent.push(login);
+                    } catch (error) {
+                        job.error = error.message;
+                        if (!sameContext(ctx) || !window.TSimWebSocket.isConnected()) throw error;
+                    }
+                    if (job.status === 'sent') recordBatchAccess(ctx, file, login, true);
+                    progress.value++;
+                }
+                if (sent.length) {
+                    try {
+                        await nameRequest(ctx, { ...archiveChange(file), legacy: [], action: 'distribute',
+                            name: file.name, recipients: sent });
+                    } catch (error) {
+                        notes.push(file.name + ': name sync failed');
+                        scheduleNameSync();
+                    }
+                }
+            }
+        } catch (error) {
+            stopped = 'Stopped: ' + error.message;
+        } finally {
+            body.inert = false;
+            const failed = jobs.filter(j => j.status === 'failed');
+            const sent = jobs.filter(j => j.status === 'sent').length;
+            const summary = 'Sent: ' + sent + ' | Skipped: ' + (jobs.length - failed.length - sent) + ' | Failed or pending: ' + failed.length;
+            status.textContent = [summary, stopped, ...notes, ...failed.map(j =>
+                j.file.name + ' / ' + j.login + ': ' + (j.error || 'Not attempted'))].filter(Boolean).join('\n');
+            byId('cancelHandoutDistribution').textContent = 'Close';
+            if (sameContext(ctx)) {
+                if (changed.size) renderRoster();
+                broadcastKeeperHandoutsChannel();
+                refreshKeeperHandoutsList();
+                completed(files.filter(file => !failed.some(j => j.file === file)).map(file => file.id));
+            }
+        }
+    }
+
+    async function sendSelectedHandouts() {
         if (!currentHandoutForDistribution) return;
         const context = nameContext();
         const original = currentHandoutForDistribution;
@@ -2438,8 +2798,10 @@
         }
 
         let recipients = [];
-        if (distributeToAll && distributeToAll.checked) {
-            recipients = Array.from(playerCheckboxes).map(cb => cb.value);
+        if (context) {
+            recipients = [...chosen.keys()];
+        } else if (distributeToAll && distributeToAll.checked) {
+            recipients = Array.from(playerCheckboxes).filter(cb => cb.dataset.online === 'true').map(cb => cb.value);
         } else {
             recipients = Array.from(playerCheckboxes)
                 .filter(cb => cb.checked)
@@ -2448,7 +2810,7 @@
 
         const selfTargets = buildHandoutSelfRecipientTargetSet();
         const seenRecipientTargets = new Set();
-        recipients = recipients
+        if (!context) recipients = recipients
             .map(resolveHandoutRecipientTargetSession)
             .filter(target => {
                 const key = (target || '').toUpperCase();
@@ -2474,6 +2836,7 @@
             nameOwner: context?.gm || '',
             name: customName
         };
+        const confirmed = new Map(chosen);
 
         const progressContainer = document.createElement('div');
         progressContainer.style.cssText = `
@@ -2506,7 +2869,7 @@
 
         for (let r = 0; r < recipients.length; r++) {
             const sessionName = recipients[r];
-            const sessionDisplay = resolveHandoutParticipantDisplayName(sessionName);
+            const sessionDisplay = context ? sessionName : resolveHandoutParticipantDisplayName(sessionName);
             const progressText = document.getElementById('progressText');
             const progressBar = document.getElementById('progressBar');
             const progressPercent = document.getElementById('progressPercent');
@@ -2514,7 +2877,10 @@
             if (progressText) progressText.textContent = `Sending to ${sessionDisplay || sessionName}...`;
 
             try {
-                if (context && !sameContext(context)) throw new Error('Game changed');
+                if (context) {
+                    const live = (await fetchRoster(context)).find(row => row.login === sessionName);
+                    if (!live || identity(live) !== confirmed.get(sessionName)) throw new Error('Recipient changed');
+                }
                 const login = await sendHandoutToPlayer(handoutToSend, sessionName, allowLegacyFallback, (current, total) => {
                     const recipientProgress = (r / totalRecipients) * 100;
                     const chunkProgress = (current / total) * (100 / totalRecipients);
@@ -2537,9 +2903,9 @@
         progressContainer.remove();
 
         if (failedRecipients.length > 0) {
-            const failedLabels = failedRecipients.map(r => resolveHandoutParticipantDisplayName(r) || r);
+            const failedLabels = failedRecipients.map(r => context ? r : resolveHandoutParticipantDisplayName(r) || r);
             const errorMsg = failedRecipients.length === recipients.length
-                ? 'Failed to send handout. There was an error during transmission.'
+                ? 'Failed to send to: ' + failedLabels.join(', ')
                 : `Handout sent to ${successCount} player(s), but failed to send to: ${failedLabels.join(', ')}`;
             alert(errorMsg);
             if (failedRecipients.length === recipients.length) return;
@@ -2588,16 +2954,17 @@
             closeHandoutModal();
 
             if (window.showExperienceNotification) {
-                window.showExperienceNotification(`Handout "${customName}" sent to ${successCount} player(s)`, '#4CAF50', 'white', 4000);
+                window.showExperienceNotification(`Handout "${customName}" sent to ${context ? delivered.join(', ') : successCount + ' player(s)'}`, '#4CAF50', 'white', 4000);
             }
         }
     }
 
     // Send handout to player via chat with retry logic
-    async function sendWithRetry(message, recipient, retryCount = 0) {
+    async function sendWithRetry(message, recipient, retryCount = 0, guard) {
         const MAX_RETRIES = 3;
         const RETRY_DELAY = 1000;
 
+        guard?.check();
         try {
             if (window.sendChatMessageProgrammatic) {
                 await window.sendChatMessageProgrammatic(message, recipient);
@@ -2607,7 +2974,7 @@
         } catch (error) {
             if (retryCount < MAX_RETRIES) {
                 await new Promise(resolve => setTimeout(resolve, RETRY_DELAY * (retryCount + 1)));
-                return sendWithRetry(message, recipient, retryCount + 1);
+                return sendWithRetry(message, recipient, retryCount + 1, guard);
             }
             throw error;
         }
@@ -2651,7 +3018,7 @@
         };
     }
 
-    async function sendHandoutLinkToPlayer(handout, sessionName, progressCallback) {
+    async function sendHandoutLinkToPlayer(handout, sessionName, progressCallback, guard) {
         const requesterSession = getSessionNameForLookup() || 'SL';
         const recipientLoginUsername = await resolveSessionLoginUsername(sessionName, requesterSession);
         if (!recipientLoginUsername) {
@@ -2676,20 +3043,22 @@
                 .filter(Boolean)
         ));
 
+        guard?.check();
         await writeAccessFile(handoutDir, mergedLogins, {
             filePriority: 'foreground', fileOrigin: 'coc:handout-access', fileDeadlineMs: 8000
         });
         handout.loginUsername = keeperLogin;
         handout.distributedLogins = mergedLogins;
+        guard?.granted(mergedLogins);
 
         const payload = buildHandoutLinkPayload(handout);
         const message = 'HANDOUT:' + JSON.stringify(payload);
-        await sendWithRetry(message, sessionName);
+        await sendWithRetry(message, sessionName, 0, guard);
         if (progressCallback) progressCallback(1, 1);
         return recipientLoginUsername;
     }
 
-    async function sendLegacyInlineHandout(handout, sessionName, progressCallback) {
+    async function sendLegacyInlineHandout(handout, sessionName, progressCallback, guard) {
         const mimeType = handout.mimeType || guessMimeFromFilename(handout.filename || handout.name);
         if (!isImageMime(mimeType, handout) || !handout.imageData) {
             throw new Error('Legacy inline fallback only supports image handouts with embedded data.');
@@ -2718,7 +3087,7 @@
 
         const fullMessage = JSON.stringify(payload);
         if (fullMessage.length <= 3000) {
-            await sendWithRetry('HANDOUT:' + fullMessage, sessionName);
+            await sendWithRetry('HANDOUT:' + fullMessage, sessionName, 0, guard);
             if (progressCallback) progressCallback(1, 1);
             return;
         }
@@ -2731,6 +3100,7 @@
 
         const failedChunks = [];
         for (let i = 0; i < chunks.length; i++) {
+            guard?.check();
             const chunkMessage = `HANDOUT_CHUNK:${JSON.stringify({
                 id: handout.id,
                 chunkIndex: i,
@@ -2739,7 +3109,7 @@
             })}`;
 
             try {
-                await sendWithRetry(chunkMessage, sessionName);
+                await sendWithRetry(chunkMessage, sessionName, 0, guard);
             } catch (error) {
                 failedChunks.push(i);
             }
@@ -2753,25 +3123,25 @@
         }
     }
 
-    async function sendHandoutToPlayer(handout, sessionName, allowLegacyFallback = true, progressCallback = null) {
+    async function sendHandoutToPlayer(handout, sessionName, allowLegacyFallback = true, progressCallback = null, guard) {
         const normalized = normalizeHandoutRecord(handout, 'keeper');
         const canUseServerLink = isServerStoredHandout(normalized) && !!normalizeRelativePath(normalized.serverPath);
 
         if (canUseServerLink) {
             try {
-                const login = await sendHandoutLinkToPlayer(normalized, sessionName, progressCallback);
+                const login = await sendHandoutLinkToPlayer(normalized, sessionName, progressCallback, guard);
                 handout.loginUsername = normalized.loginUsername;
                 handout.distributedLogins = normalized.distributedLogins;
                 return login;
             } catch (error) {
-                if (!allowLegacyFallback) {
+                if (!allowLegacyFallback || (guard && isGeneratedPlaceholderDataUrl(normalized.imageData))) {
                     throw error;
                 }
             }
         }
 
         const login = nameContext() ? await resolveSessionLoginUsername(sessionName, getSessionNameForLookup()) : '';
-        await sendLegacyInlineHandout(normalized, sessionName, progressCallback);
+        await sendLegacyInlineHandout(normalized, sessionName, progressCallback, guard);
         return login;
     }
 
@@ -3916,6 +4286,12 @@
 
     // Close handout modal
     function closeHandoutModal() {
+        if (batch && sending) return;
+        batch = null;
+        byId('handoutBatchFiles').replaceChildren();
+        clearTimeout(rosterTimer);
+        rosterVersion++;
+        rosterContext = null;
         const modal = document.getElementById('handoutDistributionModal');
         if (modal) modal.style.display = 'none';
         currentHandoutForDistribution = null;
@@ -4001,6 +4377,18 @@
 
     // Initialize event listeners when DOM is ready
     function initHandoutEventListeners() {
+        byId('handoutSearch').oninput = renderRoster;
+        byId('handoutOnline').onclick = () => {
+            chosen.clear();
+            for (const row of rosterRows) {
+                if (row.online && !changed.has(row.login)) chosen.set(row.login, identity(row));
+            }
+            renderRoster();
+        };
+        byId('handoutClear').onclick = () => {
+            chosen.clear();
+            renderRoster();
+        };
         // Refresh button
         const refreshBtn = document.getElementById('refreshHandoutPlayers');
         if (refreshBtn) {

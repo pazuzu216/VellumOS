@@ -30594,6 +30594,17 @@ function setupAppHostMessageBridge(iframe, instanceId, panel) {
                     if (khChap) khChap.value = (data.chapter  || '').toString();
                     var kfInput = document.getElementById('handoutFileInput');
                     if (kfInput) kfInput.click();
+                } else if (khAction === 'distribute-many') {
+                    if (instanceState?.appId !== 'keeper-handouts' || !isAppHostVerifiedGameGm()) {
+                        respondToApp(iframe, { type: 'coc-host-error', error: 'GAME_GM_REQUIRED' }, event.source);
+                        break;
+                    }
+                    try {
+                        await window.showHandoutBatch(data.ids, ids => respondToApp(iframe,
+                            { type: 'coc-host-keeper-handout-sent', ids }, event.source));
+                    } catch (error) {
+                        window.showExperienceNotification(error.message, '#b45309', 'white', 5000);
+                    }
                 } else if (khAction === 'distribute') {
                     if (typeof window.showHandoutDistributionModal === 'function')
                         window.showHandoutDistributionModal((data.id || '').toString());

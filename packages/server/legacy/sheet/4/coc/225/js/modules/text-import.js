@@ -6223,7 +6223,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         distributeToAllCheckbox.addEventListener('change', (e) => {
             const playerCheckboxes = document.querySelectorAll('.handout-player-checkbox');
             playerCheckboxes.forEach(cb => {
-                cb.checked = e.target.checked;
+                cb.checked = e.target.checked && cb.dataset.online === 'true';
                 cb.disabled = e.target.checked;
             });
         });
