@@ -4,9 +4,9 @@
 
   var build = {
   "schema": 2,
-  "id": "c2d7687fe1cb337a",
+  "id": "f1cac3d1448af0a2",
   "version": "2.25.43",
-  "buildVersion": "build-c2d7687fe1cb337a",
+  "buildVersion": "build-f1cac3d1448af0a2",
   "cacheMode": "transactional-v1",
   "assets": {
     "apple-touch-icon.png": "5927dea7d6834111dfa3ad3cb62b442b9734e093fa88c348d8aa2472d7dad1b0",
@@ -530,7 +530,7 @@
     "js/ui/menus.js": "4875076602b3543c4919dfc38e5c9679f6c5633e4028adb3651803f160f978be",
     "js/ui/notifications.js": "f970b525a7c12916dac2725cfd7edcaafbaefca7bbfaaeaeff05aeb647dfe061",
     "js/ui/vellum-storage-dialog.js": "5d6cae4c4f7a85ce993a31de1d2bc21e25001a34ee58e6f1a82ea33a744c5fe3",
-    "js/ui/window-manager.js": "bda8d5a78ae35ae16a859ce38e3ed8bfb318d6cf201df1daa615c42f3379900d",
+    "js/ui/window-manager.js": "f2048b2ce26f3323ef17a707e4cf2387e8a95fb85811f8cd9ecf3e798b8ef6db",
     "js/ui/window-manager/task-manager-resource-controls.js": "7363ee854aaa83012ee2b2137526b2b08caa414e0f46b7c1a56ba99e82f8b296",
     "js/ui/window-manager/taskbar-navigation.js": "663dd73884fb1f15a0a8ef4fcf0f682910ba53d69619d508017be7b44e87d3c6",
     "js/ui/window-manager/viewport-recovery.js": "97f1b4457af29d9121fbf8afd81fe98b009477e190504c23f21dc8a01ee1b877",
@@ -990,7 +990,7 @@
     "icons/sw-ksp/zoom-in.svg": "fd71c5cba7d622fe4f1b5dceb29c38f7c99d5d7cef312f6693eeffd6f81dcaaa",
     "icons/sw-ksp/zoom-out.svg": "17c0892653dbd309d2e80ee2d6047116929faf93e1b9074bae032f1431f39a38",
     "icons/sw-ksp/zoom-reset.svg": "ec69ebb06472449b849115e66514e3f07b820520152b3913bad62078dddeb3b9",
-    "index.html": "352eb657ee930295cab83fc32cee63d08844587619aa4114bc08553c2b37d20e",
+    "index.html": "a6ac7b328b08b8c7cf36e8eaaa4c3fa8d9903363f6ea9e2e8c15b1f419aab763",
     "js/app.js": "e8140779ee5fc3a22cae0107c65717e18b8bd4d306fde8ebcbc36f42610a8f91",
     "js/core/idb-storage.js": "b314100de7d2cd63c63739df50ad0d16b1803d79eded672c1b4dee6e7f9767e9",
     "js/core/network.js": "6ebad88727d1690383c22caa48611d58587b75ae2480a6ca48a0e5657cd7b90c",
@@ -1088,7 +1088,7 @@
     "js/ui/menus.js": "4875076602b3543c4919dfc38e5c9679f6c5633e4028adb3651803f160f978be",
     "js/ui/notifications.js": "f970b525a7c12916dac2725cfd7edcaafbaefca7bbfaaeaeff05aeb647dfe061",
     "js/ui/vellum-storage-dialog.js": "5d6cae4c4f7a85ce993a31de1d2bc21e25001a34ee58e6f1a82ea33a744c5fe3",
-    "js/ui/window-manager.js": "bda8d5a78ae35ae16a859ce38e3ed8bfb318d6cf201df1daa615c42f3379900d",
+    "js/ui/window-manager.js": "f2048b2ce26f3323ef17a707e4cf2387e8a95fb85811f8cd9ecf3e798b8ef6db",
     "js/ui/window-manager/task-manager-resource-controls.js": "7363ee854aaa83012ee2b2137526b2b08caa414e0f46b7c1a56ba99e82f8b296",
     "js/ui/window-manager/taskbar-navigation.js": "663dd73884fb1f15a0a8ef4fcf0f682910ba53d69619d508017be7b44e87d3c6",
     "js/ui/window-manager/viewport-recovery.js": "97f1b4457af29d9121fbf8afd81fe98b009477e190504c23f21dc8a01ee1b877",

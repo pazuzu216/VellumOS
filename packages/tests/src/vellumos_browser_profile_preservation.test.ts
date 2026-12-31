@@ -87,7 +87,7 @@ function harness() {
   };
   vm.createContext(context); vm.runInContext(declarations, context, { filename });
   const api: any = vm.runInContext(`({ state: webBrowserState, load: loadWebBrowserStateFromVfs,
-    save: saveWebBrowserState, flush: flushWebBrowserProfileToVfs,
+    save: saveWebBrowserState, flush: flushWebBrowserProfileToVfs, remember: rememberWebBrowserUrl,
     encrypt: encryptWebBrowserProfilePayload, decrypt: decryptWebBrowserProfilePayload,
     setStatus: setWebBrowserStatus, toggleBookmark: toggleWebBrowserCurrentBookmark })`, context);
   const seed = () => identity!.seed;
@@ -122,6 +122,18 @@ function edit(h: ReturnType<typeof harness>) {
   h.api.state.bookmarks.push({ url: 'https://example.invalid/new', title: 'New bookmark', addedAt: now });
   h.api.save();
 }
+
+it('restoring a cached page does not make it newer than the remote bookmarks', async () => {
+  const h = setup();
+  await h.seedFile();
+  Object.assign(h.api.state, savedSnapshot(), { bookmarks: [], updatedAt: oldTime - 100 });
+  h.api.remember(h.api.state.history[1], { pushHistory: false, restore: true });
+  expect(h.timers.size).toBe(0);
+  expect(h.api.state.updatedAt).toBe(oldTime - 100);
+  await expect(h.api.load()).resolves.toBe(true);
+  expect(h.api.state.bookmarks).toEqual(savedSnapshot().bookmarks);
+  expect(h.writes).toHaveLength(0);
+});
 
 it('loads old history and bookmarks after the actual fresh-start fallback', async () => {
   const h = setup(); await h.seedFile(); h.initialize();

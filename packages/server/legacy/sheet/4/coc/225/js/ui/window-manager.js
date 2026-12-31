@@ -20001,7 +20001,7 @@ function rememberWebBrowserUrl(url, options = {}) {
     if (elements && elements.address) {
         elements.address.value = formatWebBrowserAddress(sanitized);
     }
-    saveWebBrowserState();
+    if (!options.restore) saveWebBrowserState();
     renderWebBrowserManagerPanel();
     return true;
 }
@@ -21356,7 +21356,7 @@ function syncWebBrowserStateFromVfs(options = {}) {
         if (!loaded) return false;
         const currentUrl = getWebBrowserCurrentUrl() || WEB_BROWSER_HOME_URL;
         if (options.refreshFrame !== false) {
-            navigateWebBrowserUrlInternal(currentUrl, { pushHistory: false });
+            navigateWebBrowserUrlInternal(currentUrl, { pushHistory: false, restore: true });
         } else {
             updateWebBrowserNavButtons();
             rebuildWebBrowserHomeIfVisible();
@@ -21455,7 +21455,7 @@ function navigateWebBrowserUrlInternal(url, options = {}) {
     const pushHistory = options.pushHistory !== false;
     const replaceCurrent = options.replaceCurrent === true;
     setWebBrowserLoadingState(true);
-    rememberWebBrowserUrl(sanitized, { pushHistory, replaceCurrent });
+    rememberWebBrowserUrl(sanitized, { pushHistory, replaceCurrent, restore: options.restore });
     setWebBrowserStatus('Loading: ' + elements.address.value);
     updateWebBrowserNavButtons();
     updateWebBrowserBookmarkButton();
@@ -21654,12 +21654,8 @@ function ensureWebBrowserReady() {
     }
 
     const currentFrameSrc = (elements.frame.getAttribute('src') || '').trim();
-    if (!currentFrameSrc) {
-        navigateWebBrowserUrlInternal(currentUrl, { pushHistory: false });
-        return;
-    }
-    if (currentFrameSrc === 'about:blank') {
-        navigateWebBrowserUrlInternal(currentUrl, { pushHistory: false });
+    if (!currentFrameSrc || currentFrameSrc === 'about:blank') {
+        navigateWebBrowserUrlInternal(currentUrl, { pushHistory: false, restore: true });
         return;
     }
     elements.address.value = formatWebBrowserAddress(currentUrl);
@@ -21849,7 +21845,9 @@ function initWebBrowserPanel() {
     if (!elements.panel.dataset.webBrowserProfileBound) {
         const syncProfile = () => {
             syncWebBrowserStateFromVfs({ refreshFrame: false }).then((loaded) => {
-                if (!loaded && hasMeaningfulWebBrowserProfileState()) scheduleWebBrowserProfileSave();
+                const access = webBrowserState.profileAccess;
+                if (!loaded && access?.status === 'missing' && isWebBrowserProfileAccessCurrent(access) &&
+                    hasMeaningfulWebBrowserProfileState()) scheduleWebBrowserProfileSave();
             });
         };
         window.addEventListener('loginStateChanged', syncProfile);
