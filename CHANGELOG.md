@@ -1,5 +1,11 @@
 # Windows Preview
 
+## 0.1.0-preview.5
+
+- Send multiple handouts to selected game accounts, review skipped transfers and retry unsuccessful ones.
+- Switch campaigns, adventures and chapters without clearing the previous selection by hand.
+- Avoid marking a restored browser page as a new edit when synchronizing bookmarks and history.
+
 ## 0.1.0-preview.4
 
 - Write a roll only once when the SL recipient and the master log share a file.

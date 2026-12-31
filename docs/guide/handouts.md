@@ -1,20 +1,20 @@
 # Send a clue privately
 
-Imagine the group has reached the pier. Only Mira finds a letter. You want her to be able to open it later without putting it on the shared map.
+Only Mira finds a letter. Send it to her without revealing it on the map.
 
 ![Received Handouts with a clue available to reopen](../handouts.png)
 
 ## As GM
 
-1. Prepare a small image or document using fictional material. Give it a neutral title such as **Sealed letter**.
-2. Open **Handout Archive** and choose **Upload**. Check the item before distributing it.
-3. Choose **Distribute** on the item. Select Mira's account, review the recipients and confirm. Do not select the entire group.
+1. In **Handout Archive**, upload the letter and choose **Distribute**. For several clues, tick the boxes and choose **Distribute selected**.
+2. Review all files, including hidden selections. Select only Mira's account and confirm.
+3. Use **Include previously sent** to resend clues, or **Retry failed** for outstanding transfers.
 
 ## As the recipient
 
-Open **Received Handouts**. Locate the item by its title, open it and confirm receipt to the GM. Close the window and reopen the item from the list.
+Open the letter in **Received Handouts** and confirm receipt to the GM.
 
-**Check:** Ask another player to confirm the letter is absent from their list. If Mira cannot find it, check the recipient and active game before sending again. Do not use a public chat message to troubleshoot private content.
+**Check:** Other players should not see the letter. If it is missing, verify the game and recipient before resending.
 
 ---
 
