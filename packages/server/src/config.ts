@@ -36,6 +36,7 @@ export interface ServerConfig {
   legacyRoot: string;
   dataRoot: string;
   usersRoot: string;  // User home directories (Linux-style, with public_html)
+  rollLogSegmentsOnDeniedAppend?: boolean;
 
   // Google Drive VellumOS mount
   googleDrive: {
@@ -193,6 +194,7 @@ export function loadConfig(configPath?: string): ServerConfig {
     legacyRoot: typeof fileConfig.legacyRoot === "string" ? fileConfig.legacyRoot : "./legacy",
     dataRoot: typeof fileConfig.dataRoot === "string" ? fileConfig.dataRoot : "./data",
     usersRoot: typeof fileConfig.usersRoot === "string" ? fileConfig.usersRoot : "./users",
+    rollLogSegmentsOnDeniedAppend: fileConfig.rollLogSegmentsOnDeniedAppend === true,
     googleDrive: {
       enabled: typeof fileGoogleDrive.enabled === "boolean" ? fileGoogleDrive.enabled : false,
       clientId: typeof fileGoogleDrive.clientId === "string" ? fileGoogleDrive.clientId : "",

@@ -2828,7 +2828,7 @@ export function createApp(options: AppOptions): express.Express {
       fortuneStore: new FortuneStore(),
       tokenSnapshotStore: new TokenSnapshotStore(tokenSnapshotFile),
       rollLogService: deploymentProfile.features.dice && options.usersRoot
-        ? new RollLogService(options.usersRoot)
+        ? new RollLogService(options.usersRoot, { segmentsOnDeniedAppend: config.rollLogSegmentsOnDeniedAppend })
         : undefined,
     } satisfies SharedServices);
 
@@ -4443,7 +4443,7 @@ if (process.env.TSIM_SKIP_AUTO_START !== "true") {
       fortuneStore: persistentFortuneStore,
       tokenSnapshotStore,
       rollLogService: runtimeDeploymentProfile.features.dice && activeUsersRoot
-        ? new RollLogService(activeUsersRoot)
+        ? new RollLogService(activeUsersRoot, { segmentsOnDeniedAppend: config.rollLogSegmentsOnDeniedAppend })
         : undefined,
     };
     udpEntropyFactory?.(sharedServices.rngService);
@@ -4599,7 +4599,7 @@ if (process.env.TSIM_SKIP_AUTO_START !== "true") {
       fortuneStore: persistentFortuneStore,
       tokenSnapshotStore,
       rollLogService: runtimeDeploymentProfile.features.dice && activeUsersRoot
-        ? new RollLogService(activeUsersRoot)
+        ? new RollLogService(activeUsersRoot, { segmentsOnDeniedAppend: config.rollLogSegmentsOnDeniedAppend })
         : undefined,
     };
     udpEntropyFactory?.(singleServices.rngService);

@@ -6,6 +6,21 @@ and loopback for administration. Direct HTTP is unencrypted. Use only trusted
 test networks. Custom IPv4 bindings expose exactly the selected interfaces;
 0.0.0.0 means all IPv4 adapters including virtual ones.
 
+## Roll history
+
+If storage allows creating files but rejects reopening an existing roll log
+for append, stop TSim and set `"rollLogSegmentsOnDeniedAppend": true` in
+`packages/server/config.json` before restarting. Leave it off (the default)
+when ordinary appends work. Only enable it where the server is authorized
+to write roll history. It does not change file permissions.
+
+TSim keeps the original and continues in `.roll-checkpoints/segment-*.jsonl`
+beside the affected log. Back up the entire logs directory, including hidden
+folders. Segments rotate at about 8 MiB and are not automatically deleted.
+Monitor free space. Startup reads a limited window of recent segments;
+older entries remain on disk. Disabling the option stops creation of new
+segments but does not hide existing ones.
+
 ## HTTPS with Caddy
 
 Install [Caddy](https://caddyserver.com/download) separately on the server.

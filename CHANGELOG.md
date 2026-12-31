@@ -1,5 +1,12 @@
 # Windows Preview
 
+## 0.1.0-preview.4
+
+- Write a roll only once when the SL recipient and the master log share a file.
+- Restore distinct recipients and ignore identical duplicate history lines.
+- Check that a compacted log can reopen for appending before replacing the active log.
+- Add optional [session logs for restricted storage](docs/windows-hosting.md#roll-history).
+
 ## 0.1.0-preview.3
 
 - Restrict server diagnostics and event log export to the SL account. Neither account GMs nor game GMs can export server diagnostics.

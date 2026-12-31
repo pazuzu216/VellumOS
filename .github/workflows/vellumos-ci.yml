@@ -61,6 +61,7 @@ jobs:
       - run: npm run vellumos:build
       - run: npm run build
       - run: node --test scripts/diagnostic-roles.test.cjs
+      - run: node node_modules/jest/bin/jest.js --config packages/tests/jest.config.cjs --runInBand --runTestsByPath packages/tests/src/roll_log_destinations.test.ts
       - name: Development dependency and test-runner regression controls
         run: node --test scripts/vellumos-development-security.test.cjs
       - name: Lint toolchain smoke without rewriting files

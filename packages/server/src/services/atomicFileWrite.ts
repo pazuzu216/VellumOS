@@ -37,6 +37,7 @@ export interface AtomicFileWriteInput {
   expectedSize?: number;
   expectedTargetSize?: number;
   expectedTargetHash?: string;
+  requireAppendableReplacement?: boolean;
   consumeSource?: boolean;
   skipIfUnchanged?: boolean;
   recordDiagnostics?: boolean;
@@ -1073,6 +1074,11 @@ async function writeFileLocked(input: AtomicFileWriteInput): Promise<AtomicFileW
     await writeJournal(journalPath, record, retryTracker);
     journalCreated = true;
     await writeStagingFile(input, stagingPath, expectedSize, expectedHash, retryTracker);
+    if (input.requireAppendableReplacement) {
+      // Some shares accept the initial write but deny reopening the new file.
+      const handle = await fs.promises.open(stagingPath, fs.constants.O_WRONLY | fs.constants.O_APPEND);
+      await handle.close();
+    }
 
     // Re-check after staging because another process may have created the target.
     targetExisted = await exists(targetPath);

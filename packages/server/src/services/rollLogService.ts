@@ -1,6 +1,6 @@
 import * as fs from "fs";
 import * as path from "path";
-import { createHash } from "crypto";
+import { createHash, randomUUID } from "crypto";
 import {
   brotliCompress,
   brotliDecompressSync,
@@ -55,6 +55,7 @@ export interface RollLogDiagnostics {
   maxOutstandingBytes: number;
   enqueuedEntries: number;
   masterEntriesPersisted: number;
+  openRollSegments: number;
   userEntriesPersisted: number;
   droppedEntries: number;
   droppedWrites: number;
@@ -89,6 +90,7 @@ export interface RollLogDiagnostics {
 }
 
 export interface RollLogServiceOptions {
+  segmentsOnDeniedAppend?: boolean;
   compactionThresholdBytes?: number;
   masterRetainedEntriesPerUser?: number;
   masterRetainedEntriesMaximum?: number;
@@ -160,6 +162,9 @@ function checkpointDirectoryForLog(filePath: string): string {
   return path.join(path.dirname(filePath), ROLL_CHECKPOINT_DIRECTORY);
 }
 
+const segmentName = /^segment-\d{13}-[a-f0-9-]{36}\.jsonl$/;
+const segmentLimit = 8 * 1024 * 1024;
+
 function parseRollLogLine(line: string): RollLogEntry | null {
   try {
     const parsed = JSON.parse(line);
@@ -193,6 +198,9 @@ export class RollLogService {
   private readonly maxCheckpointsPerLog: number;
   private readonly pendingWrites: PendingRollLogWrite[] = [];
   private readonly ensuredDirectories = new Set<string>();
+  private readonly segmentsOnDeniedAppend: boolean;
+  private readonly segments = new Map<string, fs.promises.FileHandle>();
+  private readonly segmentBytes = new Map<string, number>();
   private readonly loadedSessionStores = new WeakSet<object>();
   private fileMutationTail: Promise<void> = Promise.resolve();
   private compactionPromise: Promise<RollLogCompactionResult> | null = null;
@@ -236,6 +244,7 @@ export class RollLogService {
 
   constructor(usersRoot: string, options: RollLogServiceOptions = {}) {
     this.usersRoot = usersRoot;
+    this.segmentsOnDeniedAppend = options.segmentsOnDeniedAppend === true;
     // Master log in SL's logs folder
     const slDir = path.join(usersRoot, "SL");
     const slLogs = path.join(slDir, "logs");
@@ -309,7 +318,9 @@ export class RollLogService {
       const safeName = entry.username.replace(/[^a-zA-Z0-9._-]/g, "_");
       const userLogFile = path.join(this.usersRoot, safeName, "logs", "rolls.log");
       const bytes = Buffer.byteLength(logLine, "utf8");
-      const requiredWrites = 2;
+      // SL's own archive is the master log, including Windows case aliases.
+      const separateArchive = path.relative(this.masterLogFile, userLogFile) !== "";
+      const requiredWrites = separateArchive ? 2 : 1;
       const requiredBytes = bytes * requiredWrites;
 
       this.enqueuedEntries += 1;
@@ -332,13 +343,15 @@ export class RollLogService {
         kind: "master",
         retries: 0,
       });
-      this.enqueueWrite({
-        filePath: userLogFile,
-        line: logLine,
-        bytes,
-        kind: "user",
-        retries: 0,
-      });
+      if (separateArchive) {
+        this.enqueueWrite({
+          filePath: userLogFile,
+          line: logLine,
+          bytes,
+          kind: "user",
+          retries: 0,
+        });
+      }
       this.scheduleFlush();
     } catch (err) {
       console.error(`[roll-log] Failed to log roll for ${entry.username}:`, err);
@@ -465,7 +478,31 @@ export class RollLogService {
         await fs.promises.mkdir(directory, { recursive: true });
         this.ensuredDirectories.add(directory);
       }
-      await fs.promises.appendFile(filePath, writes.map((write) => write.line).join(""), "utf8");
+      const text = writes.map((write) => write.line).join("");
+      const segment = this.segments.get(filePath);
+      if (segment) {
+        await this.appendSegment(filePath, segment, text);
+      } else {
+        try {
+          await fs.promises.appendFile(filePath, text, "utf8");
+        } catch (error) {
+          const { code, syscall } = error as NodeJS.ErrnoException;
+          // Only a failed open guarantees none of the batch was already written.
+          if (!this.segmentsOnDeniedAppend || syscall !== "open"
+              || (code !== "EPERM" && code !== "EACCES")) throw error;
+          if (!(await fs.promises.lstat(filePath)).isFile()) throw error;
+          const original = await fs.promises.open(filePath, "r");
+          await original.close();
+          const dir = checkpointDirectoryForLog(filePath);
+          await fs.promises.mkdir(dir, { recursive: true });
+          if (!(await fs.promises.lstat(dir)).isDirectory()) throw error;
+          const name = "segment-" + Date.now() + "-" + randomUUID() + ".jsonl";
+          const handle = await fs.promises.open(path.join(dir, name), "ax", 0o600);
+          this.segments.set(filePath, handle);
+          await this.appendSegment(filePath, handle, text);
+          this.warnThrottled("[roll-log] Append denied; continuing in a new session segment");
+        }
+      }
       return { writes };
     } catch (error) {
       this.ensuredDirectories.delete(path.dirname(filePath));
@@ -474,6 +511,36 @@ export class RollLogService {
       this.lastWriteDurationMs = Date.now() - startedAt;
       this.maxWriteDurationMs = Math.max(this.maxWriteDurationMs, this.lastWriteDurationMs);
     }
+  }
+
+  private async appendSegment(file: string, handle: fs.promises.FileHandle, text: string): Promise<void> {
+    try {
+      await handle.appendFile(text);
+      await handle.sync();
+      const size = (this.segmentBytes.get(file) || 0) + Buffer.byteLength(text);
+      if (size >= segmentLimit) {
+        this.segments.delete(file);
+        this.segmentBytes.delete(file);
+        await handle.close();
+      } else {
+        this.segmentBytes.set(file, size);
+      }
+    } catch (error) {
+      this.segments.delete(file);
+      this.segmentBytes.delete(file);
+      await handle.close().catch(() => undefined);
+      throw error;
+    }
+  }
+
+  async shutdown(): Promise<void> {
+    await this.flush();
+    await this.enqueueFileMutation(async () => {
+      const handles = [...this.segments.values()];
+      this.segments.clear();
+      this.segmentBytes.clear();
+      await Promise.all(handles.map((handle) => handle.close()));
+    });
   }
 
   private enqueueFileMutation<T>(operation: () => Promise<T>): Promise<T> {
@@ -524,6 +591,7 @@ export class RollLogService {
       maxOutstandingBytes: this.maxOutstandingBytes,
       enqueuedEntries: this.enqueuedEntries,
       masterEntriesPersisted: this.masterEntriesPersisted,
+      openRollSegments: this.segments.size,
       userEntriesPersisted: this.userEntriesPersisted,
       droppedEntries: this.droppedEntries,
       droppedWrites: this.droppedWrites,
@@ -783,6 +851,9 @@ export class RollLogService {
       transactionRoot: path.dirname(filePath),
       buffer: active,
       expectedSize: active.length,
+      requireAppendableReplacement: true,
+      expectedTargetSize: stats.size,
+      expectedTargetHash: createHash("sha256").update(source, "utf8").digest("hex"),
       recordDiagnostics: true,
       priority: "background",
       integrity: "sha256",
@@ -940,15 +1011,54 @@ export class RollLogService {
     }
   }
 
+  private masterSegments(): string[] {
+    const dir = checkpointDirectoryForLog(this.masterLogFile);
+    try {
+      return fs.readdirSync(dir, { withFileTypes: true })
+        .filter(entry => entry.isFile() && segmentName.test(entry.name))
+        .map(entry => path.join(dir, entry.name)).sort();
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+        console.warn("[roll-log] Cannot enumerate session segments", error);
+      }
+      return [];
+    }
+  }
+
+  private readActiveLines(startupDeadline?: number): string[] {
+    const files = [this.masterLogFile, ...this.masterSegments().reverse()];
+    const lines: string[] = [];
+    let remaining = 4 * segmentLimit;
+    for (const file of files) {
+      try {
+        if (startupDeadline && file !== this.masterLogFile) {
+          if (Date.now() >= startupDeadline || remaining <= 0) break;
+          const bytes = fs.statSync(file).size;
+          if (bytes > remaining) break;
+          remaining -= bytes;
+        }
+        for (const line of fs.readFileSync(file, "utf8").split(/\r?\n/)) {
+          if (line) lines.push(line);
+        }
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+          console.warn("[roll-log] Cannot read history file", error);
+        }
+      }
+    }
+    if (files.length === 1) return [...new Set(lines)];
+    // The original may become writable again between sessions.
+    return [...new Set(lines)].map(line => ({ line, time: Number(parseRollLogLine(line)?.timestamp) || 0 }))
+      .sort((a, b) => a.time - b.time).map(item => item.line);
+  }
+
   /**
    * Read roll history for a user from master log
    * Returns last N entries (default: all)
    */
   readRollHistory(username: string, limit?: number): RollLogEntry[] {
     try {
-      const activeLines = fs.existsSync(this.masterLogFile)
-        ? fs.readFileSync(this.masterLogFile, "utf-8").trim().split(/\r?\n/).filter(Boolean)
-        : [];
+      const activeLines = this.readActiveLines();
       const matchingActive = activeLines
         .map((line) => ({ line, entry: parseRollLogLine(line) }))
         .filter((item): item is { line: string; entry: RollLogEntry } => (
@@ -1038,19 +1148,14 @@ export class RollLogService {
     console.log("[roll-log] Loading recent history");
 
     try {
-      if (!fs.existsSync(this.masterLogFile)) {
+      const lines = this.readActiveLines(startTime + maxSeconds * 500).reverse();
+      if (!lines.length) {
         console.log(`[roll-log] No master log file found, skipping history load`);
         return { usersLoaded: 0, entriesLoaded: 0, timeMs: 0 };
       }
-
-      // Read file in reverse (most recent first) for efficiency
-      const content = fs.readFileSync(this.masterLogFile, "utf-8");
-      const lines = content.trim().split("\n").filter(Boolean).reverse();
-
       // username is the recipient whose queue originally contained the entry.
       // displayName identifies the actor shown in the formatted roll payload.
       const recipientEntries = new Map<string, RollLogEntry[]>();
-      let totalParsed = 0;
 
       for (const line of lines) {
         // Check timeout
@@ -1068,23 +1173,10 @@ export class RollLogService {
             recipientEntries.set(recipient, []);
           }
 
+          // Older lines may still belong to recipients not seen yet.
           const entries = recipientEntries.get(recipient)!;
           if (entries.length < maxEntriesPerUser) {
             entries.push(parsed);
-            totalParsed++;
-          }
-
-          // Check if we've loaded enough for all recipients we've seen.
-          let allRecipientsFull = true;
-          for (const entries of recipientEntries.values()) {
-            if (entries.length < maxEntriesPerUser) {
-              allRecipientsFull = false;
-              break;
-            }
-          }
-          if (allRecipientsFull && recipientEntries.size > 0) {
-            console.log(`[roll-log] All recipients have ${maxEntriesPerUser} entries, stopping load`);
-            break;
           }
         } catch (parseErr) {
           console.warn(`[roll-log] Failed to parse log line during startup load:`, parseErr);
@@ -1146,7 +1238,7 @@ export class RollLogService {
       const checkpointDirectory = checkpointDirectoryForLog(this.masterLogFile);
       if (fs.existsSync(checkpointDirectory)) {
         for (const entry of fs.readdirSync(checkpointDirectory, { withFileTypes: true })) {
-          if (!entry.isFile() || !entry.name.endsWith(".json.br")) continue;
+          if (!entry.isFile() || (!entry.name.endsWith(".json.br") && !segmentName.test(entry.name))) continue;
           try {
             bytes += fs.statSync(path.join(checkpointDirectory, entry.name)).size;
           } catch {
