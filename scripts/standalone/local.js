@@ -48,6 +48,8 @@ for(const [kind,mouse] of Object.entries({touchstart:'mousedown',touchmove:'mous
   },{capture:true,passive:false});
 }
 window.addEventListener('load',()=>{
+  // Session restore can show the PDF panel without invoking its menu launcher.
+  window.VellumLazyFeatures.load('pdf').then(()=>window.initPdfReaderPanel()).catch(console.error);
   navigator.serviceWorker?.register('./sw.js',{scope:'./'}).catch(console.error);
   const tools=document.createElement('nav');
   function wallpaper(){

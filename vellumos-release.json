@@ -1017,7 +1017,7 @@
     "scripts/standalone/backup.js": "67be13e535a63ecab7feaaba79ccf64a32df4436d489c5942fb9e0903abd6a95",
     "scripts/standalone/build.cjs": "8f09e6797af53dec21367bf56395e08b0a9a4c068e8282bdcdbd3eb1fd6944f9",
     "scripts/standalone/local.css": "6f97026df58d415449f59178a829c5e2d6f7eb996f58545876a58294bf506d4e",
-    "scripts/standalone/local.js": "7494923901460e849eb08e4a488b1fdaa6f24e46cbfbe890fc34b1f9226db2d5",
+    "scripts/standalone/local.js": "8ffc4b123c711d953d97af76bbd58150ede8f72e6315f3eb4cde2106a0e5bd6b",
     "scripts/standalone/map-body.js": "454394548b19c539124d9236cc015d4ecd950d932f2e7caf354663e75e47c470",
     "scripts/standalone/northwatch.js": "a400643c43af191af79d73a0cce50d7a903b64eab36632bf87b0a43331350f02",
     "scripts/standalone/package-lock.json": "09b38a2169a60b1edad1c30ae4ea40c44cb37bc4e109023f9a10bba55a8c4048",
