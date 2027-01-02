@@ -40,6 +40,11 @@ server.listen(0,'127.0.0.1',async()=>{
     });
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:process.env.PAGES_TEST_URL?300000:120000});
     async function checkWindows(){
+      const pdf=page.locator('#pdfReaderPanel');
+      if(await pdf.isVisible()){
+        await page.locator('#closePdfReader').click();
+        await pdf.waitFor({state:'hidden'});
+      }
       for(const id of ['notepadPanel_1','paintPanel_1']){
         const panel=page.locator('#'+id);
         await panel.locator('.btn-minimize').click();
@@ -49,6 +54,8 @@ server.listen(0,'127.0.0.1',async()=>{
       }
       await page.waitForTimeout(150);
       assert.match(await page.locator('#desktopBackground').evaluate(el=>getComputedStyle(el).backgroundImage),/twilight\.png/);
+      const notice=page.locator('.vellum-reduced-mode-dismiss');
+      if(await notice.isVisible())await notice.click();
     }
     await checkWindows();
     const store=()=>page.locator('#localTools').getByRole('button',{name:'App Store',exact:true}).click();

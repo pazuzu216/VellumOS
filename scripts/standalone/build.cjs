@@ -77,6 +77,8 @@ for(const file of ['pdf.min.mjs','pdf.worker.min.mjs'])copy(pdf+'build/'+file,'p
 copy(pdf+'LICENSE','pdf/LICENSE');
 const reader='js/features/vellum-pdf-reader.js';
 const wm='js/ui/window-manager.js';
+// local.js registers the static worker; the server's upgrade protocol doesn't apply.
+edit('js/app.js',"if ('serviceWorker' in navigator) {","if (false) {");
 edit(audio+'index.html','/sheet/4/coc/225/js/','../../js/');
 // Event listeners are not cloned with the panel template. Track bound nodes by identity.
 edit(wm,"if (panel.dataset.vellumPanelControlsSetup === 'true') return;","if (panel._localControlsBound) return;");

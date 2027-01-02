@@ -1,3 +1,4 @@
+#vellumReducedModeNotice{top:auto;bottom:100px;right:12px}
 .twilight-default #desktopBackground:not([style*="background-image: url"]) {background:url(./twilight.png) center / cover !important;}
 #toggleChat,#toggleWebBrowserPanel,#toggleRemoteDesktopViewer,#toggleRemoteDesktopSettings,#openUserAccountsBtn,#switchTsimUserBtn,#startMenuUserStrip,#osUserChip,#loginStatusIcon,#toggleAppManager,#toggleServerFiles {display:none!important}
 #asSettingsBtn,#asShowVttAppsLabel,#toggleRawCommand,#toggleRecoveryCenter,#openBackupSettings,#toggleEmoticons,#exitBtn,#acctOpenLoginBtn,[data-action-id="toggleWebBrowserPanel"]{display:none!important}
