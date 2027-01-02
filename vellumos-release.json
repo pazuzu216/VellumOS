@@ -34,7 +34,7 @@
     ".github/ISSUE_TEMPLATE/bug.md": "21ab3da9a996e9e5a87dee566bd2ffe458da767131252e8a1cf729eb94ee33f8",
     ".github/ISSUE_TEMPLATE/feature.md": "b15c0822f9bdc28717d4999d9841c7e682d622472a5e7bfb4715a924ba86976d",
     ".github/pull_request_template.md": "cc91599b1b6a0415876c1084f5ea69c7f624ff7cadf1028a1bb48a47ea73222f",
-    ".github/workflows/vellumos-ci.yml": "cd295033c3ffd3a51ac7a2254497dc72b14887c616b0d7b960428c2de33c73a1",
+    ".github/workflows/vellumos-ci.yml": "6efe3b060a99fd2fb3dbfb49c7acd9f5a31e4c8f3f67bdbb1ac9c74194635c67",
     ".github/workflows/vellumos-extended.yml": "790f3948bcc329577abc83897d09f6f856dcc4744e417f973071e171046d557e",
     ".github/workflows/vellumos-release.yml": "01d1d4ba2f26ddb6d8e4708c7b4a76160ce58eadddacd11ae26f2a6c681a7824",
     ".gitignore": "c720efa2b56dc460411891844148c819746c8381bae8bb0e0452133416798477",
