@@ -51,7 +51,9 @@ window.addEventListener('load',()=>{
   // Session restore can show the PDF panel without invoking its menu launcher.
   window.VellumLazyFeatures.load('pdf').then(()=>window.initPdfReaderPanel()).catch(console.error);
   navigator.serviceWorker?.register('./sw.js',{scope:'./'}).catch(console.error);
-  const tools=document.createElement('nav');
+  const dialog=document.createElement('dialog');
+  dialog.id='localDesktopDialog';
+  document.body.append(dialog);
   function wallpaper(){
     const value=window.appStorage?.getItem(window.getWallpaperSettingsKey?.()||'coc_wallpaper_settings_vellumos-general');
     let s;
@@ -61,9 +63,7 @@ window.addEventListener('load',()=>{
   }
   wallpaper();
   document.addEventListener('click',()=>setTimeout(wallpaper,50));
-  tools.id='localTools';
-  document.body.append(tools);
-  const button=(name,action,target=tools)=>{
+  const button=(name,action,target=dialog)=>{
     const b=document.createElement('button');
     b.textContent=name;b.onclick=action;target.append(b);
   };
@@ -73,20 +73,40 @@ window.addEventListener('load',()=>{
     frame.id='northwatch';frame.title='Northwatch';
     frame.src='./apps/ttrpg-map/index.html';document.body.append(frame);
   }
-  button('Maps',openMap);
-  button('App Store',()=>window.toggleAppStorePanel(true));
+  const search=document.querySelector('.start-dropdown .start-search-container');
+  for(const [name,icon,action] of [
+    ['Maps','map',openMap],
+    ['App Store','programs',()=>window.toggleAppStorePanel(true)],
+    ['Local desktop','settings',()=>dialog.showModal()]
+  ].reverse()){
+    const item=document.createElement('button');
+    item.className='menu-option';
+    item.dataset.startMenuFixed='true';
+    item.dataset.localMenu=name;
+    item.innerHTML='<span class="menu-option-content"><img class="menu-icon" alt="" src="icons/menu/'+icon+'.svg">'+name+'</span>';
+    item.onclick=()=>{
+      if(search.closest('.start-dropdown').classList.contains('show'))window.closeVellumStartMenu();
+      action();
+    };
+    search.after(item);
+  }
   const launchers=new Map([
     ['Maps',openMap],['Notepad',()=>window.toggleNotepadPanel()],
     ['Paint',()=>window.togglePaintPanel()],['Calculator',()=>window.toggleCalculatorPanel()],
-    ['PDF Reader',()=>window.togglePdfReaderPanel()],['Media Player',()=>window.toggleMediaPlayerPanel()]
+    ['PDF Reader',()=>window.togglePdfReaderPanel()],['Media Player',()=>window.toggleMediaPlayerPanel()],
+    ['App Manager',()=>window.toggleAppManagerPanel(true)],
+    ['File Manager',()=>document.getElementById('toggleFileManager').click()],
+    ['Activity Log',()=>document.getElementById('toggleActivityLog').click()],
+    ['Clipboard Manager',()=>window.toggleClipboardManagerPanel()],
+    ['Screenshot Tool',()=>window.toggleScreenshotToolPanel()],
+    ['Task Manager',()=>window.toggleTaskManagerPanel()],
+    ['Startup Manager',()=>window.toggleStartupManagerPanel()],
+    ['System Information',()=>window.toggleSystemInfoPanel()]
   ]);
   document.getElementById('asAppList').addEventListener('click',e=>{
     const launch=launchers.get(e.target.closest('[data-local-app]')?.dataset.localApp);
     if(launch){window.toggleAppStorePanel();launch()}
   });
-  const dialog=document.createElement('dialog');
-  tools.append(dialog);
-  button('Local desktop',()=>dialog.showModal());
   for(const name of ['Paint','Notepad'])button(name,()=>{dialog.close();window['toggle'+name+'Panel']()},dialog);
   async function example(){
     const last=selector=>Array.from(document.querySelectorAll(selector)).at(-1);

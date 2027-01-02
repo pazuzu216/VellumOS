@@ -34,7 +34,15 @@ const apps=[
   ['Notepad','notepad','Write plain text notes.'],
   ['Calculator','calculator','Calculate and plot functions.'],
   ['PDF Reader','shortcut-pdf','Read local PDF files.'],
-  ['Media Player','shortcut-video','Play your audio and video files.']
+  ['Media Player','shortcut-video','Play your audio and video files.'],
+  ['File Manager','file-manager','Browse and organize local files.'],
+  ['Clipboard Manager','help','Review recent clipboard items.'],
+  ['Screenshot Tool','help','Capture a screenshot.'],
+  ['Task Manager','programs','Inspect running apps and windows.'],
+  ['App Manager','programs','Manage installed apps.'],
+  ['Startup Manager','settings','Choose which apps open at startup.'],
+  ['Activity Log','help','Review desktop events.'],
+  ['System Information','help','Inspect the browser and desktop environment.']
 ].map(([name,iconName,description])=>({name,iconName,description,builtin:true}));
 apps.push({name:audiobook.name,version:audiobook.version,icon:audio+'icon.png',
   manifestUrl:audio+'manifest.json',description:'Listen to local audiobooks and resume playback.'});

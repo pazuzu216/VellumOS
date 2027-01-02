@@ -58,7 +58,12 @@ server.listen(0,'127.0.0.1',async()=>{
       if(await notice.isVisible())await notice.click();
     }
     await checkWindows();
-    const store=()=>page.locator('#localTools').getByRole('button',{name:'App Store',exact:true}).click();
+    const start=async name=>{
+      assert.equal(await page.locator('#localTools').count(),0);
+      await page.locator('.start-button').click();
+      await page.locator('[data-local-menu="'+name+'"]').click();
+    };
+    const store=()=>start('App Store');
     await store();
     await page.locator('#asAppList [data-action="store-install"]').click();
     await page.getByText('Install and Allow',{exact:true}).click();
@@ -77,7 +82,7 @@ server.listen(0,'127.0.0.1',async()=>{
     console.log('boot',errors);
     let map=page.frameLocator('#northwatch');
     const open=async()=>{
-      await page.locator('#localTools > button').first().click();
+      await start('Maps');
       await map.locator('output').waitFor();
     };
     const click=label=>map.getByRole('button',{name:label,exact:true}).click();
@@ -119,7 +124,7 @@ server.listen(0,'127.0.0.1',async()=>{
     await checkWindows();
     await store();
     await page.locator('[data-local-app="Maps"]').waitFor();
-    assert.equal(await page.locator('#asAppList [data-local-app]').count(),6);
+    assert.equal(await page.locator('#asAppList [data-local-app]').count(),14);
     await page.locator('#closeAppStore').click();
     await open();
     assert.deepEqual((await saved()).positions,pos);

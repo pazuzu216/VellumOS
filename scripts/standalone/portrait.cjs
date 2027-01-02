@@ -6,7 +6,10 @@ module.exports=async function portrait(browser,url){
     page.setDefaultTimeout(process.env.PAGES_TEST_URL?90000:16000);
     await page.goto(url);
     await page.waitForFunction(()=>document.querySelector('#notepadTextarea_1')?.value.includes('NORTHWATCH'));
-    const open=()=>page.locator('#localTools > button').first().tap();
+    const open=async()=>{
+      await page.locator('#vellumMobileStart').tap();
+      await page.locator('.vellum-mobile-start-tile').filter({hasText:'Maps'}).tap();
+    };
     const map=page.frameLocator('#northwatch');
     const tap=name=>map.getByRole('button',{name,exact:true}).tap();
     const state=()=>page.evaluate(()=>JSON.parse(appStorage.getItem('northwatch-v1')));

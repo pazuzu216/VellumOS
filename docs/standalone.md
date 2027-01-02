@@ -7,10 +7,11 @@ Use the self-hosted edition for shared rooms, server storage and multiplayer.
 
 On first launch, Paint opens an editable island illustration and Notepad
 opens the session notes. Use the taskbar to switch between windows on a
-phone. **Local desktop > Restore example desktop** opens new copies of
+phone. **Start > Local desktop > Restore example desktop** opens new copies of
 both examples. It does not reset the map.
 
-Select **Maps** to explore Northwatch with six tokens. Drag a token to
+Open **Start > App Store** to launch built-in tools or install the audiobook player.
+Select **Start > Maps** to explore Northwatch with six tokens. Drag a token to
 move it or drag empty ground to pan. Tap **Multi**, tap several tokens,
 then choose **Move** and drag one of them. On a keyboard you can also
 Ctrl-click to select. Pinch, scroll or use **+** and **-** to zoom.
@@ -24,7 +25,7 @@ Return in the same browser profile. Data is local to this site and is
 not synced between devices. Private browsing, storage limits or clearing
 site data can remove your changes. Do not store sensitive data here.
 
-Choose **Local desktop > Back up documents and map** to download a JSON
+Choose **Start > Local desktop > Back up documents and map** to download a JSON
 file. It includes regular files in Documents, Desktop, Pictures, Downloads,
 Music and Videos, open notes, Paint canvases and the saved map view and
 positions. It is not an encrypted backup or a full desktop image.
