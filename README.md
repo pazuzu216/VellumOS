@@ -1,5 +1,11 @@
 # VellumOS
 
+**[Try VellumOS in your browser](https://pazuzu216.github.io/VellumOS/)** | [Browser edition guide](docs/standalone.md)
+
+No account or server setup needed. Sketch in Paint, edit the session notes
+or move tokens in Northwatch with Maps. Changes stay in this browser
+profile. Use the self-hosted edition for multiplayer and shared files.
+
 VellumOS is a **self-hosted desktop and app platform** you can run on your
 own computer or share with a group. Open it in a browser or install it as
 a web app.

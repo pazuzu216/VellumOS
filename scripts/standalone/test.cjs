@@ -5,9 +5,10 @@ server.listen(0,'127.0.0.1',async()=>{
   try{
     browser=await pw[name].launch();
     const url=process.env.PAGES_TEST_URL||'http://127.0.0.1:'+server.address().port+'/VellumOS/';
+    if(name==='chromium')await require('./portrait.cjs')(browser,url);
     const context=await browser.newContext({viewport:{width:1366,height:768},hasTouch:true});
     let page=await context.newPage();
-    page.setDefaultTimeout(16000);
+    page.setDefaultTimeout(process.env.PAGES_TEST_URL?90000:16000);
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     page.on('websocket',s=>errors.push(s.url()));
@@ -37,7 +38,7 @@ server.listen(0,'127.0.0.1',async()=>{
       const data=await virtualFS.read(restored+'/Documents/standalone.txt');
       if(data.data!=='portable')throw Error('Failed storage round trip');
     });
-    await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:120000});
+    await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:process.env.PAGES_TEST_URL?300000:120000});
     await page.evaluate(async()=>{
       const doc=new window.jspdf.jsPDF();doc.text('Northwatch',10,10);
       await window.openPdfReaderFromBase64(doc.output('datauristring').split(',')[1],'demo.pdf');
