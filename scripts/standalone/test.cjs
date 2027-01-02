@@ -1,0 +1,90 @@
+const pw=require('playwright'),assert=require('node:assert/strict'),server=require('./serve.cjs');
+const name=process.argv[2]||'chromium';
+server.listen(0,'127.0.0.1',async()=>{
+  let browser;
+  try{
+    browser=await pw[name].launch();
+    const url=process.env.PAGES_TEST_URL||'http://127.0.0.1:'+server.address().port+'/VellumOS/';
+    const page=await browser.newPage({viewport:{width:1366,height:768},hasTouch:true});
+    page.setDefaultTimeout(16000);
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    page.on('websocket',s=>errors.push(s.url()));
+    page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(url))errors.push(r.url().slice(0,100))});
+    page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url().slice(0,100))});
+    await page.addInitScript(()=>{if(window!==top)return;window.testStorage=localStorage;if(!localStorage.getItem('tracker-test'))localStorage.setItem('tracker-test','safe')});
+    await page.goto(url);
+    await page.waitForFunction(()=>document.querySelector('#notepadTextarea_1')?.value.includes('NORTHWATCH'));
+    await page.locator('#notepadTextarea_1').fill('Keep my changes');
+    await page.evaluate(async()=>{
+      const path='home/'+userManager.getCurrentUser()+'/Documents/standalone.txt';
+      await virtualFS.write(path,'portable','notepad','text/plain');
+      const snapshot=await localDocuments.backup();
+      await virtualFS.deleteFile(path);
+      const restored=await localDocuments.restore(snapshot);
+      const data=await virtualFS.read(restored+'/Documents/standalone.txt');
+      if(data.data!=='portable')throw Error('Failed storage round trip');
+    });
+    await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:120000});
+    await page.evaluate(async()=>{
+      const doc=new window.jspdf.jsPDF();doc.text('Northwatch',10,10);
+      await window.openPdfReaderFromBase64(doc.output('datauristring').split(',')[1],'demo.pdf');
+    });
+    await page.waitForFunction(()=>document.querySelector('#pdfReaderCanvas')?.width>300);
+    const dismiss=page.locator('.vellum-reduced-mode-dismiss');
+    if(await dismiss.isVisible())await dismiss.click();
+    await page.locator('#closePdfReader').click();
+    const snap=n=>page.screenshot({path:require('path').join(require('os').tmpdir(),name+n+'.png')});
+    await snap('desktop');
+    console.log('boot',errors);
+    const map=page.frameLocator('#northwatch');
+    const open=async()=>{
+      await page.locator('#localTools > button').first().click();
+      await map.locator('output').waitFor();
+    };
+    const click=label=>map.getByRole('button',{name:label,exact:true}).click();
+    await open();
+    await click('Fit');
+    await snap('before');
+    const saved=()=>page.evaluate(()=>JSON.parse(appStorage.getItem('northwatch-v1')));
+    const box=await map.locator('#boardCanvas').boundingBox();
+    const scale=(await saved()).view.zoom;
+    console.log(box,scale);
+    async function drag(x,y,dx=0){
+      const left=box.x+box.width/2+(x-400)*scale,top=box.y+box.height/2+(y-280)*scale;
+      await page.mouse.move(left,top);await page.mouse.down();
+      await page.mouse.move(left+dx*scale,top,{steps:5});await page.mouse.up();
+    }
+    await click('Multi');await drag(300,380);await drag(380,380);
+    console.log('selection',await map.locator('output').textContent(),errors);
+    assert.equal(await map.locator('output').textContent(),'2 selected');
+    await click('Move');await drag(300,380,40);
+    let pos=(await saved()).positions;
+    assert.ok(Math.abs(pos[0].x-340)<2&&Math.abs(pos[1].x-420)<2);
+    await click('Measure');await drag(100,100,120);
+    assert.match(await map.locator('output').textContent(),/3.0 squares/);
+    await click('Close');
+    // Stop the actual origin. WebKit's network emulation also blocks service worker navigations.
+    if(!process.env.PAGES_TEST_URL){server.close();server.closeAllConnections()}
+    else await page.context().setOffline(true);
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.waitForTimeout(4200);
+    assert.equal(await page.locator('#notepadTextarea_1').inputValue(),'Keep my changes');
+    await open();
+    assert.deepEqual((await saved()).positions,pos);
+    for(const [width,height] of [[1920,1080],[768,1024],[390,844],[320,568]]){
+      await page.setViewportSize({width,height});await click('Fit');
+      await map.getByText('Multi',{exact:true}).tap();
+      await snap('map'+width);
+    }
+    page.once('dialog',d=>d.accept());
+    await click('Reset Map');
+    assert.equal((await saved()).positions[0].x,300);
+    await click('Close');
+    await snap('mobile');
+    assert.equal(await page.evaluate(()=>window.testStorage.getItem('tracker-test')),'safe');
+    assert.deepEqual(errors,[]);
+    console.log('PASS',name);
+  }catch(e){console.error(e);process.exitCode=1}
+  finally{await browser?.close();server.close();}
+});

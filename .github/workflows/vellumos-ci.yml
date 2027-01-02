@@ -72,3 +72,56 @@ jobs:
         run: node node_modules/jest/bin/jest.js --config packages/tests/jest.config.cjs --runInBand --runTestsByPath packages/tests/src/vellumos_browser_profile_preservation.test.ts
       - run: npx playwright install chromium
       - run: npm run test:release:ui
+
+  standalone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22.24.0'
+          package-manager-cache: false
+      - run: npm ci --prefix scripts/standalone --omit=optional --ignore-scripts
+      - run: npm audit --prefix scripts/standalone --audit-level=high
+      - run: npm run build:standalone
+      - run: npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts "playwright@$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")"
+      - run: "$RUNNER_TEMP/browser/node_modules/.bin/playwright install --with-deps chromium firefox webkit"
+      - name: Test Pages without a TSim process
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
+          for engine in chromium firefox webkit; do npm run test:standalone -- "$engine"; done
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: dist/VellumOS
+
+  pages:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [guards, windows-install, standalone]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Require the matching release checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in {1..70}; do
+            result=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/vellumos-release.yml/runs?event=push&head_sha=$GITHUB_SHA" --jq '.workflow_runs[0].conclusion // "pending"')
+            if [ "$result" = success ]; then exit 0; fi
+            if [ "$result" != pending ]; then exit 1; fi
+            sleep 15
+          done
+          exit 1
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346

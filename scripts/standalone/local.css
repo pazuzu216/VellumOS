@@ -1,0 +1,18 @@
+.twilight-default #desktopBackground:not([style*="background-image: url"]) {background:url(./twilight.png) center / cover !important;}
+#toggleChat,#toggleWebBrowserPanel,#toggleRemoteDesktopViewer,#toggleRemoteDesktopSettings,#openUserAccountsBtn,#switchTsimUserBtn,#startMenuUserStrip,#osUserChip,#loginStatusIcon,#toggleAppManager,#toggleServerFiles {display:none!important}
+#toggleAppStorePanel,#toggleRawCommand,#toggleRecoveryCenter,#openBackupSettings,#toggleEmoticons,#exitBtn,#acctOpenLoginBtn,[data-action-id="toggleAppStorePanel"],[data-action-id="toggleWebBrowserPanel"]{display:none!important}
+#localTools {position:fixed;z-index:50;right:10px;bottom:55px;display:flex;gap:4px;flex-wrap:wrap;max-width:95vw}
+#localTools:has(dialog[open]){z-index:2147483644}
+#localTools dialog{background:#202b31;color:white;padding:18px;border-radius:6px;max-width:85vw}
+#localTools dialog button{display:block;width:100%;margin:6px 0}
+#localTools button {font:14px system-ui;background:#172c37;color:white;border:1px solid #ffffff60;padding:8px;border-radius:4px}
+#northwatch {position:fixed;inset:0;width:100%;height:100%;border:none;z-index:2147483645}
+@media(max-width:800px){
+  #localTools{bottom:auto;top:6px;left:5px;right:auto;z-index:2147483000}
+  #localTools>button{font-size:12px;padding:7px}
+  #connectionWarningIcon,.login-status-icon{display:none!important}
+  .paint-header,.notepad-header{display:flex!important;min-width:0!important}
+  .paint-header h3,.notepad-header h3{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  [id^=paintPanel_],[id^=notepadPanel_]{left:0!important;top:40px!important;width:100vw!important;height:calc(100dvh - 88px)!important;max-height:calc(100dvh - 88px)!important}
+  [id^=paintPanel_],[id^=notepadPanel_]{max-width:100vw!important;max-height:calc(100dvh - 48px)!important;min-width:0!important}
+}

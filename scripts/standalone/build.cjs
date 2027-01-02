@@ -1,0 +1,77 @@
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const legacy='packages/server/legacy/',desktop=legacy+'sheet/4/coc/225/',out='dist/VellumOS/';
+if(fs.existsSync('dist')&&fs.lstatSync('dist').isSymbolicLink()) throw Error('Unexpected dist link');
+fs.rmSync(out,{recursive:true,force:true});
+function write(dest,bytes){
+  fs.mkdirSync(path.dirname(out+dest),{recursive:true});
+  fs.writeFileSync(out+dest,bytes);
+}
+function copy(src,dest){
+  if(fs.lstatSync(src).isSymbolicLink())throw Error(src);
+  if(fs.statSync(src).isDirectory()){
+    for(const f of fs.readdirSync(src)) copy(src+'/'+f,dest+'/'+f);
+  }else write(dest,fs.readFileSync(src));
+}
+for(const f of fs.readdirSync(desktop)){
+  if(['assets','icons','css','js','theme-presets'].includes(f)||/^[\w.-]+\.(png|svg|ico|wasm|gif)$|^brotli.*\.js$/.test(f))copy(desktop+f,f);
+}
+copy(legacy+'shared/operation-layer.js','shared/operation-layer.js');
+copy(legacy+'apps/ttrpg-map','apps/ttrpg-map');
+copy(legacy+'apps/vellum-app-lifecycle.js','apps/vellum-app-lifecycle.js');
+copy(desktop+'theme-presets/coc-default-look.json.br','themes/vellumos-general/theme.json.br');
+write('test-apps/app-store-catalog.json',JSON.stringify({version:1,name:'Local',apps:[]}));
+for(const f of ['LICENSE','THIRD_PARTY_NOTICES.md','docs/twilight.png'])copy(f,path.basename(f));
+for(const f of ['local.js','northwatch.js','local.css','backup.js'])copy(__dirname+'/'+f,f);
+const html=fs.readFileSync(desktop+'index.html','utf8')
+  .replace('</head>','<script src="backup.js"></script></head>')
+  .replace('async src="https://cdnjs.cloudflare.com/ajax/libs/jspdf','defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf')
+  .replace(/<iframe id="webBrowserFrame".*?<\/iframe>/,'')
+  .replace(/<link\b[^>]*https:\/\/fonts\.[^>]+>/g,'')
+  .replaceAll('<option value="server">Remote</option>','')
+  .replace('<head>','<head><script src="./local.js"></script><script src="./northwatch.js"></script><link rel="stylesheet" href="./local.css">')
+  .replace('<script src="/api/vellumos/runtime-profile.js"></script>','')
+  .replaceAll('src="/shared/','src="./shared/');
+write('index.html',html.replace('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','./pdf/jspdf.umd.min.js')
+  .replace('https://html2canvas.hertzen.com/dist/html2canvas.min.js','./pdf/html2canvas.min.js'));
+for(const [name,file] of [['jspdf','jspdf.umd.min.js'],['html2canvas','html2canvas.min.js']]){
+  const dep=__dirname+'/node_modules/'+name;
+  copy(dep+'/dist/'+file,'pdf/'+file);
+  copy(dep+'/LICENSE','pdf/'+name+'-LICENSE.txt');
+}
+write('css/styles.css',fs.readFileSync(desktop+'css/styles.css','utf8').replace(/^@import .*fonts.googleapis.com.*$/gm,''));
+function edit(file,from,to){
+  const src=fs.readFileSync(out+file,'utf8').replaceAll('\r\n','\n');
+  if(!src.includes(from))throw Error('Missing build hook: '+from);
+  write(file,src.replace(from,to));
+}
+edit('js/modules/login.js','async function initializeLogin() {','async function initializeLogin() { setOfflineMode(); return {success:false,offline:true};');
+edit('js/modules/websocket-remote.js','function connect() {','function connect() {return;');
+edit('js/app.js','sessionStorage.clear();','sessionStorage.clear(); location.reload(); return;');
+edit('index.html','navigator.serviceWorker.getRegistrations()','Promise.resolve([])');
+edit('index.html','window.caches.keys()','Promise.resolve([])');
+edit('js/ui/window-manager.js',"'toggleWebBrowserPanel',\n            'toggleMediaPlayerPanel',\n            'toggleAppStorePanel'","'togglePaintPanel', 'toggleMediaPlayerPanel', 'toggleNotepadPanel'");
+edit('js/modules/file-manager.js',"right: { mode: 'server'","right: { mode: 'local'");
+edit('js/ui/custom-dialogs.js','var allowServer = options.allowServer !== false;', 'var allowServer = false;');
+edit('js/ui/custom-dialogs.js','const showServerOption = options.showServer;', 'const showServerOption = false;');
+const pdf=__dirname+'/node_modules/pdfjs-dist/';
+for(const file of ['pdf.min.mjs','pdf.worker.min.mjs'])copy(pdf+'build/'+file,'pdf/'+file);
+copy(pdf+'LICENSE','pdf/LICENSE');
+const reader='js/features/vellum-pdf-reader.js';
+edit(reader,'function ensurePdfJsLoaded() {',`async function ensurePdfJsLoaded() {
+    window.pdfjsLib ||= await import(new URL('pdf/pdf.min.mjs',document.baseURI));
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc=new URL('pdf/pdf.worker.min.mjs',document.baseURI).href;
+    return window.pdfjsLib;
+}
+function unusedPdfLoader() {`);
+edit('apps/ttrpg-map/index.html','src="/shared/','src="../../shared/');
+edit('apps/ttrpg-map/index.html','<head>','<head><script src="../../northwatch.js"></script>');
+edit('apps/ttrpg-map/js/app.js','if (object.label && !terrain) {','if (object.label && !terrain && zoom>2) {');
+edit('apps/ttrpg-map/js/app.js','async function boot() {','async function boot() {\n'+fs.readFileSync(__dirname+'/map-body.js','utf8')+'\nreturn;');
+const {share_target,...manifest}=JSON.parse(fs.readFileSync(desktop+'manifest.json'));
+write('manifest.json',JSON.stringify({...manifest,id:'./',scope:'./',start_url:'./',description:'Local VellumOS desktop'}));
+const files=fs.readdirSync(out,{recursive:true}).filter(f=>fs.statSync(out+f).isFile()).sort();
+const hash=crypto.createHash('sha256');
+for(const f of files)hash.update(f.replaceAll('\\','/')).update(fs.readFileSync(out+f));
+const sw=fs.readFileSync(__dirname+'/worker.js','utf8');
+write('sw.js','const cacheId="vellum-pages-'+hash.update(sw).digest('hex').slice(0,16)+'",files='+JSON.stringify(files.map(f=>'./'+f.replaceAll('\\','/')))+';\n'+sw);
+console.log('Standalone files:',files.length);

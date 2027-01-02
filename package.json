@@ -7,6 +7,9 @@
     "packages/*"
   ],
   "scripts": {
+    "build:standalone": "node scripts/standalone/build.cjs",
+    "test:standalone": "node scripts/standalone/test.cjs",
+    "preview:standalone": "node scripts/standalone/serve.cjs",
     "build": "npm run build --workspace @tsim/shared --workspace @tsim/entropy-agent --workspace @tsim/server",
     "setup:tsim": "node scripts/setup-tsim.cjs",
     "chat:pq-build": "esbuild scripts/chat-pq-worker.mjs --bundle --minify --outfile=packages/server/legacy/sheet/4/coc/225/js/modules/chat-pq-worker.js",

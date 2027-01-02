@@ -1,0 +1,113 @@
+(() => {
+'use strict';
+const prefix='vellum-pages:';
+if(window.caches){
+  const list=caches.keys.bind(caches),remove=caches.delete.bind(caches);
+  caches.keys=async()=> (await list()).filter(k=>k.startsWith('vellum-pages-'));
+  caches.delete=k=>k.startsWith('vellum-pages-')?remove(k):Promise.resolve(false);
+}
+if(window.BroadcastChannel){
+  const Channel=window.BroadcastChannel;
+  window.BroadcastChannel=class extends Channel{constructor(name){super(prefix+name)}};
+}
+window.VELLUM_DEPLOYMENT_PROFILE={schema:'tsim-deployment-profile-v1',id:'general',features:{vtt:false,dice:false,maps:false}};
+for(const key of ['localStorage','sessionStorage']){
+  const db=window[key];
+  const keys=()=>Object.keys(db).filter(k=>k.startsWith(prefix));
+  const api={
+    getItem:k=>db.getItem(prefix+k),setItem:(k,v)=>db.setItem(prefix+k,v),
+    removeItem:k=>db.removeItem(prefix+k),clear:()=>keys().forEach(k=>db.removeItem(k)),
+    key:i=>keys()[i]?.slice(prefix.length)??null,get length(){return keys().length;}
+  };
+  Object.defineProperty(window,key,{value:new Proxy(api,{
+    get:(o,k)=>k in o?o[k]:o.getItem(k),set:(o,k,v)=>{o.setItem(k,v);return true;},
+    ownKeys:()=>keys().map(k=>k.slice(prefix.length)),
+    getOwnPropertyDescriptor:()=>({enumerable:true,configurable:true})
+  }),configurable:true});
+}
+for(const method of ['open','deleteDatabase']){
+  const call=indexedDB[method].bind(indexedDB);
+  indexedDB[method]=(name,...args)=>call(prefix+name,...args);
+}
+if(indexedDB.databases){
+  const list=indexedDB.databases.bind(indexedDB);
+  indexedDB.databases=async()=> (await list()).filter(x=>x.name.startsWith(prefix)).map(x=>({...x,name:x.name.slice(prefix.length)}));
+}
+const root=new URL('./',location.href);
+window.addEventListener('load',()=>{
+  navigator.serviceWorker?.register('./sw.js',{scope:'./'}).catch(console.error);
+  const tools=document.createElement('nav');
+  function wallpaper(){
+    document.documentElement.classList.toggle('twilight-default',!window.appStorage?.getItem(window.getWallpaperSettingsKey?.()||'coc_wallpaper_settings_vellumos-general'));
+  }
+  wallpaper();
+  document.addEventListener('click',()=>setTimeout(wallpaper,50));
+  tools.id='localTools';
+  document.body.append(tools);
+  const button=(name,action,target=tools)=>{
+    const b=document.createElement('button');
+    b.textContent=name;b.onclick=action;target.append(b);
+  };
+  button('Maps',()=>{
+    const frame=document.createElement('iframe');
+    frame.id='northwatch';frame.title='Northwatch';
+    frame.src='./apps/ttrpg-map/index.html';document.body.append(frame);
+  });
+  const dialog=document.createElement('dialog');
+  tools.append(dialog);
+  button('Local desktop',()=>dialog.showModal());
+  for(const name of ['Paint','Notepad'])button(name,()=>{dialog.close();window['toggle'+name+'Panel']()},dialog);
+  async function example(){
+    const last=selector=>Array.from(document.querySelectorAll(selector)).at(-1);
+    async function launch(name,selector){
+      const previous=last(selector);
+      await window[name]();
+      for(let i=0;i<120;i++){
+        if(last(selector)&&last(selector)!==previous)return last(selector);
+        await new Promise(r=>setTimeout(r,100));
+      }
+      throw Error('Could not open '+name);
+    }
+    const canvas=await launch('togglePaintPanel','[id^="paintCanvas_"]');
+    const panel=document.getElementById(canvas.id.replace('Canvas','Panel'));
+    const image=new Image();
+    image.src=northwatch();await image.decode();
+    canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+    if(innerWidth>=1050)Object.assign(panel.style,{left:'8vw',top:'9vh',width:'54vw',height:'81vh'});
+    window.saveAllPaintInstances?.();
+    const note=await launch('toggleNotepadPanel','[id^="notepadTextarea_"]');
+    note.value='NORTHWATCH  /  Session 03\n========================\n\nThe lighthouse went dark at midnight.\nBy dawn, the last ferry had vanished.\n\nSCENE 1: THE SOUTH PIER\n\n  - Fresh footprints lead to the gate.\n  - A brass key hangs from a mooring post.\n  - The watch captain knows more than she says.';
+    note.dispatchEvent(new Event('input',{bubbles:true}));
+    const pad=document.getElementById(note.id.replace('Textarea','Panel'));
+    if(innerWidth>=1050)Object.assign(pad.style,{left:'64vw',top:'17vh',width:'34vw',height:'59vh'});
+    localStorage.setItem('example','1');
+  }
+  button('Restore example desktop',()=>{if(confirm('Open new copies of the examples?')){dialog.close();example()}},dialog);
+  button('Back up documents and map',async()=>{
+    try{
+      const snapshot=await localDocuments.backup();
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([JSON.stringify(snapshot)],{type:'application/json'}));
+      a.download='VellumOS-documents.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    }catch(e){alert(e.message)}
+  },dialog);
+  button('Restore documents and map',()=>{
+    const input=document.createElement('input');input.type='file';input.accept='.json';
+    input.onchange=async()=>{
+      if(!confirm('Recover files into a new Documents folder and replace saved map positions?'))return;
+      try{alert('Restored to '+await localDocuments.restore(JSON.parse(await input.files[0].text())))}
+      catch(e){alert(e.message)}
+    };
+    input.click();
+  },dialog);
+  button('Close',()=>dialog.close(),dialog);
+  setTimeout(()=>{if(!localStorage.getItem('example')&&!appStorage.getItem('coc_notepad_instances')&&!appStorage.getItem('coc_paint_instances'))example();},1600);
+});
+const request=window.fetch.bind(window);
+window.fetch=(input,...args)=>{
+  const url=new URL(input.url||input,location.href);
+  if(!url.href.startsWith(root.href)&&!['blob:','data:'].includes(url.protocol))
+    return Promise.resolve(new Response(null,{status:404}));
+  return request(input,...args);
+};
+})();
