@@ -34,6 +34,19 @@ if(indexedDB.databases){
   indexedDB.databases=async()=> (await list()).filter(x=>x.name.startsWith(prefix)).map(x=>({...x,name:x.name.slice(prefix.length)}));
 }
 const root=new URL('./',location.href);
+// Paint uses mouse coordinates for all of its drawing tools.
+let activeCanvas;
+for(const [kind,mouse] of Object.entries({touchstart:'mousedown',touchmove:'mousemove',touchend:'mouseup',touchcancel:'mouseup'})){
+  document.addEventListener(kind,e=>{
+    if(kind==='touchstart'&&e.touches.length===1&&e.target.matches('canvas[data-original-id="paintCanvas"]'))
+      activeCanvas=e.target;
+    if(!activeCanvas)return;
+    e.preventDefault();
+    const touch=e.changedTouches[0];
+    activeCanvas.dispatchEvent(new MouseEvent(mouse,{bubbles:true,clientX:touch.clientX,clientY:touch.clientY,buttons:mouse==='mouseup'?0:1}));
+    if(mouse==='mouseup')activeCanvas=null;
+  },{capture:true,passive:false});
+}
 window.addEventListener('load',()=>{
   navigator.serviceWorker?.register('./sw.js',{scope:'./'}).catch(console.error);
   const tools=document.createElement('nav');

@@ -7,6 +7,8 @@
 #localTools dialog button{display:block;width:100%;margin:6px 0}
 #localTools button {font:14px system-ui;background:#172c37;color:white;border:1px solid #ffffff60;padding:8px;border-radius:4px}
 #northwatch {position:fixed;inset:0;width:100%;height:100%;border:none;z-index:2147483645}
+canvas[data-original-id="paintCanvas"]{touch-action:none}
+#mediaPlayerOpenServer,#pdfReaderOpenServer{display:none!important}
 @media(max-width:800px){
   #localTools{bottom:auto;top:6px;left:5px;right:auto;z-index:2147483000}
   #localTools>button{font-size:12px;padding:7px}

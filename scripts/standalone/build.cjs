@@ -57,6 +57,11 @@ const pdf=__dirname+'/node_modules/pdfjs-dist/';
 for(const file of ['pdf.min.mjs','pdf.worker.min.mjs'])copy(pdf+'build/'+file,'pdf/'+file);
 copy(pdf+'LICENSE','pdf/LICENSE');
 const reader='js/features/vellum-pdf-reader.js';
+// Lazy first launch can save the example before delayed session restoration runs.
+for(const [app,panel] of [['Paint','paint'],['Notepad','notepad']]){
+  edit('js/features/vellum-'+panel+'.js','const panelId = `'+panel+'Panel_${instanceNum}`;',
+    'const panelId = `'+panel+'Panel_${instanceNum}`; if(document.getElementById(panelId)) return;');
+}
 edit(reader,'function ensurePdfJsLoaded() {',`async function ensurePdfJsLoaded() {
     window.pdfjsLib ||= await import(new URL('pdf/pdf.min.mjs',document.baseURI));
     window.pdfjsLib.GlobalWorkerOptions.workerSrc=new URL('pdf/pdf.worker.min.mjs',document.baseURI).href;

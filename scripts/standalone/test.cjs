@@ -5,17 +5,29 @@ server.listen(0,'127.0.0.1',async()=>{
   try{
     browser=await pw[name].launch();
     const url=process.env.PAGES_TEST_URL||'http://127.0.0.1:'+server.address().port+'/VellumOS/';
-    const page=await browser.newPage({viewport:{width:1366,height:768},hasTouch:true});
+    const context=await browser.newContext({viewport:{width:1366,height:768},hasTouch:true});
+    let page=await context.newPage();
     page.setDefaultTimeout(16000);
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     page.on('websocket',s=>errors.push(s.url()));
     page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(url))errors.push(r.url().slice(0,100))});
     page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url().slice(0,100))});
-    await page.addInitScript(()=>{if(window!==top)return;window.testStorage=localStorage;if(!localStorage.getItem('tracker-test'))localStorage.setItem('tracker-test','safe')});
+    await context.addInitScript(()=>{if(window!==top)return;window.testStorage=localStorage});
+    await page.addInitScript(()=>localStorage.setItem('tracker-test','safe'));
     await page.goto(url);
     await page.waitForFunction(()=>document.querySelector('#notepadTextarea_1')?.value.includes('NORTHWATCH'));
     await page.locator('#notepadTextarea_1').fill('Keep my changes');
+    await page.locator('#paintCanvas_1').evaluate(canvas=>{
+      const box=canvas.getBoundingClientRect(),before=canvas.toDataURL();
+      for(const [type,x] of [['touchstart',40],['touchmove',95],['touchend',95]]){
+        const event=new Event(type,{bubbles:true,cancelable:true});
+        const point={clientX:box.left+x,clientY:box.top+40};
+        Object.assign(event,{touches:type==='touchend'?[]:[point],changedTouches:[point]});
+        canvas.dispatchEvent(event);
+      }
+      if(canvas.toDataURL()===before)throw Error('Touch drawing did not change Paint');
+    });
     await page.evaluate(async()=>{
       const path='home/'+userManager.getCurrentUser()+'/Documents/standalone.txt';
       await virtualFS.write(path,'portable','notepad','text/plain');
@@ -37,7 +49,7 @@ server.listen(0,'127.0.0.1',async()=>{
     const snap=n=>page.screenshot({path:require('path').join(require('os').tmpdir(),name+n+'.png')});
     await snap('desktop');
     console.log('boot',errors);
-    const map=page.frameLocator('#northwatch');
+    let map=page.frameLocator('#northwatch');
     const open=async()=>{
       await page.locator('#localTools > button').first().click();
       await map.locator('output').waitFor();
@@ -67,8 +79,16 @@ server.listen(0,'127.0.0.1',async()=>{
     // Stop the actual origin. WebKit's network emulation also blocks service worker navigations.
     if(!process.env.PAGES_TEST_URL){server.close();server.closeAllConnections()}
     else await page.context().setOffline(true);
-    await page.reload({waitUntil:'domcontentloaded'});
+    const offline=await context.newPage();
+    offline.on('requestfailed',r=>console.log('offline request failed',r.url().slice(0,140),r.failure()));
+    offline.on('pageerror',e=>errors.push(e.message));
+    offline.on('websocket',s=>errors.push(s.url()));
+    await page.close();
+    page=offline;
+    map=page.frameLocator('#northwatch');
+    await page.goto(url,{waitUntil:'domcontentloaded'});
     await page.waitForTimeout(4200);
+    console.log('offline',errors,await page.evaluate(()=>[document.title,document.readyState,!!navigator.serviceWorker?.controller,window.appStorage?.getItem('coc_notepad_instances')?.length]));
     assert.equal(await page.locator('#notepadTextarea_1').inputValue(),'Keep my changes');
     await open();
     assert.deepEqual((await saved()).positions,pos);
