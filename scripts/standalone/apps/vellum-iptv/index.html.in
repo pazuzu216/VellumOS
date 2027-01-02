@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="../vellum-app-lifecycle.js?v=1.4.0"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vellum IPTV</title>
+  <link rel="icon" href="icon.svg?v=0.1.51" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=0.1.51">
+</head>
+<body>
+  <div id="appShell" class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="icon.svg?v=0.1.51" alt="" class="brand-icon">
+        <div>
+          <h1>Vellum IPTV</h1>
+          <p id="topStatus">Ready</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="sourcesMenuBtn" type="button" aria-controls="sourcePanel" aria-expanded="false">Sources</button>
+        <button id="detailsMenuBtn" type="button" aria-controls="detailsPanel" aria-expanded="false">Details</button>
+        <button id="focusModeBtn" type="button">TV mode</button>
+        <button id="settingsBtn" type="button" aria-haspopup="dialog" aria-expanded="false">Settings</button>
+        <button id="reloadBtn" type="button">Reload source</button>
+        <button id="copyUrlBtn" type="button">Copy stream URL</button>
+      </div>
+    </header>
+
+    <main class="main-layout">
+      <aside id="sourcePanel" class="source-panel">
+        <section class="panel-card">
+          <div class="panel-title-row">
+            <h2>Source</h2>
+            <span id="channelCountPill" class="count-pill">0</span>
+          </div>
+          <label>
+            <span>Playlist</span>
+            <select id="sourceSelect"></select>
+          </label>
+          <div class="source-type-switch" role="tablist" aria-label="Source type">
+            <button id="m3uSourceModeBtn" type="button" role="tab" aria-selected="true" aria-controls="m3uSourceForm">M3U</button>
+            <button id="xcSourceModeBtn" type="button" role="tab" aria-selected="false" aria-controls="xcSourceForm">XC API</button>
+          </div>
+          <label>
+            <span>Source name</span>
+            <input id="customSourceNameInput" type="text" spellcheck="false" placeholder="My IPTV source">
+          </label>
+          <div id="m3uSourceForm" class="source-form" role="tabpanel" aria-labelledby="m3uSourceModeBtn">
+            <label>
+              <span>Add M3U URL</span>
+              <input id="customSourceUrlInput" type="url" spellcheck="false" placeholder="https://example.org/list.m3u">
+            </label>
+            <div class="button-row">
+              <button id="addSourceBtn" type="button">Add source</button>
+              <button id="importM3uBtn" type="button">Import M3U</button>
+            </div>
+          </div>
+          <div id="xcSourceForm" class="source-form hidden" role="tabpanel" aria-labelledby="xcSourceModeBtn">
+            <label>
+              <span>XC server</span>
+              <input id="xcServerUrlInput" type="url" inputmode="url" spellcheck="false" autocomplete="url" placeholder="https://provider.example:8080">
+            </label>
+            <div class="xc-credentials-grid">
+              <label>
+                <span>Username</span>
+                <input id="xcUsernameInput" type="text" spellcheck="false" autocomplete="username">
+              </label>
+              <label>
+                <span>Password</span>
+                <input id="xcPasswordInput" type="password" spellcheck="false" autocomplete="current-password">
+              </label>
+            </div>
+            <label>
+              <span>Live stream format</span>
+              <select id="xcOutputFormatSelect">
+                <option value="auto">Auto - prefer HLS</option>
+                <option value="m3u8">HLS (.m3u8)</option>
+                <option value="ts">MPEG-TS (.ts)</option>
+              </select>
+            </label>
+            <div class="button-row compact-actions">
+              <button id="testXcBtn" type="button">Test login</button>
+              <button id="addXcSourceBtn" type="button" class="primary">Add / update XC</button>
+              <button id="loadXcEpgBtn" type="button">Load XC EPG</button>
+            </div>
+            <div id="xcActivity" class="xc-activity hidden" role="status" aria-live="polite">
+              <span class="xc-activity-spinner" aria-hidden="true"></span>
+              <span class="xc-activity-copy">
+                <strong id="xcActivityLabel">Loading XC data</strong>
+                <span id="xcActivityDetail">Preparing request.</span>
+              </span>
+              <span class="xc-activity-meta">
+                <strong id="xcActivityMode">Loading</strong>
+                <time id="xcActivityElapsed" aria-hidden="true">0s</time>
+              </span>
+            </div>
+            <p id="xcStatus" class="hint" aria-live="polite">Enter an XC-compatible server login.</p>
+          </div>
+          <div class="button-row">
+            <button id="removeSourceBtn" type="button">Remove custom</button>
+          </div>
+          <input id="fallbackM3uFileInput" type="file" accept=".m3u,.m3u8,audio/x-mpegurl,application/vnd.apple.mpegurl" hidden>
+          <div id="importPreviewPanel" class="import-preview hidden">
+            <h3>Import preview</h3>
+            <p id="importPreviewSummary" class="hint">No import selected.</p>
+            <dl id="importPreviewDetails" class="source-status"></dl>
+            <div class="button-row compact-actions">
+              <button id="confirmImportM3uBtn" type="button" class="primary">Add this source</button>
+              <button id="cancelImportM3uBtn" type="button">Cancel</button>
+            </div>
+          </div>
+          <p id="sourceHint" class="hint">Default source: Free-TV curated playlist. Video bytes are loaded directly from channel URLs.</p>
+          <div class="source-manager">
+            <h3>Source manager</h3>
+            <div id="sourceManagerList" class="source-manager-list"></div>
+            <label>
+              <span id="sourceMappingTitle">Mapping</span>
+              <textarea id="countryMapInput" rows="3" spellcheck="false" placeholder="Country mapping, one per line: UK=GB"></textarea>
+            </label>
+            <label>
+              <span>Category mapping</span>
+              <textarea id="categoryMapInput" rows="3" spellcheck="false" placeholder="News=Nyheter"></textarea>
+            </label>
+            <div class="button-row">
+              <button id="saveSourceMappingBtn" type="button">Save mapping</button>
+            </div>
+            <div class="button-row">
+              <button id="exportSourcesBtn" type="button">Export sources</button>
+              <button id="importSourcesBtn" type="button">Import sources</button>
+              <button id="importMetadataM3uBtn" type="button">Import metadata M3U</button>
+              <button id="exportCuratedBtn" type="button">Export curated</button>
+              <button id="exportFavoritesM3uBtn" type="button">Export favorites M3U</button>
+              <button id="exportMyListM3uBtn" type="button">Export my list M3U</button>
+            </div>
+            <input id="fallbackSourceConfigFileInput" type="file" accept=".json,application/json" hidden>
+            <input id="fallbackMetadataM3uFileInput" type="file" accept=".m3u,.m3u8,audio/x-mpegurl,application/vnd.apple.mpegurl" hidden>
+            <p id="metadataImportStatus" class="hint">Metadata imports copy names, logos, country, category and language without changing stream URLs.</p>
+          </div>
+          <dl class="source-status">
+            <dt>Cache</dt><dd id="sourceCacheStatus">Not loaded</dd>
+            <dt>Updated</dt><dd id="sourceUpdatedStatus">-</dd>
+          </dl>
+          <div class="button-row">
+            <button id="clearSourceCacheBtn" type="button">Clear source cache</button>
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-title-row">
+            <h2>EPG / TV guide</h2>
+            <span id="epgCountPill" class="count-pill">0</span>
+          </div>
+          <label>
+            <span>Saved guide</span>
+            <select id="epgSourceSelect"></select>
+          </label>
+          <div class="button-row">
+            <button id="saveEpgSourceBtn" type="button">Save guide</button>
+            <button id="loadSavedEpgBtn" type="button">Load saved</button>
+            <button id="removeEpgSourceBtn" type="button">Remove saved</button>
+          </div>
+          <label>
+            <span>XMLTV URL</span>
+            <input id="epgSourceUrlInput" type="url" spellcheck="false" placeholder="https://example.org/guide.xml">
+          </label>
+          <label>
+            <span>Guide name</span>
+            <input id="epgSourceNameInput" type="text" spellcheck="false" placeholder="My XMLTV guide">
+          </label>
+          <div class="button-row">
+            <button id="loadEpgBtn" type="button">Load EPG</button>
+            <button id="importXmltvBtn" type="button">Import XMLTV</button>
+            <button id="autoMatchVisibleEpgBtn" type="button">Auto-match visible</button>
+            <button id="clearEpgBtn" type="button">Clear EPG</button>
+            <button id="clearRemindersBtn" type="button">Clear reminders</button>
+          </div>
+          <div class="button-row">
+            <button id="exportEpgMatchesBtn" type="button">Export EPG matches</button>
+            <button id="importEpgMatchesBtn" type="button">Import EPG matches</button>
+          </div>
+          <input id="fallbackXmltvFileInput" type="file" accept=".xml,.xmltv,text/xml,application/xml" hidden>
+          <input id="fallbackEpgMatchFileInput" type="file" accept=".json,application/json" hidden>
+          <p id="epgStatus" class="hint">No XMLTV guide loaded.</p>
+          <p id="epgBulkMatchStatus" class="hint">Load XMLTV to auto-match visible channels.</p>
+          <div class="epg-review-panel">
+            <label>
+              <span>EPG review</span>
+              <select id="epgReviewFilterSelect">
+                <option value="problems">Problems only</option>
+                <option value="unmatched">Unmatched</option>
+                <option value="weak">Weak matches</option>
+                <option value="verified">Verified</option>
+                <option value="all">All visible</option>
+              </select>
+            </label>
+            <p id="epgReviewSummary" class="hint">Load XMLTV to review EPG matches.</p>
+            <div id="epgReviewList" class="epg-review-list empty">No guide loaded.</div>
+          </div>
+          <p id="reminderStatus" class="hint">No programme reminders.</p>
+          <div id="reminderList" class="reminder-list" aria-live="polite"></div>
+        </section>
+
+      </aside>
+
+      <section class="content-panel">
+        <section class="stage-panel">
+          <div class="video-stage" id="videoStage">
+            <video id="video" playsinline controls></video>
+            <div id="stageOverlay" class="stage-overlay">
+              <strong>No channel loaded</strong>
+              <span>Select a country and channel.</span>
+            </div>
+            <div id="stageControls" class="stage-controls" aria-label="Fullscreen playback controls">
+              <button id="overlayPlayPauseBtn" type="button" class="primary">Play</button>
+              <button id="overlayMuteBtn" type="button">Mute</button>
+              <button id="overlayLiveEdgeBtn" type="button">Live edge</button>
+              <button id="pipBtn" type="button">PiP</button>
+              <button id="overlayFullscreenBtn" type="button">Fullscreen</button>
+              <span id="overlayNowPlayingLabel">No channel</span>
+            </div>
+          </div>
+          <div class="transport">
+            <button id="playPauseBtn" type="button" class="primary">Play</button>
+            <button id="stopBtn" type="button">Stop</button>
+            <span id="busyIndicator" class="busy-indicator hidden" aria-live="polite"><span></span>Loading</span>
+            <span id="nowPlayingLabel">No channel</span>
+            <button id="muteBtn" type="button">Mute</button>
+            <input id="volumeInput" type="range" min="0" max="100" value="80" aria-label="Local volume">
+            <button id="fullscreenBtn" type="button">Maximize</button>
+          </div>
+        </section>
+
+        <section class="browser-panel">
+          <div class="browser-tabs">
+            <button id="channelsTabBtn" type="button" class="active">Channels</button>
+            <button id="guideTabBtn" type="button">TV guide</button>
+            <label class="guide-scope-label">
+              <span>Guide</span>
+              <select id="guideScopeSelect">
+                <option value="all">All programmes</option>
+                <option value="now">Now on TV</option>
+                <option value="soon">Starting soon</option>
+                <option value="favorites">Favorites only</option>
+              </select>
+            </label>
+            <span id="guideSummary" class="guide-summary">No EPG loaded</span>
+          </div>
+          <div class="filter-row">
+            <label class="search-label">
+              <span>Search</span>
+              <input id="searchInput" type="search" spellcheck="false" placeholder="Channel, program, country, language, category">
+            </label>
+            <label>
+              <span id="categoryFilterLabel">Country</span>
+              <select id="categorySelect"></select>
+            </label>
+            <label>
+              <span>Language</span>
+              <select id="languageSelect"></select>
+            </label>
+            <label>
+              <span>Profile</span>
+              <select id="profileFilterSelect"></select>
+            </label>
+            <label class="toggle-row">
+              <input id="favoritesOnlyInput" type="checkbox">
+              <span>Favorites only</span>
+            </label>
+            <label class="toggle-row">
+              <input id="favoriteZapperInput" type="checkbox">
+              <span>Favorite zapper</span>
+            </label>
+            <label class="toggle-row">
+              <input id="showHiddenInput" type="checkbox">
+              <span>Show hidden</span>
+            </label>
+            <label class="toggle-row">
+              <input id="qualitySortInput" type="checkbox">
+              <span>Working first</span>
+            </label>
+            <label class="toggle-row">
+              <input id="autoHideDeadInput" type="checkbox">
+              <span>Auto-hide dead after</span>
+            </label>
+            <label class="small-number-label">
+              <span>Fails</span>
+              <input id="autoHideFailureCountInput" type="number" min="1" max="20" step="1" value="3">
+            </label>
+          </div>
+          <div id="channelList" class="channel-list" aria-live="polite"></div>
+          <div id="guidePanel" class="guide-panel hidden" aria-live="polite"></div>
+        </section>
+      </section>
+
+      <aside id="detailsPanel" class="details-panel">
+        <section class="panel-card">
+          <h2>Channel</h2>
+          <div id="channelDetails" class="channel-details empty">No channel selected.</div>
+          <div class="button-row">
+            <button id="favoriteBtn" type="button">Favorite</button>
+            <button id="hideChannelBtn" type="button">Hide</button>
+            <button id="worksForMeBtn" type="button">Works for me</button>
+            <button id="openUrlBtn" type="button">Open URL</button>
+            <button id="testChannelBtn" type="button">Test stream</button>
+            <button id="openVideoSyncBtn" type="button">Open in Video Sync</button>
+          </div>
+          <div id="alternativePanel" class="alternative-panel hidden">
+            <h3>Source options</h3>
+            <label>
+              <span>Preferred source</span>
+              <select id="alternativeSelect"></select>
+            </label>
+            <div class="button-row compact-actions">
+              <button id="pinAlternativeBtn" type="button">Pin source</button>
+              <button id="testAlternativeBtn" type="button">Test selected</button>
+              <button id="testAllAlternativesBtn" type="button">Test all</button>
+            </div>
+            <p id="alternativeStatus" class="hint">No alternate sources for this channel.</p>
+          </div>
+          <div id="epgMatchPanel" class="epg-match-panel hidden">
+            <h3>EPG match</h3>
+            <label>
+              <span>XMLTV channel</span>
+              <select id="epgChannelSelect"></select>
+            </label>
+            <div class="button-row compact-actions">
+              <button id="bestEpgMatchBtn" type="button">Best match</button>
+              <button id="pinEpgMatchBtn" type="button">Pin EPG match</button>
+              <button id="verifyEpgMatchBtn" type="button">Mark verified</button>
+              <button id="autoEpgMatchBtn" type="button">Auto match</button>
+            </div>
+            <p id="epgMatchStatus" class="hint">Load XMLTV before editing EPG matches.</p>
+          </div>
+          <p id="channelTestStatus" class="hint">No stream tested.</p>
+          <div class="guide-program-card">
+            <h3>Selected programme</h3>
+            <div id="guideProgramDetails" class="guide-program-details empty">No guide programme selected.</div>
+            <div class="button-row compact-actions">
+              <button id="guideProgramWatchBtn" type="button" disabled>Watch channel</button>
+              <button id="guideProgramReminderBtn" type="button" disabled>Remind 5 min before</button>
+            </div>
+          </div>
+          <div class="batch-test-panel">
+            <h3>Batch stream test</h3>
+            <div class="batch-test-controls">
+              <label>
+                <span>Scope</span>
+                <select id="batchTestScopeSelect">
+                  <option value="visible">Visible channels</option>
+                  <option value="favorites">Favorites</option>
+                  <option value="selected">Selected channel</option>
+                </select>
+              </label>
+              <label class="small-number-label">
+                <span>Max</span>
+                <input id="batchTestLimitInput" type="number" min="1" max="300" step="1" value="50">
+              </label>
+            </div>
+            <div class="button-row compact-actions">
+              <button id="startBatchTestBtn" type="button">Test batch</button>
+              <button id="cancelBatchTestBtn" type="button" disabled>Stop</button>
+            </div>
+            <p id="batchTestStatus" class="hint">Batch test checks selected, favorite, or visible channels with limited parallel requests.</p>
+          </div>
+        </section>
+        <section class="panel-card">
+          <div class="panel-title-row">
+            <h2>Channel Profile</h2>
+            <button id="resetProfileBtn" type="button">Reset</button>
+          </div>
+          <label>
+            <span>Audio track</span>
+            <select id="audioTrackSelect"></select>
+          </label>
+          <label>
+            <span>Subtitles</span>
+            <select id="subtitleTrackSelect"></select>
+          </label>
+          <div class="fit-grid">
+            <label>
+              <span>Aspect</span>
+              <select id="aspectModeSelect">
+                <option value="contain">Contain</option>
+                <option value="cover">Cover</option>
+                <option value="fill">Fill</option>
+              </select>
+            </label>
+            <label>
+              <span>Zoom <strong id="zoomLabel">100%</strong></span>
+              <input id="zoomInput" type="range" min="50" max="200" step="5" value="100">
+            </label>
+          </div>
+          <label>
+            <span>Channel profiles</span>
+            <input id="channelProfileInput" type="text" placeholder="e.g. Living room, Sports pack">
+          </label>
+          <div class="button-row compact-actions">
+            <button id="addChannelProfileBtn" type="button">Add profile</button>
+          </div>
+          <div id="channelProfileList" class="profile-chip-list"></div>
+          <label class="toggle-row">
+            <input id="autoMuteOnLoadInput" type="checkbox">
+            <span>Auto-mute when this channel loads</span>
+          </label>
+          <label class="toggle-row">
+            <input id="deinterlaceHintInput" type="checkbox">
+            <span>Deinterlace hint</span>
+          </label>
+          <label class="toggle-row">
+            <input id="audioSyncEnabledInput" type="checkbox">
+            <span>Audio sync for this channel</span>
+          </label>
+          <label>
+            <span>Audio sync offset <strong id="audioDelayLabel">0 ms</strong></span>
+            <input id="audioDelayInput" type="range" min="-500" max="500" step="25" value="0">
+          </label>
+          <div class="button-row compact-actions">
+            <button id="audioDelayMinusBtn" type="button">-50 ms</button>
+            <button id="audioDelayPlusBtn" type="button">+50 ms</button>
+            <button id="audioDelayResetBtn" type="button">Reset</button>
+          </div>
+          <label>
+            <span>Live sync seconds</span>
+            <input id="liveSyncInput" type="number" min="3" max="300" step="1" value="18">
+          </label>
+          <div class="button-row compact-actions">
+            <button id="syncNowBtn" type="button">Resync now</button>
+            <button id="liveEdgeBtn" type="button">Live edge</button>
+          </div>
+          <p id="audioSyncStatus" class="hint">Select a channel to configure sync.</p>
+          <p id="liveSyncStatus" class="hint">Live sync has not run for this channel.</p>
+          <p id="channelVolumeStatus" class="hint">Volume is saved per channel after playback starts.</p>
+        </section>
+        <section class="panel-card">
+          <div class="panel-title-row">
+            <h2>Playback Compatibility</h2>
+            <button id="resetCompatibilityBtn" type="button">Reset</button>
+          </div>
+          <label class="toggle-row">
+            <input id="compatOverrideInput" type="checkbox">
+            <span>Use channel override</span>
+          </label>
+          <label>
+            <span>Preset</span>
+            <select id="compatPresetSelect">
+              <option value="normal">Normal</option>
+              <option value="lowLatency">Low latency live</option>
+              <option value="stable">Stable / large buffer</option>
+              <option value="compatibility">Compatibility mode</option>
+            </select>
+          </label>
+          <label>
+            <span>Playback engine</span>
+            <select id="playbackEngineSelect">
+              <option value="auto">Auto</option>
+              <option value="native">Prefer native HLS</option>
+              <option value="hlsjs">Force HLS.js</option>
+            </select>
+          </label>
+          <div class="compat-grid">
+            <label><span>Max buffer</span><input id="maxBufferLengthInput" type="number" min="5" max="600" step="1"></label>
+            <label><span>Max cap</span><input id="maxMaxBufferLengthInput" type="number" min="5" max="900" step="1"></label>
+            <label><span>Back buffer</span><input id="backBufferLengthInput" type="number" min="0" max="900" step="1"></label>
+            <label><span>HLS live sync</span><input id="hlsLiveSyncInput" type="number" min="3" max="300" step="1"></label>
+            <label><span>Max live latency</span><input id="hlsLiveMaxLatencyInput" type="number" min="4" max="600" step="1"></label>
+          </div>
+          <label class="toggle-row">
+            <input id="lowLatencyInput" type="checkbox">
+            <span>Low latency mode</span>
+          </label>
+          <label class="toggle-row">
+            <input id="enableWorkerInput" type="checkbox">
+            <span>Use HLS worker</span>
+          </label>
+          <label class="toggle-row">
+            <input id="capLevelToPlayerSizeInput" type="checkbox">
+            <span>Cap level to player size</span>
+          </label>
+          <label class="toggle-row">
+            <input id="conservativeRecoveryInput" type="checkbox">
+            <span>Conservative recovery</span>
+          </label>
+          <label class="toggle-row">
+            <input id="allowPiPInput" type="checkbox">
+            <span>Allow picture-in-picture control</span>
+          </label>
+          <div class="button-row compact-actions">
+            <button id="reloadWithCompatibilityBtn" type="button">Reload with settings</button>
+          </div>
+          <div class="playback-help-panel">
+            <h3>Playback help</h3>
+            <p id="playbackHelpSummary" class="hint">Select a channel to see playback suggestions.</p>
+            <div class="button-row compact-actions">
+              <button id="tryNativePlaybackBtn" type="button">Try native</button>
+              <button id="tryHlsJsPlaybackBtn" type="button">Try HLS.js</button>
+              <button id="tryStablePlaybackBtn" type="button">Stable buffer</button>
+              <button id="tryLowLatencyPlaybackBtn" type="button">Low latency</button>
+              <button id="tryLastWorkingPlaybackBtn" type="button">Last working</button>
+            </div>
+          </div>
+          <p id="compatibilityStatus" class="hint">Playback changes are saved on the selected channel. With no channel selected, they edit global defaults.</p>
+        </section>
+        <section id="diagnosticsCard" class="panel-card">
+          <h2>Diagnostics</h2>
+          <dl id="diagnosticsList" class="source-status diagnostics-list">
+            <dt>Playback</dt><dd>-</dd>
+            <dt>Tracks</dt><dd>-</dd>
+            <dt>Web Audio</dt><dd>-</dd>
+            <dt>Compatibility</dt><dd>-</dd>
+            <dt>Buffer</dt><dd>-</dd>
+            <dt>Live window</dt><dd>-</dd>
+            <dt>Media Session</dt><dd>-</dd>
+            <dt>Last error</dt><dd>-</dd>
+          </dl>
+        </section>
+        <section class="panel-card">
+          <div class="panel-title-row">
+            <h2>Recent</h2>
+            <button id="clearRecentBtn" type="button">Clear</button>
+          </div>
+          <div id="recentList" class="recent-list"></div>
+        </section>
+        <section id="activityCard" class="panel-card log-card">
+          <div class="panel-title-row">
+            <h2>Activity</h2>
+            <button id="clearLogBtn" type="button">Clear</button>
+          </div>
+          <div id="logOutput" class="log-output"></div>
+        </section>
+      </aside>
+    </main>
+
+    <div id="settingsDialog" class="settings-dialog hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="settings-surface">
+        <div class="panel-title-row">
+          <h2 id="settingsTitle">Settings</h2>
+          <button id="settingsCloseBtn" type="button" aria-label="Close settings">Close</button>
+        </div>
+        <div class="settings-grid">
+          <label class="toggle-row settings-toggle">
+            <input id="wideLayoutInput" type="checkbox">
+            <span>Wide workspace</span>
+          </label>
+          <label class="toggle-row settings-toggle">
+            <input id="idleWorkspaceInput" type="checkbox">
+            <span>Use channel browser when idle</span>
+          </label>
+          <label class="toggle-row settings-toggle">
+            <input id="showSourcePanelInput" type="checkbox">
+            <span>Pin source column</span>
+          </label>
+          <label class="toggle-row settings-toggle">
+            <input id="showDetailsPanelInput" type="checkbox">
+            <span>Pin details column</span>
+          </label>
+          <label class="toggle-row settings-toggle">
+            <input id="showDiagnosticsInput" type="checkbox">
+            <span>Show diagnostics and activity</span>
+          </label>
+        </div>
+        <div class="button-row compact-actions">
+          <button id="resetLayoutBtn" type="button">Reset layout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/hls/hls.min.js?v=0.1.51"></script>
+  <script src="vendor/mpegts/mpegts.min.js?v=0.1.51"></script>
+  <script src="coc-app-sdk.js?v=0.1.51"></script>
+  <script src="host-bridge.js?v=0.1.51"></script>
+  <script src="m3u-parser.js?v=0.1.51"></script>
+  <script src="xmltv-parser.js?v=0.1.51"></script>
+  <script src="xc-api.js?v=0.1.51"></script>
+  <script src="iptv-source-store.js?v=0.1.51"></script>
+  <script src="app.js?v=0.1.51"></script>
+</body>
+</html>

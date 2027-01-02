@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="../vellum-app-lifecycle.js?v=1.4.0"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vellum Dragon 32</title>
+  <link rel="icon" href="icon.svg?v=0.2.5" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=0.2.5">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <nav class="menu-bar" id="menuBar">
+      <div class="menu-item">
+        <button class="menu-trigger" type="button">File</button>
+        <div class="menu-dropdown">
+          <button class="menu-action" type="button" data-action="import-rom">Import ROM...</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="load-cassette">Load Cassette...</button>
+          <button class="menu-action" type="button" data-action="eject-cassette">Eject Cassette</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="load-snapshot">Load Snapshot...</button>
+          <button class="menu-action" type="button" data-action="save-snapshot">Save Snapshot...</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="reset">Reset</button>
+          <button class="menu-action" type="button" data-action="close-window">Close Window</button>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <button class="menu-trigger" type="button">View</button>
+        <div class="menu-dropdown">
+          <button class="menu-action" type="button" data-action="toggle-inspector">Inspector</button>
+          <button class="menu-action" type="button" data-action="toggle-log">Activity</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="focus-emulator">Focus Emulator</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="viewport-native" data-viewport-mode="native">Native Size</button>
+          <button class="menu-action" type="button" data-action="viewport-fit" data-viewport-mode="fit">Fit Window</button>
+          <button class="menu-action" type="button" data-action="viewport-fill" data-viewport-mode="fill">Fill Window</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="crt-mode-plain" data-crt-mode="plain">CRT Style Plain</button>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <button class="menu-trigger" type="button">Help</button>
+        <div class="menu-dropdown">
+          <button class="menu-action" type="button" data-action="help-keyboard">Keyboard Tips</button>
+          <button class="menu-action" type="button" data-action="help-about">About</button>
+        </div>
+      </div>
+
+      <div class="menu-spacer"></div>
+      <div class="menu-status" id="menuStatus">Checking ROM...</div>
+    </nav>
+
+    <main class="app-body" id="appBody">
+      <section class="machine-surface">
+        <div class="dragon-stage pixelated" id="dragonStage">
+          <div class="dragon-screen" id="dragonScreen">
+            <canvas id="dragonCanvas" tabindex="0" aria-label="Dragon 32 display"></canvas>
+          </div>
+          <canvas id="dragonEffectScreen" aria-label="Dragon 32 shader display" hidden></canvas>
+          <div class="empty-overlay" id="bootOverlay"></div>
+        </div>
+
+        <aside class="overlay-panel" id="inspectorPanel">
+          <div class="overlay-header">
+            <div>
+              <p class="eyebrow">Inspector</p>
+              <h2>Dragon 32 Setup</h2>
+            </div>
+            <button class="retro-btn small" id="inspectorCloseBtn" type="button">Close</button>
+          </div>
+
+          <div class="overlay-body">
+            <section class="panel-card" id="romCard">
+              <h3>ROM Setup</h3>
+              <p id="romStatusText">Checking fixed ROM path...</p>
+              <div class="path-box">home:/Applications Data/Dragon/ROMs/d32.rom</div>
+              <div class="button-row compact">
+                <button class="retro-btn" type="button" id="importRomButton">Import ROM</button>
+                <button class="retro-btn" type="button" id="retryBootButton">Retry Boot</button>
+              </div>
+            </section>
+
+            <section class="panel-card" id="sessionCard">
+              <h3>Session</h3>
+              <div class="meta-grid">
+                <div>
+                  <span class="meta-label">Machine</span>
+                  <strong>Dragon 32</strong>
+                </div>
+                <div>
+                  <span class="meta-label">Media</span>
+                  <strong>.cas .c10 .wav .sna</strong>
+                </div>
+                <div>
+                  <span class="meta-label">View</span>
+                  <strong id="viewportLabel">Fit Window</strong>
+                </div>
+                <div>
+                  <span class="meta-label">Display</span>
+                  <strong id="crtModeLabel">Plain</strong>
+                </div>
+                <div>
+                  <span class="meta-label">Current Tape</span>
+                  <strong id="currentTapeLabel">None</strong>
+                </div>
+                <div>
+                  <span class="meta-label">Tape State</span>
+                  <strong id="tapeStateLabel">Empty</strong>
+                </div>
+                <div>
+                  <span class="meta-label">Last Tape</span>
+                  <strong id="lastCassetteLabel">None</strong>
+                </div>
+                <div>
+                  <span class="meta-label">Last Snapshot</span>
+                  <strong id="lastSnapshotLabel">None</strong>
+                </div>
+                <div>
+                  <span class="meta-label">Runtime</span>
+                  <strong id="runtimeStatusLabel">Waiting for ROM</strong>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel-card" id="helpCard">
+              <h3>Quick Tips</h3>
+              <ul class="notes-list">
+                <li>Import a valid 16 KB Dragon 32 ROM before booting.</li>
+                <li>Use <code>File -&gt; Load Cassette</code> to insert <code>.cas</code>, <code>.c10</code>, or <code>.wav</code> media.</li>
+                <li>Use <code>View -&gt; Focus Emulator</code> before typing BASIC commands.</li>
+              </ul>
+            </section>
+          </div>
+        </aside>
+      </section>
+
+      <section class="log-panel" id="logPanel">
+        <div class="log-header">
+          <h2>Activity</h2>
+          <button class="retro-btn small" id="clearLogBtn" type="button">Clear</button>
+        </div>
+        <div class="log-output" id="logOutput"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="helpDialog" class="dragon-dialog">
+    <form method="dialog">
+      <h2>Keyboard Tips</h2>
+      <ul class="notes-list">
+        <li>Click <code>View -&gt; Focus Emulator</code> after using menus.</li>
+        <li>XRoar handles the Dragon keyboard mapping internally.</li>
+        <li>Load cassette and snapshot files from This Device or Home.</li>
+      </ul>
+      <menu><button value="close">Close</button></menu>
+    </form>
+  </dialog>
+
+  <dialog id="aboutDialog" class="dragon-dialog">
+    <form method="dialog">
+      <h2>About</h2>
+      <p>Vellum Dragon 32 is a thin wrapper around the official XRoar browser runtime.</p>
+      <p>This build keeps the Dragon 32 scope narrow: fixed ROM setup, cassette load/eject, snapshot load/save.</p>
+      <menu><button value="close">Close</button></menu>
+    </form>
+  </dialog>
+
+  <script src="coc-app-sdk.js?v=0.2.5"></script>
+  <script src="host-bridge.js?v=0.2.5"></script>
+  <script src="config-store.js?v=0.2.5"></script>
+  <script src="dragon-runtime.js?v=0.2.5"></script>
+  <script src="app.js?v=0.2.5"></script>
+</body>
+</html>

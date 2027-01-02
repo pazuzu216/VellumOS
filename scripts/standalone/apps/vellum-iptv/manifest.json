@@ -1,0 +1,27 @@
+{
+  "id": "vellum-iptv",
+  "name": "Vellum IPTV",
+  "icon": "./icon.svg",
+  "iconName": null,
+  "url": "./index.html",
+  "version": "0.1.51",
+  "description": "Play browser-compatible IPTV streams and import M3U playlists.",
+  "permissions": [
+    "storage",
+    "network"
+  ],
+  "windowPrefs": {
+    "width": 1180,
+    "height": 760
+  },
+  "minSize": {
+    "width": 760,
+    "height": 520
+  },
+  "author": "Gisle Kirkhaug",
+  "license": "GPL 3.0",
+  "categories": [
+    "media",
+    "tools"
+  ]
+}

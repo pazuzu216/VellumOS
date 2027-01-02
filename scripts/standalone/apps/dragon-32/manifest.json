@@ -1,0 +1,26 @@
+{
+  "name": "Vellum Dragon 32",
+  "icon": "./icon.svg",
+  "iconName": null,
+  "url": "./index.html",
+  "version": "0.2.5",
+  "description": "Run XRoar with your own 16 KiB Dragon 32 ROM.",
+  "permissions": [
+    "storage",
+    "vfs"
+  ],
+  "windowPrefs": {
+    "width": 1180,
+    "height": 760
+  },
+  "minSize": {
+    "width": 900,
+    "height": 560
+  },
+  "author": "Gisle Kirkhaug",
+  "license": "GPL 3.0",
+  "categories": [
+    "emulators",
+    "games"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "vellum-amiga",
+  "name": "Vellum Amiga",
+  "icon": "./icon.svg",
+  "iconName": null,
+  "url": "./index.html",
+  "version": "0.1.5",
+  "description": "Run vAmigaWeb with your own Kickstart ROM.",
+  "permissions": [
+    "storage",
+    "vfs",
+    "filesystem"
+  ],
+  "windowPrefs": {
+    "width": 1240,
+    "height": 780
+  },
+  "minSize": {
+    "width": 900,
+    "height": 560
+  },
+  "author": "Gisle Kirkhaug",
+  "license": "GPL 3.0",
+  "categories": [
+    "emulators",
+    "games"
+  ],
+  "fileTypes": [
+    ".adf",
+    ".adz",
+    ".dms",
+    ".hdf",
+    ".hdz",
+    ".rom",
+    ".bin",
+    ".lha",
+    ".lzh",
+    ".zip",
+    ".vAmiga",
+    ".vamiga",
+    ".st"
+  ]
+}

@@ -46,6 +46,7 @@ const apps=[
 ].map(([name,iconName,description])=>({name,iconName,description,builtin:true}));
 apps.push({name:audiobook.name,version:audiobook.version,icon:audio+'icon.png',
   manifestUrl:audio+'manifest.json',description:'Listen to local audiobooks and resume playback.'});
+require('./runtimes.cjs')({write,copy,apps,legacy});
 write('apps/catalog.json',JSON.stringify({version:1,name:'Local',apps}));
 for(const f of ['LICENSE','THIRD_PARTY_NOTICES.md','docs/twilight.png'])copy(f,path.basename(f));
 for(const f of ['local.js','northwatch.js','local.css','backup.js'])copy(__dirname+'/'+f,f);

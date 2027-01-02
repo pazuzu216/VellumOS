@@ -10,7 +10,16 @@ opens the session notes. Use the taskbar to switch between windows on a
 phone. **Start > Local desktop > Restore example desktop** opens new copies of
 both examples. It does not reset the map.
 
-Open **Start > App Store** to launch built-in tools or install the audiobook player.
+Open **Start > App Store** to launch built-in tools or install an app.
+The audiobook player and DOS Machine use local files. Dragon 32 needs a
+16 KiB Dragon 32 BASIC ROM; Amiga needs a Kickstart ROM. Import your own
+authorized copies. No ROMs, games or disk images are included.
+
+IPTV downloads a public playlist when launched. Providers must allow direct
+HTTPS playback and browser access (CORS). There is no TSim proxy. Source
+settings may include credentials; use only trusted sources and do not
+share exported settings. Live streams require a connection.
+
 Select **Start > Maps** to explore Northwatch with six tokens. Drag a token to
 move it or drag empty ground to pan. Tap **Multi**, tap several tokens,
 then choose **Move** and drag one of them. On a keyboard you can also
@@ -41,7 +50,8 @@ all open VellumOS tabs and windows to allow an update to take effect.
 
 ## Run the static build locally
 
-From the project root with Node.js and npm installed:
+From the project root with Node.js, npm, curl and tar installed, with
+network access for the [runtime downloads](../scripts/standalone/SOURCES.md):
 
 ```sh
 npm ci --prefix scripts/standalone --omit=optional --ignore-scripts

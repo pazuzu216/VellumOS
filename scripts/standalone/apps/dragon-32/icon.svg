@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="XRoar dragon logo">
+  <rect width="128" height="128" rx="20" fill="#0d0f0c"/>
+  <rect x="8" y="8" width="112" height="112" rx="16" fill="#151915" stroke="#7f2316" stroke-width="4"/>
+  <image
+    x="16"
+    y="16"
+    width="96"
+    height="96"
+    preserveAspectRatio="xMidYMid meet"
+    image-rendering="pixelated"
+    href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAvElEQVR4AWP4//8/RXiwGWBsDBISQlcEFJMGyaFjoLg9w//ychDDCiowEUrrIGmWwKE5BOIChEAHlG6F0i4g18DEgLgSiMuhOAGIlUAGwFzADlXYC8QxUHY6lK4DYTTblfCFQQMQTwLiA0C8DcSHigsQDkSEN5pAbBCGieEIBwtsLmiC+rGDAM4DqUd3ASeS6VtBGIfNi0GGYBqACPUJQNwMZUujqbEHicPkMb1QU4NskwJYHFMNXH4YZCYAmth8zJUc1tEAAAAASUVORK5CYII="/>
+</svg>

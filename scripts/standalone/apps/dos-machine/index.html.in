@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script src="../vellum-app-lifecycle.js?v=1.4.0"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vellum DOS Machine</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <nav class="menu-bar" id="menuBar">
+      <div class="menu-item">
+        <button class="menu-trigger" type="button">File</button>
+        <div class="menu-dropdown">
+          <button class="menu-action" type="button" data-action="start">Start</button>
+          <button class="menu-action" type="button" data-action="restart">Restart</button>
+          <button class="menu-action" type="button" data-action="stop">Stop</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="close-window">Close Window</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="choose-program">Choose Program Folder...</button>
+          <button class="menu-action" type="button" data-action="import-zip-program">Import ZIP / jsdos...</button>
+          <button class="menu-action" type="button" data-action="import-disk-image">Import Disk / Image...</button>
+          <button class="menu-action" type="button" data-action="choose-shared">Choose Shared Folder...</button>
+          <div class="menu-separator"></div>
+          <div class="menu-dynamic-list" id="recentImportsMenu">
+            <div class="menu-dynamic-empty">No recent managed imports</div>
+          </div>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="refresh-shared">Refresh Shared</button>
+          <button class="menu-action" type="button" data-action="sync-now">Sync Now</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="export-profile">Export Profile...</button>
+          <button class="menu-action" type="button" data-action="import-profile">Import Profile...</button>
+          <button class="menu-action" type="button" data-action="import-recent-profile">Import Recent Profile...</button>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <button class="menu-trigger" type="button">Edit</button>
+        <div class="menu-dropdown">
+          <button class="menu-action" type="button" data-action="open-program">Program Setup</button>
+          <button class="menu-action" type="button" data-action="open-zip-import">ZIP Import Review</button>
+          <button class="menu-action" type="button" data-action="open-import">Import Setup</button>
+          <button class="menu-action" type="button" data-action="open-storage">Shared Storage</button>
+          <button class="menu-action" type="button" data-action="open-display">Display & Mode</button>
+          <button class="menu-action" type="button" data-action="open-compatibility">Compatibility</button>
+          <button class="menu-action" type="button" data-action="open-session">Session</button>
+          <button class="menu-action" type="button" data-action="open-about">About</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="clear-log">Clear Activity</button>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <button class="menu-trigger" type="button">View</button>
+        <div class="menu-dropdown">
+          <button class="menu-action" type="button" data-action="toggle-inspector">Inspector</button>
+          <button class="menu-action" type="button" data-action="toggle-log">Activity</button>
+          <button class="menu-action" type="button" data-action="focus-view">Full DOS View</button>
+          <button class="menu-action" type="button" data-action="focus-dos">Focus DOS Input</button>
+          <button class="menu-action" type="button" data-action="toggle-crt-overlay">CRT Overlay</button>
+          <button class="menu-action" type="button" data-action="crt-mode-overlay" data-crt-mode="overlay">CRT Style Overlay</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="mouse-desktop" data-mouse-mode="desktop">Mouse Desktop</button>
+          <button class="menu-action" type="button" data-action="mouse-touchscreen" data-mouse-mode="touchscreen">Mouse Touchscreen</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="gamepad-off" data-gamepad-mode="off">Gamepad Off</button>
+          <button class="menu-action" type="button" data-action="gamepad-keys" data-gamepad-mode="keys">Gamepad Arrow Keys</button>
+          <button class="menu-action" type="button" data-action="gamepad-mouse" data-gamepad-mode="mouse">Gamepad Stick Mouse</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="toggle-keyboard-pad">Keyboard Pad</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="viewport-native" data-viewport-mode="native">Native Size</button>
+          <button class="menu-action" type="button" data-action="viewport-fit" data-viewport-mode="fit">Fit Window</button>
+          <button class="menu-action" type="button" data-action="viewport-fill" data-viewport-mode="fill">Fill Window</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="scale-pixelated" data-scale="pixelated">Pixelated</button>
+          <button class="menu-action" type="button" data-action="scale-smooth" data-scale="smooth">Smooth</button>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <button class="menu-trigger" type="button">Machine</button>
+        <div class="menu-dropdown">
+          <button class="menu-action" type="button" data-action="preset-dos-app" data-preset="dos-app">DOS App Mode</button>
+          <button class="menu-action" type="button" data-action="preset-full-machine" data-preset="full-machine">Full DOS Machine</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="sync-restart">Sync Then Restart</button>
+          <button class="menu-action" type="button" data-action="stop-sync">Stop And Sync</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="machine-reset">Reset / Restart</button>
+          <button class="menu-action" type="button" data-action="pause">Pause</button>
+          <button class="menu-action" type="button" data-action="resume">Resume</button>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <button class="menu-trigger" type="button">Compatibility</button>
+        <div class="menu-dropdown">
+          <button class="menu-action" type="button" data-action="open-compatibility">Compatibility Settings</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="cpu-auto" data-cpu-preset="auto">CPU Auto</button>
+          <button class="menu-action" type="button" data-action="cpu-slow" data-cpu-preset="slow">CPU Slow</button>
+          <button class="menu-action" type="button" data-action="cpu-normal" data-cpu-preset="normal">CPU Normal</button>
+          <button class="menu-action" type="button" data-action="cpu-fast" data-cpu-preset="fast">CPU Fast</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="core-auto" data-cpu-core="auto">Core Auto</button>
+          <button class="menu-action" type="button" data-action="core-dynamic" data-cpu-core="dynamic">Core Dynamic</button>
+          <button class="menu-action" type="button" data-action="core-normal" data-cpu-core="normal">Core Normal</button>
+          <button class="menu-action" type="button" data-action="core-simple" data-cpu-core="simple">Core Simple</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="toggle-xms" data-memory-flag="xms">XMS Memory</button>
+          <button class="menu-action" type="button" data-action="toggle-ems" data-memory-flag="ems">EMS Memory</button>
+          <button class="menu-action" type="button" data-action="toggle-umb" data-memory-flag="umb">UMB Memory</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="toggle-audio-enabled">Audio Output</button>
+          <button class="menu-action" type="button" data-action="toggle-pc-speaker" data-audio-flag="pcSpeaker">PC Speaker</button>
+          <button class="menu-action" type="button" data-action="toggle-gus" data-audio-flag="gus">Gravis Ultrasound</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="toggle-ipx-enabled">Experimental IPX</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="graphics-svga-s3" data-graphics-machine="svga_s3">Graphics SVGA S3</button>
+          <button class="menu-action" type="button" data-action="graphics-vgaonly" data-graphics-machine="vgaonly">Graphics VGA</button>
+          <button class="menu-action" type="button" data-action="graphics-ega" data-graphics-machine="ega">Graphics EGA</button>
+          <button class="menu-action" type="button" data-action="graphics-cga" data-graphics-machine="cga">Graphics CGA</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="output-surface" data-render-output="surface">Output Surface</button>
+          <button class="menu-action" type="button" data-action="output-opengl" data-render-output="opengl">Output OpenGL</button>
+          <button class="menu-action" type="button" data-action="output-openglnb" data-render-output="openglnb">Output OpenGL No Bilinear</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="scaler-none" data-render-scaler="none">Scaler None</button>
+          <button class="menu-action" type="button" data-action="scaler-normal2x" data-render-scaler="normal2x">Scaler Normal2x</button>
+          <button class="menu-action" type="button" data-action="scaler-normal3x" data-render-scaler="normal3x">Scaler Normal3x</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="toggle-aspect-correction">Aspect Correction</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="frameskip-0" data-frameskip="0">Frameskip 0</button>
+          <button class="menu-action" type="button" data-action="frameskip-1" data-frameskip="1">Frameskip 1</button>
+          <button class="menu-action" type="button" data-action="frameskip-2" data-frameskip="2">Frameskip 2</button>
+          <button class="menu-action" type="button" data-action="frameskip-3" data-frameskip="3">Frameskip 3</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="sb-none" data-sb-type="none">Sound Blaster Off</button>
+          <button class="menu-action" type="button" data-action="sb-sbpro2" data-sb-type="sbpro2">Sound Blaster Pro 2</button>
+          <button class="menu-action" type="button" data-action="sb-sb16" data-sb-type="sb16">Sound Blaster 16</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="mpu-none" data-mpu401="none">MPU-401 Off</button>
+          <button class="menu-action" type="button" data-action="mpu-uart" data-mpu401="uart">MPU-401 UART</button>
+          <button class="menu-action" type="button" data-action="mpu-intelligent" data-mpu401="intelligent">MPU-401 Intelligent</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="compat-defaults">Compatibility Defaults</button>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <button class="menu-trigger" type="button">Help</button>
+        <div class="menu-dropdown">
+          <button class="menu-action" type="button" data-action="help-about">About</button>
+          <button class="menu-action" type="button" data-action="help-keyboard">Keyboard Tips</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="focus-dos">Focus DOS Input</button>
+        </div>
+      </div>
+
+      <div class="menu-spacer"></div>
+      <div class="menu-status" id="menuStatus">Idle</div>
+    </nav>
+
+    <main class="app-body log-closed inspector-closed" id="appBody">
+      <section class="machine-surface" id="machineSurface">
+        <div class="dos-stage pixelated" id="dosStage">
+          <div class="dos-screen" id="dosScreen"></div>
+          <canvas id="dosEffectScreen" aria-label="DOS shader display" hidden></canvas>
+          <div class="empty-overlay" id="emptyOverlay">
+            <div>
+              <h2>Emulator Not Running</h2>
+              <p>Use the menu bar to choose a program folder, pick a shared Main or Remote folder, and start the DOS machine.</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="overlay-panel" id="inspectorPanel">
+          <div class="overlay-header">
+            <div>
+              <p class="eyebrow">Inspector</p>
+              <h2 id="inspectorTitle">Program Setup</h2>
+            </div>
+            <button class="retro-btn small" id="inspectorCloseBtn" type="button">Close</button>
+          </div>
+
+          <div class="overlay-body">
+            <section class="panel-card inspector-section" data-section="program">
+              <h3>Program Setup</h3>
+              <label class="field-label">Program Folder</label>
+              <div class="path-box" id="programPathDisplay">No program folder selected.</div>
+              <div class="button-row compact">
+                <button class="retro-btn inspector-action" id="chooseProgramBtn" type="button">Choose Program Folder</button>
+                <button class="retro-btn inspector-action" id="importZipBtn" type="button">Import ZIP</button>
+              </div>
+              <div class="button-row compact">
+                <button class="retro-btn inspector-action" id="importImageBtn" type="button">Import Disk / Image</button>
+                <button class="retro-btn inspector-action" id="clearProgramBtn" type="button">Clear Program</button>
+              </div>
+              <label class="field-label" for="launchCommandInput">Launch Script</label>
+              <textarea class="retro-textarea" id="launchCommandInput" rows="5" placeholder="Example: GAME.EXE"></textarea>
+              <div class="button-row compact">
+                <button class="retro-btn inspector-action" id="saveLaunchBtn" type="button">Save Launch Script</button>
+              </div>
+              <p class="field-help">The selected Main or Remote folder is imported into <code>C:\APP</code> on boot. In DOS App mode, the launch script runs from <code>C:\APP</code>.</p>
+              <label class="field-label">Recent Managed Imports</label>
+              <div class="recent-program-list" id="recentProgramsList">
+                <div class="recent-program-empty">No managed imports yet.</div>
+              </div>
+            </section>
+
+            <section class="panel-card inspector-section" data-section="recent-edit">
+              <h3>Edit Recent Import</h3>
+              <label class="field-label">Remembered Source</label>
+              <div class="path-box" id="recentEditSourceDisplay">No recent import selected.</div>
+              <label class="field-label">Managed Program Folder</label>
+              <div class="path-box" id="recentEditTargetDisplay">No recent import selected.</div>
+              <label class="field-label" for="recentEditLabelInput">Remembered Label</label>
+              <input class="retro-select retro-input" id="recentEditLabelInput" type="text" placeholder="Example: Wolfenstein 3D">
+              <label class="field-label" for="recentEditIconSelect">Remembered Badge</label>
+              <select id="recentEditIconSelect" class="retro-select">
+                <option value="APP">APP</option>
+                <option value="GAME">GAME</option>
+                <option value="UTIL">UTIL</option>
+                <option value="DOS">DOS</option>
+                <option value="ZIP">ZIP</option>
+                <option value="FD">FD</option>
+                <option value="CD">CD</option>
+                <option value="IMG">IMG</option>
+              </select>
+              <label class="field-label" for="recentEditModeSelect">Mode After Use</label>
+              <select id="recentEditModeSelect" class="retro-select">
+                <option value="dos-app">DOS App</option>
+                <option value="full-machine">Full DOS Machine</option>
+              </select>
+              <div class="import-mount-row hidden" id="recentEditMountRow">
+                <label class="field-label" for="recentEditMountTarget">Image Mount Target</label>
+                <select id="recentEditMountTarget" class="retro-select">
+                  <option value="A">A: floppy</option>
+                  <option value="D">D: image / CD</option>
+                </select>
+              </div>
+              <div class="import-mount-row hidden" id="recentEditBootRow">
+                <label class="field-label" for="recentEditBootMode">Image Startup</label>
+                <select id="recentEditBootMode" class="retro-select">
+                  <option value="browse">Mount and Browse</option>
+                  <option value="mount-only">Mount Only</option>
+                  <option value="boot-image">Boot Image</option>
+                </select>
+              </div>
+              <label class="field-label" for="recentEditLaunchInput">Launch / Mount Script</label>
+              <textarea class="retro-textarea" id="recentEditLaunchInput" rows="6" placeholder="Example: GAME.EXE"></textarea>
+              <label class="field-label" for="recentEditTagsInput">Tags</label>
+              <input class="retro-select retro-input" id="recentEditTagsInput" type="text" placeholder="Example: shareware, utility, bootable">
+              <label class="field-label" for="recentEditNotesInput">Notes</label>
+              <textarea class="retro-textarea" id="recentEditNotesInput" rows="5" placeholder="Notes about controls, startup, media, or quirks."></textarea>
+              <div class="button-row compact">
+                <button class="retro-btn inspector-action" id="applyRecentEditBtn" type="button">Save Recent Entry</button>
+                <button class="retro-btn inspector-action" id="applyRecentEditRestartBtn" type="button">Save And Restart</button>
+              </div>
+              <div class="button-row compact">
+                <button class="retro-btn inspector-action" id="duplicateRecentEditBtn" type="button">Duplicate Profile</button>
+                <button class="retro-btn inspector-action" id="deleteRecentEditBtn" type="button">Delete From Disk</button>
+              </div>
+              <div class="button-row compact">
+                <button class="retro-btn inspector-action" id="exportRecentEditBtn" type="button">Export This Profile</button>
+                <button class="retro-btn inspector-action" id="importRecentProfileBtn" type="button">Import Recent Profile</button>
+              </div>
+            </section>
+
+            <section class="panel-card inspector-section" data-section="zip-import">
+              <h3>ZIP Import Review</h3>
+              <label class="field-label">Imported ZIP</label>
+              <div class="path-box" id="zipSourceDisplay">No pending ZIP import.</div>
+              <label class="field-label">Managed Program Folder</label>
+              <div class="path-box" id="zipTargetDisplay">No pending managed folder.</div>
+              <p class="field-help" id="zipSummaryDisplay">ZIP import review happens before extraction so the guessed launch command can be corrected first.</p>
+              <label class="field-label" for="zipLabelInput">Remembered Label</label>
+              <input class="retro-select retro-input" id="zipLabelInput" type="text" placeholder="Example: Prince of Persia">
+              <label class="field-label" for="zipIconSelect">Remembered Badge</label>
+              <select id="zipIconSelect" class="retro-select">
+                <option value="APP">APP</option>
+                <option value="GAME">GAME</option>
+                <option value="UTIL">UTIL</option>
+                <option value="DOS">DOS</option>
+                <option value="ZIP">ZIP</option>
+              </select>
+              <label class="field-label" for="zipModeSelect">Mode After Import</label>
+              <select id="zipModeSelect" class="retro-select">
+                <option value="dos-app">DOS App</option>
+                <option value="full-machine">Full DOS Machine</option>
+              </select>
+              <label class="field-label" for="zipCandidateSelect">Suggested Launch Command</label>
+              <select id="zipCandidateSelect" class="retro-select">
+                <option value="">Custom launch command</option>
+              </select>
+              <label class="field-label" for="zipLaunchInput">Launch Script Before Extraction</label>
+              <textarea class="retro-textarea" id="zipLaunchInput" rows="6" placeholder="Example: GAME.EXE"></textarea>
+              <div class="button-row compact">
+                <button class="retro-btn inspector-action" id="applyZipImportBtn" type="button">Import And Activate</button>
+                <button class="retro-btn inspector-action" id="applyZipImportRestartBtn" type="button">Import And Restart</button>
+              </div>
+              <div class="button-row compact">
+                <button class="retro-btn inspector-action" id="clearZipImportBtn" type="button">Cancel Pending ZIP Import</button>
+              </div>
+            </section>
+
+            <section class="panel-card inspector-section" data-section="import">
+              <h3>Import Setup</h3>
+              <label class="field-label">Imported Source</label>
+              <div class="path-box" id="importSourceDisplay">No pending import.</div>
+              <label class="field-label">Managed Program Folder</label>
+              <div class="path-box" id="importTargetDisplay">No pending import.</div>
+              <p class="field-help" id="importSummaryDisplay">Import copies files into a managed Main folder first. This step lets you confirm how the imported content should boot inside <code>C:\APP</code>.</p>
+              <label class="field-label" for="importLabelInput">Remembered Label</label>
+              <input class="retro-select retro-input" id="importLabelInput" type="text" placeholder="Example: FreeDOS Boot Disk">
+              <label class="field-label" for="importIconSelect">Remembered Badge</label>
+              <select id="importIconSelect" class="retro-select">
+                <option value="APP">APP</option>
+                <option value="GAME">GAME</option>
+                <option value="UTIL">UTIL</option>
+                <option value="DOS">DOS</option>
+                <option value="ZIP">ZIP</option>
+                <option value="FD">FD</option>
+                <option value="CD">CD</option>
+                <option value="IMG">IMG</option>
+              </select>
+              <label class="field-label" for="importModeSelect">Mode After Import</label>
+              <select id="importModeSelect" class="retro-select">
+                <option value="dos-app">DOS App</option>
+                <option value="full-machine">Full DOS Machine</option>
+              </select>
+              <div class="import-mount-row hidden" id="importMountRow">
+                <label class="field-label" for="importMountTarget">Mount Target</label>
+                <select id="importMountTarget" class="retro-select">
+                  <option value="A">A: floppy</option>
+                  <option value="D">D: image / CD</option>
+                </select>
+              </div>
+              <div class="import-mount-row hidden" id="importBootRow">
+                <label class="field-label" for="importBootMode">Image Startup</label>
+                <select id="importBootMode" class="retro-select">
+                  <option value="browse">Mount and Browse</option>
+                  <option value="mount-only">Mount Only</option>
+                  <option value="boot-image">Boot Image</option>
+                </select>
+              </div>
+              <label class="field-label" for="importLaunchInput">Launch / Mount Script</label>
+              <textarea class="retro-textarea" id="importLaunchInput" rows="6" placeholder="Generated launch or mount commands appear here."></textarea>
+              <div class="button-row compact">
+                <button class="retro-btn inspector-action" id="applyImportBtn" type="button">Apply Import Setup</button>
+                <button class="retro-btn inspector-action" id="applyImportRestartBtn" type="button">Apply And Restart</button>
+              </div>
+            </section>
+
+            <section class="panel-card inspector-section" data-section="storage">
+              <h3>Shared Storage</h3>
+              <label class="field-label">Shared Folder</label>
+              <div class="path-box" id="sharedPathDisplay">home:/Documents/DOS Shared</div>
+              <div class="button-row compact">
+                <button class="retro-btn inspector-action" id="chooseSharedBtn" type="button">Choose Shared Folder</button>
+                <button class="retro-btn inspector-action" id="ensureDirBtn" type="button">Ensure Folder</button>
+              </div>
+              <div class="button-row compact">
+                <button class="retro-btn inspector-action" id="refreshSharedBtn" type="button">Refresh Shared</button>
+                <button class="retro-btn inspector-action" id="syncBtn" type="button">Sync Now</button>
+              </div>
+              <p class="field-help">The selected Main or Remote folder is mirrored into <code>C:\SHARED</code> inside DOS.</p>
+            </section>
+
+            <section class="panel-card inspector-section" data-section="display">
+              <h3>Display & Mode</h3>
+              <label class="field-label" for="presetSelect">Machine Mode</label>
+              <select id="presetSelect" class="retro-select"></select>
+              <p class="field-help" id="presetDescription"></p>
+              <label class="field-label" for="viewportModeSelect">Viewport Mode</label>
+              <select id="viewportModeSelect" class="retro-select">
+                <option value="native">Native Size</option>
+                <option value="fit">Fit Window</option>
+                <option value="fill">Fill Window</option>
+              </select>
+              <p class="field-help">Native preserves the emulator surface size. Fit scales inside the window. Fill stretches to the full DOS area without cropping.</p>
+              <label class="field-label" for="mouseModeSelect">Mouse Mode</label>
+              <select id="mouseModeSelect" class="retro-select">
+                <option value="desktop">Desktop</option>
+                <option value="touchscreen">Touchscreen</option>
+              </select>
+              <p class="field-help">Touchscreen maps tap and drag on the DOS surface to DOS mouse position and left click. Right-click and wheel are not emulated in that mode yet.</p>
+              <label class="field-label" for="gamepadModeSelect">Gamepad Mode</label>
+              <select id="gamepadModeSelect" class="retro-select">
+                <option value="off">Off</option>
+                <option value="keys">Arrow Keys + Buttons</option>
+                <option value="mouse">Stick As Mouse</option>
+              </select>
+              <p class="field-help">Arrow Keys mode maps stick or d-pad to DOS arrows and the main buttons to Enter, Esc, Space, Ctrl, Alt, and Shift. Stick As Mouse uses relative DOS mouse movement with left and right click on the first two buttons.</p>
+              <label class="check-row">
+                <input id="keyboardPadEnabledCheckbox" type="checkbox">
+                <span>Keyboard pad enabled</span>
+              </label>
+              <p class="field-help">Keyboard pad turns chosen host keys into virtual directions and buttons. Click a binding, then press a key. <code>Esc</code> cancels capture. <code>Backspace</code> or <code>Delete</code> clears the selected binding.</p>
+              <div class="keyboard-pad-grid" id="keyboardPadGrid">
+                <div class="keyboard-pad-row">
+                  <div class="keyboard-pad-label">Up<span>Virtual Up -> DOS Up</span></div>
+                  <button class="retro-btn small keyboard-pad-bind" id="keyboardPadBindUpBtn" type="button" data-keypad-bind="up">W</button>
+                  <button class="retro-btn tiny keyboard-pad-clear" id="keyboardPadClearUpBtn" type="button" data-keypad-clear="up">Clear</button>
+                </div>
+                <div class="keyboard-pad-row">
+                  <div class="keyboard-pad-label">Down<span>Virtual Down -> DOS Down</span></div>
+                  <button class="retro-btn small keyboard-pad-bind" id="keyboardPadBindDownBtn" type="button" data-keypad-bind="down">S</button>
+                  <button class="retro-btn tiny keyboard-pad-clear" id="keyboardPadClearDownBtn" type="button" data-keypad-clear="down">Clear</button>
+                </div>
+                <div class="keyboard-pad-row">
+                  <div class="keyboard-pad-label">Left<span>Virtual Left -> DOS Left</span></div>
+                  <button class="retro-btn small keyboard-pad-bind" id="keyboardPadBindLeftBtn" type="button" data-keypad-bind="left">A</button>
+                  <button class="retro-btn tiny keyboard-pad-clear" id="keyboardPadClearLeftBtn" type="button" data-keypad-clear="left">Clear</button>
+                </div>
+                <div class="keyboard-pad-row">
+                  <div class="keyboard-pad-label">Right<span>Virtual Right -> DOS Right</span></div>
+                  <button class="retro-btn small keyboard-pad-bind" id="keyboardPadBindRightBtn" type="button" data-keypad-bind="right">D</button>
+                  <button class="retro-btn tiny keyboard-pad-clear" id="keyboardPadClearRightBtn" type="button" data-keypad-clear="right">Clear</button>
+                </div>
+                <div class="keyboard-pad-row">
+                  <div class="keyboard-pad-label">Button A<span>Virtual A -> DOS Enter</span></div>
+                  <button class="retro-btn small keyboard-pad-bind" id="keyboardPadBindABtn" type="button" data-keypad-bind="a">J</button>
+                  <button class="retro-btn tiny keyboard-pad-clear" id="keyboardPadClearABtn" type="button" data-keypad-clear="a">Clear</button>
+                </div>
+                <div class="keyboard-pad-row">
+                  <div class="keyboard-pad-label">Button B<span>Virtual B -> DOS Esc</span></div>
+                  <button class="retro-btn small keyboard-pad-bind" id="keyboardPadBindBBtn" type="button" data-keypad-bind="b">K</button>
+                  <button class="retro-btn tiny keyboard-pad-clear" id="keyboardPadClearBBtn" type="button" data-keypad-clear="b">Clear</button>
+                </div>
+                <div class="keyboard-pad-row">
+                  <div class="keyboard-pad-label">Button X<span>Virtual X -> DOS Space</span></div>
+                  <button class="retro-btn small keyboard-pad-bind" id="keyboardPadBindXBtn" type="button" data-keypad-bind="x">U</button>
+                  <button class="retro-btn tiny keyboard-pad-clear" id="keyboardPadClearXBtn" type="button" data-keypad-clear="x">Clear</button>
+                </div>
+                <div class="keyboard-pad-row">
+                  <div class="keyboard-pad-label">Button Y<span>Virtual Y -> DOS Ctrl</span></div>
+                  <button class="retro-btn small keyboard-pad-bind" id="keyboardPadBindYBtn" type="button" data-keypad-bind="y">I</button>
+                  <button class="retro-btn tiny keyboard-pad-clear" id="keyboardPadClearYBtn" type="button" data-keypad-clear="y">Clear</button>
+                </div>
+                <div class="keyboard-pad-row">
+                  <div class="keyboard-pad-label">Shoulder L<span>Virtual L -> DOS Alt</span></div>
+                  <button class="retro-btn small keyboard-pad-bind" id="keyboardPadBindLBtn" type="button" data-keypad-bind="l">Q</button>
+                  <button class="retro-btn tiny keyboard-pad-clear" id="keyboardPadClearLBtn" type="button" data-keypad-clear="l">Clear</button>
+                </div>
+                <div class="keyboard-pad-row">
+                  <div class="keyboard-pad-label">Shoulder R<span>Virtual R -> DOS Shift</span></div>
+                  <button class="retro-btn small keyboard-pad-bind" id="keyboardPadBindRBtn" type="button" data-keypad-bind="r">E</button>
+                  <button class="retro-btn tiny keyboard-pad-clear" id="keyboardPadClearRBtn" type="button" data-keypad-clear="r">Clear</button>
+                </div>
+              </div>
+              <div class="keyboard-pad-capture-hint" id="keyboardPadCaptureHint">Click a binding to change it.</div>
+              <div class="button-row compact">
+                <button class="retro-btn inspector-action toggle-btn" id="pixelatedBtn" type="button">Pixelated</button>
+                <button class="retro-btn inspector-action toggle-btn" id="smoothBtn" type="button">Smooth</button>
+              </div>
+              <label class="field-label" for="crtModeSelect">CRT Style</label>
+              <select id="crtModeSelect" class="retro-select">
+                <option value="overlay">Overlay</option>
+              </select>
+              <p class="field-help">Overlay keeps the lightweight scanline layer. Aliens Shader applies the Aliens CRT look as a live post-process over the DOS surface.</p>
+              <div class="button-row compact">
+                <button class="retro-btn inspector-action" id="fullscreenBtn" type="button">Full DOS View</button>
+                <button class="retro-btn inspector-action toggle-btn" id="crtOverlayBtn" type="button">CRT Overlay</button>
+              </div>
+            </section>
+
+            <section class="panel-card inspector-section" data-section="compatibility">
+              <h3>Compatibility</h3>
+              <label class="field-label" for="cpuPresetSelect">CPU Preset</label>
+              <select id="cpuPresetSelect" class="retro-select">
+                <option value="auto">Auto</option>
+                <option value="slow">Slow</option>
+                <option value="normal">Normal</option>
+                <option value="fast">Fast</option>
+              </select>
+              <label class="field-label" for="cpuCoreSelect">CPU Core</label>
+              <select id="cpuCoreSelect" class="retro-select">
+                <option value="auto">Auto</option>
+                <option value="dynamic">Dynamic</option>
+                <option value="normal">Normal</option>
+                <option value="simple">Simple</option>
+              </select>
+              <div class="check-list">
+                <label class="check-row">
+                  <input id="xmsCheckbox" type="checkbox">
+                  <span>XMS enabled</span>
+                </label>
+                <label class="check-row">
+                  <input id="emsCheckbox" type="checkbox">
+                  <span>EMS enabled</span>
+                </label>
+                <label class="check-row">
+                  <input id="umbCheckbox" type="checkbox">
+                  <span>UMB enabled</span>
+                </label>
+              </div>
+              <h3>Graphics Hardware</h3>
+              <label class="field-label" for="graphicsMachineSelect">Machine Type</label>
+              <select id="graphicsMachineSelect" class="retro-select">
+                <option value="svga_s3">SVGA S3</option>
+                <option value="vesa_nolfb">VESA No LFB</option>
+                <option value="vgaonly">VGA Only</option>
+                <option value="ega">EGA</option>
+                <option value="cga">CGA</option>
+                <option value="tandy">Tandy</option>
+                <option value="hercules">Hercules</option>
+              </select>
+              <label class="field-label" for="renderOutputSelect">DOSBox Output</label>
+              <select id="renderOutputSelect" class="retro-select">
+                <option value="surface">Surface</option>
+                <option value="overlay">Overlay</option>
+                <option value="opengl">OpenGL</option>
+                <option value="openglnb">OpenGL No Bilinear</option>
+                <option value="ddraw">DirectDraw</option>
+              </select>
+              <label class="field-label" for="renderScalerSelect">DOSBox Scaler</label>
+              <select id="renderScalerSelect" class="retro-select">
+                <option value="none">None</option>
+                <option value="normal2x">Normal2x</option>
+                <option value="normal3x">Normal3x</option>
+                <option value="advmame2x">AdvMame2x</option>
+                <option value="advmame3x">AdvMame3x</option>
+                <option value="hq2x">HQ2x</option>
+                <option value="hq3x">HQ3x</option>
+                <option value="tv2x">TV2x</option>
+                <option value="scan2x">Scan2x</option>
+              </select>
+              <div class="check-list">
+                <label class="check-row">
+                  <input id="aspectCorrectionCheckbox" type="checkbox">
+                  <span>Aspect correction enabled</span>
+                </label>
+              </div>
+              <label class="field-label" for="frameskipSelect">Frameskip</label>
+              <select id="frameskipSelect" class="retro-select">
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+              </select>
+              <h3>Audio Hardware</h3>
+              <label class="check-row">
+                <input id="audioEnabledCheckbox" type="checkbox">
+                <span>Audio output enabled</span>
+              </label>
+              <label class="field-label" for="sbTypeSelect">Sound Blaster</label>
+              <select id="sbTypeSelect" class="retro-select">
+                <option value="none">Off</option>
+                <option value="sb1">Sound Blaster 1</option>
+                <option value="sb2">Sound Blaster 2</option>
+                <option value="sbpro1">Sound Blaster Pro 1</option>
+                <option value="sbpro2">Sound Blaster Pro 2</option>
+                <option value="sb16">Sound Blaster 16</option>
+              </select>
+              <label class="field-label" for="mpu401Select">MPU-401</label>
+              <select id="mpu401Select" class="retro-select">
+                <option value="none">Off</option>
+                <option value="uart">UART</option>
+                <option value="intelligent">Intelligent</option>
+              </select>
+              <div class="check-list">
+                <label class="check-row">
+                  <input id="pcSpeakerCheckbox" type="checkbox">
+                  <span>PC speaker enabled</span>
+                </label>
+                <label class="check-row">
+                  <input id="gusCheckbox" type="checkbox">
+                  <span>Gravis Ultrasound enabled</span>
+                </label>
+              </div>
+              <h3>Experimental IPX</h3>
+              <div class="check-list">
+                <label class="check-row">
+                  <input id="ipxEnabledCheckbox" type="checkbox">
+                  <span>Enable experimental IPX relay networking</span>
+                </label>
+              </div>
+              <label class="field-label" for="ipxBackendHostInput">IPX Relay Server</label>
+              <input class="retro-select retro-input" id="ipxBackendHostInput" type="text" placeholder="Example: netherlands.dos.zone or 203.0.113.15:443">
+              <label class="field-label" for="ipxRoomInput">Session Code</label>
+              <input class="retro-select retro-input" id="ipxRoomInput" type="text" placeholder="Example: vellum">
+              <p class="field-help">Enter a relay hostname or numeric IP address. If you omit the scheme, the app assumes <code>wss://</code>. Two clients need the same relay server and the same session code to join the same virtual IPX network.</p>
+              <p class="field-help">These settings map directly into <code>dosbox.conf</code>. Changes apply on the next restart.</p>
+              <div class="button-row compact">
+                <button class="retro-btn inspector-action" id="restartApplyBtn" type="button">Restart To Apply</button>
+                <button class="retro-btn inspector-action" id="compatDefaultsBtn" type="button">Defaults</button>
+              </div>
+            </section>
+
+            <section class="panel-card inspector-section" data-section="session">
+              <h3>Session</h3>
+              <div class="meta-grid">
+                <div>
+                  <span class="meta-label">Status</span>
+                  <strong id="runtimeStatus">Idle</strong>
+                </div>
+                <div>
+                  <span class="meta-label">Runtime</span>
+                  <strong id="runtimeSource">Not loaded</strong>
+                </div>
+                <div>
+                  <span class="meta-label">Last Import</span>
+                  <strong id="lastImportDisplay">Never</strong>
+                </div>
+                <div>
+                  <span class="meta-label">Last Sync</span>
+                  <strong id="lastSyncDisplay">Never</strong>
+                </div>
+              </div>
+              <div class="button-row compact session-actions">
+                <button class="retro-btn inspector-action" id="startBtn" type="button">Start</button>
+                <button class="retro-btn inspector-action" id="restartBtn" type="button">Restart</button>
+                <button class="retro-btn inspector-action" id="stopBtn" type="button">Stop</button>
+                <button class="retro-btn inspector-action" id="pauseBtn" type="button">Pause</button>
+                <button class="retro-btn inspector-action" id="resumeBtn" type="button">Resume</button>
+              </div>
+              <div class="button-row compact session-actions">
+                <button class="retro-btn inspector-action" id="syncRestartBtn" type="button">Sync Then Restart</button>
+                <button class="retro-btn inspector-action" id="stopSyncBtn" type="button">Stop And Sync</button>
+              </div>
+            </section>
+
+            <section class="panel-card inspector-section" data-section="keyboard">
+              <h3>Keyboard Tips</h3>
+              <ul class="notes-list">
+                <li>Click once inside the DOS surface if keyboard input stops responding.</li>
+                <li>Use <code>View -&gt; Focus DOS Input</code> after using menus.</li>
+                <li><code>Alt+Enter</code> is the classic DOSBox fullscreen shortcut inside DOS.</li>
+                <li>If input focus is lost, avoid typing into menus first. Refocus DOS, then type.</li>
+              </ul>
+            </section>
+
+            <section class="panel-card inspector-section" data-section="about">
+              <h3>About This Build</h3>
+              <ul class="notes-list">
+                <li>Built on the <code>js-dos</code> browser emulation engine by Alexander Guryanov (<code>@caiiiycuk</code>), licensed under <code>GPL-2.0</code>.</li>
+                <li>Vellum DOS Machine adds the Vellum shell, import flow, profile handling, and Home-folder sync around that engine.</li>
+                <li>Menu-bar shell with DOS view filling the window by default.</li>
+                <li>Selected Main or Remote program folder loads into <code>C:\APP</code>.</li>
+                <li>Selected Main or Remote shared folder loads into <code>C:\SHARED</code>.</li>
+                <li>Shared folder can be refreshed from storage and synced back from DOS.</li>
+                <li>ZIP and disk-image imports land in a guided Import Setup flow before restart, including image mount and boot options.</li>
+              </ul>
+            </section>
+          </div>
+        </aside>
+      </section>
+
+      <section class="log-panel" id="logPanel">
+        <div class="log-header">
+          <h2>Activity</h2>
+          <button class="retro-btn small" id="clearLogBtn" type="button">Clear</button>
+        </div>
+        <div class="log-output" id="logOutput"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="coc-app-sdk.js?v=0.11.1"></script>
+  <script src="host-bridge.js?v=0.11.1"></script>
+  <script src="config-store.js?v=0.11.1"></script>
+  <script src="presets.js?v=0.11.1"></script>
+  <script src="dosbox-conf.js?v=0.11.1"></script>
+  <script src="fs-sync.js?v=0.11.1"></script>
+  <script src="vendor/jszip.min.js"></script>
+  <script src="dos-runtime.js?v=0.11.1"></script>
+  <script src="app.js?v=0.11.1"></script>
+</body>
+</html>

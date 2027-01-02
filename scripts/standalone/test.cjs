@@ -65,7 +65,7 @@ server.listen(0,'127.0.0.1',async()=>{
     };
     const store=()=>start('App Store');
     await store();
-    await page.locator('#asAppList [data-action="store-install"]').click();
+    await page.locator('#asAppList [data-action="store-install"][data-manifest-url*="audiobook-player-vellum"]').click();
     await page.getByText('Install and Allow',{exact:true}).click();
     await page.locator('#asAppList [data-action="store-update"]').waitFor();
     await page.locator('#closeAppStore').click();

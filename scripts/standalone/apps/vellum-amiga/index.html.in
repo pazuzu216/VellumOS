@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="../vellum-app-lifecycle.js?v=1.4.0"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vellum Amiga</title>
+  <link rel="icon" href="icon.svg?v=0.1.5" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=0.1.5">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <nav class="menu-bar" id="menuBar">
+      <div class="menu-item">
+        <button class="menu-trigger" type="button">File</button>
+        <div class="menu-dropdown">
+          <button class="menu-action" type="button" data-action="boot">Boot / Restart</button>
+          <button class="menu-action" type="button" data-action="stop">Stop Emulator</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="import-rom">Import Kickstart ROM...</button>
+          <button class="menu-action" type="button" data-action="remove-rom">Remove Stored ROM</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="import-media">Import Disk / Archive...</button>
+          <button class="menu-action" type="button" data-action="eject-media">Eject Current Media</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="export-profile">Export Profile...</button>
+          <button class="menu-action" type="button" data-action="import-profile">Import Profile...</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="close-window">Close Window</button>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <button class="menu-trigger" type="button">Machine</button>
+        <div class="menu-dropdown">
+          <button class="menu-action" type="button" data-machine="A500">A500</button>
+          <button class="menu-action" type="button" data-machine="A500_PLUS">A500+</button>
+          <button class="menu-action" type="button" data-machine="A600">A600</button>
+          <button class="menu-action" type="button" data-machine="A1000">A1000</button>
+          <button class="menu-action" type="button" data-machine="A2000">A2000</button>
+          <button class="menu-action" type="button" data-machine="A1500">A1500</button>
+          <button class="menu-action" type="button" data-machine="A2500">A2500</button>
+          <button class="menu-action" type="button" data-machine="A3000">A3000</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="reset-emulator">Reset Running Amiga</button>
+          <button class="menu-action" type="button" data-action="run-pause">Run / Pause</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="reset-expansions">Reset Expansion Defaults</button>
+          <div class="menu-separator"></div>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <button class="menu-trigger" type="button">Media</button>
+        <div class="menu-dropdown">
+          <button class="menu-action" type="button" data-action="import-media">Load .adf/.adz/.hdf/.zip...</button>
+          <button class="menu-action" type="button" data-action="send-media">Send Current Media To Running Emulator</button>
+          <button class="menu-action" type="button" data-action="open-zip">Open ZIP Slot</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-action="open-snapshot-tools">Open vAmiga Snapshot Tools</button>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <button class="menu-trigger" type="button">Input</button>
+        <div class="menu-dropdown">
+          <button class="menu-action" type="button" data-action="focus-emulator">Focus Emulator</button>
+          <button class="menu-action" type="button" data-action="toggle-keyboard">Virtual Keyboard</button>
+          <button class="menu-action" type="button" data-action="toggle-audio">Unlock / Toggle Audio</button>
+          <button class="menu-action" type="button" data-action="toggle-warp">Toggle Warp</button>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <button class="menu-trigger" type="button">View</button>
+        <div class="menu-dropdown">
+          <button class="menu-action" type="button" data-action="toggle-inspector">Inspector</button>
+          <button class="menu-action" type="button" data-action="toggle-log">Activity Log</button>
+          <div class="menu-separator"></div>
+          <button class="menu-action" type="button" data-viewport-mode="native">Native Width</button>
+          <button class="menu-action" type="button" data-viewport-mode="fit">Fit Stage</button>
+          <button class="menu-action" type="button" data-viewport-mode="wide">Wide Stage</button>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <button class="menu-trigger" type="button">Help</button>
+        <div class="menu-dropdown">
+          <button class="menu-action" type="button" data-action="help-keyboard">Keyboard Tips</button>
+          <button class="menu-action" type="button" data-action="help-roms">ROM Policy</button>
+          <button class="menu-action" type="button" data-action="help-about">About</button>
+        </div>
+      </div>
+
+      <div class="menu-spacer"></div>
+      <div class="menu-status" id="menuStatus">Loading...</div>
+    </nav>
+
+    <main class="app-body" id="appBody">
+      <section class="machine-surface">
+        <div class="amiga-stage" id="amigaStage">
+          <div class="runtime-host" id="runtimeHost">
+            <div class="runtime-mount" id="runtimeMount">
+              <div class="runtime-card">
+                <img src="icon.svg" alt="" class="runtime-logo">
+                <h1>Vellum Amiga</h1>
+                <p>Import your own Kickstart ROM to boot.</p>
+                <button class="primary-btn" id="bootButton" type="button">Boot Amiga</button>
+              </div>
+            </div>
+          </div>
+          <div class="empty-overlay hidden" id="bootOverlay"></div>
+        </div>
+
+        <aside class="inspector-panel" id="inspectorPanel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Inspector</p>
+              <h2>Amiga Setup</h2>
+            </div>
+            <button class="small-btn" id="inspectorCloseBtn" type="button">Close</button>
+          </div>
+
+          <div class="panel-body">
+            <section class="panel-card">
+              <h3>ROM</h3>
+              <p id="romStatusText">Checking ROM status...</p>
+              <label style="display:none"><input disabled id="useArosToggle" type="checkbox">
+                <span>Use bundled AROS replacement ROM</span>
+              </label>
+              <div class="path-box" id="romPathText">No user ROM selected.</div>
+              <div class="button-row">
+                <button class="small-btn" id="importRomButton" type="button">Import ROM</button>
+                <button class="small-btn" id="removeRomButton" type="button">Remove</button>
+              </div>
+            </section>
+
+            <section class="panel-card">
+              <h3>Machine</h3>
+              <label class="field-row">
+                <span>Model</span>
+                <select id="machineSelect">
+                  <option value="A500">A500</option>
+                  <option value="A500_PLUS">A500+</option>
+                  <option value="A600">A600</option>
+                  <option value="A1000">A1000</option>
+                  <option value="A2000">A2000</option>
+                  <option value="A1500">A1500</option>
+                  <option value="A2500">A2500</option>
+                  <option value="A3000">A3000</option>
+                </select>
+              </label>
+              <label class="field-row">
+                <span>Viewport</span>
+                <select id="viewportSelect">
+                  <option value="fit">Fit Stage</option>
+                  <option value="native">Native Width</option>
+                  <option value="wide">Wide Stage</option>
+                </select>
+              </label>
+              <label class="field-row">
+                <span>Profile</span>
+                <select id="profileSelect"></select>
+              </label>
+              <div class="button-row">
+                <button class="small-btn" id="saveProfileButton" type="button">Save Profile</button>
+                <button class="small-btn" id="deleteProfileButton" type="button">Delete</button>
+              </div>
+            </section>
+
+            <section class="panel-card">
+              <h3>Expansion</h3>
+              <p class="card-note">These hardware settings are used the next time you choose File &gt; Boot / Restart. You do not need to reload VellumOS. Leave fields on model default for stock profiles.</p>
+              <label class="field-row">
+                <span>Chip RAM</span>
+                <select id="chipRamSelect">
+                  <option value="auto">Model default</option>
+                  <option value="256">256 KB</option>
+                  <option value="512">512 KB</option>
+                  <option value="1024">1 MB</option>
+                  <option value="2048">2 MB</option>
+                </select>
+              </label>
+              <label class="field-row">
+                <span>Trapdoor</span>
+                <select id="trapdoorRamSelect">
+                  <option value="auto">Model default</option>
+                  <option value="0">None</option>
+                  <option value="256">256 KB</option>
+                  <option value="512">512 KB</option>
+                </select>
+              </label>
+              <label class="field-row">
+                <span>Fast RAM</span>
+                <select id="fastRamSelect">
+                  <option value="auto">Model default</option>
+                  <option value="0">None</option>
+                  <option value="256">256 KB</option>
+                  <option value="512">512 KB</option>
+                  <option value="1024">1 MB</option>
+                  <option value="2048">2 MB</option>
+                  <option value="8192">8 MB</option>
+                </select>
+              </label>
+              <label class="field-row">
+                <span>CPU</span>
+                <select id="cpuSelect">
+                  <option value="auto">Model default</option>
+                  <option value="0">68000</option>
+                  <option value="1">68010</option>
+                  <option value="2">68020</option>
+                  <option value="4">68030 compatible</option>
+                </select>
+              </label>
+              <div class="path-box compact" id="expansionSummaryText">Model defaults</div>
+              <div class="button-row">
+                <button class="small-btn" type="button" data-action="reset-expansions">Reset Defaults</button>
+              </div>
+            </section>
+
+            <section class="panel-card">
+              <h3>Media</h3>
+              <div class="media-slot">
+                <span class="meta-label">Current file</span>
+                <strong id="mediaNameText">None</strong>
+                <small id="mediaMetaText">ADF, ADZ, HDF, HDZ, LHA and ZIP are accepted.</small>
+              </div>
+              <div class="button-row">
+                <button class="small-btn" id="importMediaButton" type="button">Load Media</button>
+                <button class="small-btn" id="sendMediaButton" type="button">Send To Emulator</button>
+                <button class="small-btn" id="ejectMediaButton" type="button">Eject</button>
+              </div>
+            </section>
+
+            <section class="panel-card">
+              <h3>Snapshots</h3>
+              <p>vAmigaWeb stores snapshots and workspaces inside its runtime. Use this button to open those tools in the emulator frame.</p>
+              <div class="button-row">
+                <button class="small-btn" id="snapshotToolsButton" type="button">Open Snapshot Tools</button>
+              </div>
+            </section>
+
+            <section class="panel-card">
+              <h3>Status</h3>
+              <div class="meta-grid">
+                <div>
+                  <span class="meta-label">Runtime</span>
+                  <strong id="runtimeStatusLabel">Idle</strong>
+                </div>
+                <div>
+                  <span class="meta-label">ROM</span>
+                  <strong id="romShortLabel">Import ROM</strong>
+                </div>
+                <div>
+                  <span class="meta-label">Machine</span>
+                  <strong id="machineLabel">A500</strong>
+                </div>
+                <div>
+                  <span class="meta-label">Media</span>
+                  <strong id="mediaShortLabel">Empty</strong>
+                </div>
+              </div>
+            </section>
+          </div>
+        </aside>
+      </section>
+
+      <section class="log-panel" id="logPanel">
+        <div class="log-header">
+          <h2>Activity</h2>
+          <button class="small-btn" id="clearLogBtn" type="button">Clear</button>
+        </div>
+        <div class="log-output" id="logOutput"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="profileDialog" class="vellum-dialog">
+    <form method="dialog">
+      <h2>Save Profile</h2>
+      <label class="dialog-field">
+        <span>Profile name</span>
+        <input id="profileNameInput" type="text" value="Default">
+      </label>
+      <menu>
+        <button value="cancel">Cancel</button>
+        <button value="save" id="confirmProfileButton">Save</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <dialog id="helpDialog" class="vellum-dialog">
+    <form method="dialog">
+      <h2 id="helpTitle">Help</h2>
+      <div id="helpBody"></div>
+      <menu><button value="close">Close</button></menu>
+    </form>
+  </dialog>
+
+  <script src="coc-app-sdk.js?v=0.1.5"></script>
+  <script src="host-bridge.js?v=0.1.5"></script>
+  <script src="config-store.js?v=0.1.5"></script>
+  <script src="amiga-runtime.js?v=0.1.5"></script>
+  <script src="app.js?v=0.1.5"></script>
+</body>
+</html>
