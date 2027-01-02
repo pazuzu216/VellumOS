@@ -30,6 +30,12 @@ server.listen(0,'127.0.0.1',async()=>{
       if(canvas.toDataURL()===before)throw Error('Touch drawing did not change Paint');
     });
     await page.evaluate(async()=>{
+      const remote=[];
+      const originals=new Map();
+      for(const key of ['mkdir','uploadFile','downloadFile','deleteFile','listDir']){
+        originals.set(key,serverFiles[key]);
+        serverFiles[key]=async()=>{remote.push(key);throw Error('Unexpected remote '+key)};
+      }
       const path='home/'+userManager.getCurrentUser()+'/Documents/standalone.txt';
       await virtualFS.write(path,'portable','notepad','text/plain');
       const snapshot=await localDocuments.backup();
@@ -37,8 +43,25 @@ server.listen(0,'127.0.0.1',async()=>{
       const restored=await localDocuments.restore(snapshot);
       const data=await virtualFS.read(restored+'/Documents/standalone.txt');
       if(data.data!=='portable')throw Error('Failed storage round trip');
+      for(const [key,fn] of originals)serverFiles[key]=fn;
+      if(remote.length)throw Error('Remote backup operations: '+remote.join(', '));
     });
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:process.env.PAGES_TEST_URL?300000:120000});
+    async function checkBackupTray(){
+      assert.equal(await page.evaluate(()=>!!(window.dirMirror||window.mirrorMountManager||window.BackupManager)),false);
+      await page.click('#localBackupTray');
+      await page.locator('#localBackupRestore').waitFor();
+      const [file]=await Promise.all([
+        page.waitForEvent('download'),
+        page.click('#localBackupSave')
+      ]);
+      const data=JSON.parse(require('node:fs').readFileSync(await file.path(),'utf8'));
+      assert.equal(data.format,'vellum-documents-v1');
+      assert.ok(data.files.some(f=>Buffer.from(f.data,'base64').toString()==='Keep my changes'));
+      await page.click('#closeBackupSettings');
+      await page.locator('#backupSettingsPanel').waitFor({state:'hidden'});
+    }
+    await checkBackupTray();
     async function checkWindows(){
       const pdf=page.locator('#pdfReaderPanel');
       if(await pdf.isVisible()){
@@ -122,6 +145,7 @@ server.listen(0,'127.0.0.1',async()=>{
     console.log('offline',errors,await page.evaluate(()=>[document.title,document.readyState,!!navigator.serviceWorker?.controller,window.appStorage?.getItem('coc_notepad_instances')?.length]));
     assert.equal(await page.locator('#notepadTextarea_1').inputValue(),'Keep my changes');
     await checkWindows();
+    await checkBackupTray();
     await store();
     await page.locator('[data-local-app="Maps"]').waitFor();
     assert.equal(await page.locator('#asAppList [data-local-app]').count(),14);

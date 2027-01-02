@@ -34,7 +34,8 @@ Return in the same browser profile. Data is local to this site and is
 not synced between devices. Private browsing, storage limits or clearing
 site data can remove your changes. Do not store sensitive data here.
 
-Choose **Start > Local desktop > Back up documents and map** to download a JSON
+Choose **Backup Settings** in the taskbar tray, then **Download backup**,
+or **Start > Local desktop > Back up documents and map** to download a JSON
 file. It includes regular files in Documents, Desktop, Pictures, Downloads,
 Music and Videos, open notes, Paint canvases and the saved map view and
 positions. It is not an encrypted backup or a full desktop image.

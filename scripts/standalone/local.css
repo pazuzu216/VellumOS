@@ -3,7 +3,11 @@
 #vellumReducedModeNotice{top:auto;bottom:100px;right:12px}
 .twilight-default #desktopBackground:not([style*="background-image: url"]) {background:url(./twilight.png) center / cover !important;}
 #toggleChat,#toggleWebBrowserPanel,#toggleRemoteDesktopViewer,#toggleRemoteDesktopSettings,#openUserAccountsBtn,#switchTsimUserBtn,#startMenuUserStrip,#osUserChip,#loginStatusIcon,#toggleAppManager,#toggleServerFiles {display:none!important}
-#asSettingsBtn,#asShowVttAppsLabel,#toggleRawCommand,#toggleRecoveryCenter,#openBackupSettings,#toggleEmoticons,#exitBtn,#acctOpenLoginBtn,[data-action-id="toggleWebBrowserPanel"]{display:none!important}
+#asSettingsBtn,#asShowVttAppsLabel,#toggleRawCommand,#toggleRecoveryCenter,#toggleEmoticons,#exitBtn,#acctOpenLoginBtn,[data-action-id="toggleWebBrowserPanel"]{display:none!important}
+#localBackupTray{padding:0;border:0;background-color:transparent}
+#localBackupTray:hover{background-color:#8883}
+#backupSettingsPanel{left:50%;height:auto}
+#backupSettingsPanel .backup-actions{flex-wrap:wrap}
 #localDesktopDialog{background:#202b31;color:white;padding:18px;border-radius:6px;max-width:85vw}
 #localDesktopDialog button{display:block;width:100%;margin:6px 0;font:14px system-ui;background:#172c37;color:white;border:1px solid #ffffff60;padding:8px;border-radius:4px}
 #northwatch {position:fixed;inset:0;width:100%;height:100%;border:none;z-index:2147483645}

@@ -134,15 +134,15 @@ window.addEventListener('load',()=>{
     localStorage.setItem('example','1');
   }
   button('Restore example desktop',()=>{if(confirm('Open new copies of the examples?')){dialog.close();example()}},dialog);
-  button('Back up documents and map',async()=>{
+  async function downloadBackup(){
     try{
       const snapshot=await localDocuments.backup();
       const a=document.createElement('a');
       a.href=URL.createObjectURL(new Blob([JSON.stringify(snapshot)],{type:'application/json'}));
       a.download='VellumOS-documents.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
     }catch(e){alert(e.message)}
-  },dialog);
-  button('Restore documents and map',()=>{
+  }
+  function restoreBackup(){
     const input=document.createElement('input');input.type='file';input.accept='.json';
     input.onchange=async()=>{
       if(!confirm('Recover files into a new Documents folder and replace saved map positions?'))return;
@@ -150,7 +150,34 @@ window.addEventListener('load',()=>{
       catch(e){alert(e.message)}
     };
     input.click();
-  },dialog);
+  }
+  button('Back up documents and map',downloadBackup);
+  button('Restore documents and map',restoreBackup);
+  const panel=document.getElementById('backupSettingsPanel');
+  function toggleBackup(){
+    if(panel._minimizeState?.isMinimized){
+      panel.querySelector('.btn-minimize').click();
+    }else if(panel.classList.contains('open')){
+      window.closePanel(panel);
+    }else{
+      panel.style.removeProperty('display');
+      panel.classList.add('open');
+      window.bringToFront(panel);
+      window.updateTaskbarEntry(panel.id,false);
+    }
+  }
+  const tray=document.createElement('button');
+  tray.id='localBackupTray';
+  tray.className='system-tray-icon';
+  tray.title='Backup Settings';
+  tray.setAttribute('aria-label',tray.title);
+  tray.innerHTML='<img src="icons/menu/backup-settings.svg" alt="">';
+  tray.onclick=toggleBackup;
+  document.getElementById('systemTray').prepend(tray);
+  document.getElementById('openBackupSettings').onclick=toggleBackup;
+  document.getElementById('closeBackupSettings').onclick=()=>window.closePanel(panel);
+  document.getElementById('localBackupSave').onclick=downloadBackup;
+  document.getElementById('localBackupRestore').onclick=restoreBackup;
   button('Close',()=>dialog.close(),dialog);
   setTimeout(()=>{if(!localStorage.getItem('example')&&!appStorage.getItem('coc_notepad_instances')&&!appStorage.getItem('coc_paint_instances'))example();},1600);
 });

@@ -51,6 +51,17 @@ write('apps/catalog.json',JSON.stringify({version:1,name:'Local',apps}));
 for(const f of ['LICENSE','THIRD_PARTY_NOTICES.md','docs/twilight.png'])copy(f,path.basename(f));
 for(const f of ['local.js','northwatch.js','local.css','backup.js'])copy(__dirname+'/'+f,f);
 const html=fs.readFileSync(desktop+'index.html','utf8')
+  // A static origin has neither a remote App Store mirror nor a backup server.
+  .replace(/<script src="js\/modules\/(?:mirror-mount-manager|dir-mirror|mirror-sync|settings-mirror|mirror-tray|backup-manager)\.js[^"]*"><\/script>/g,'')
+  .replace(/(<div class="backup-settings-content">)[\s\S]*?(?=<!-- Screensaver Overlay)/,`$1
+    <div class="backup-section">
+      <h4>Local documents and map</h4>
+      <div class="backup-actions">
+        <button class="backup-btn" id="localBackupSave">Download backup</button>
+        <button class="backup-btn backup-btn-secondary" id="localBackupRestore">Restore from file</button>
+      </div>
+    </div>
+  </div></div>`)
   .replace('</head>','<script src="backup.js"></script></head>')
   .replace('async src="https://cdnjs.cloudflare.com/ajax/libs/jspdf','defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf')
   .replace(/<iframe id="webBrowserFrame".*?<\/iframe>/,'')
@@ -73,6 +84,21 @@ function edit(file,from,to){
   write(file,src.replace(from,to));
 }
 edit('js/modules/login.js','async function initializeLogin() {','async function initializeLogin() { setOfflineMode(); return {success:false,offline:true};');
+// Keep the Home provider's existing local data and cache format, without a remote endpoint.
+const users='js/modules/user-manager.js';
+edit(users,'async function _ensureRemoteHomeServerDir(path, options) {','async function _ensureRemoteHomeServerDir(path, options) { return;');
+edit(users,'async function _listRemoteHomeServerEntries(spec, relParentPath) {','async function _listRemoteHomeServerEntries(spec, relParentPath) { return [];');
+edit(users,'async function _removeRemoteHomePathRecursive(path) {','async function _removeRemoteHomePathRecursive(path) { return false;');
+edit(users,'if (local) return local;\n                var remotePath =','if (local) return local;\n                throw Error("File not found: "+context.path);\n                var remotePath =');
+edit(users,'if (cached) return cached.metadata;','if (cached) return cached.metadata; return null;');
+const userSource=fs.readFileSync(out+users,'utf8');
+const from=userSource.indexOf('                try {\n                    if (parentRemote) {');
+const to=userSource.indexOf('                if (storedRel !== rel)',from);
+if(from<0||to<0)throw Error('Missing Home write hook');
+edit(users,userSource.slice(from,to),`                const saved=await _writeUnderlyingHomeEntry(spec,rel,localPayload,appId,effectiveMimeType);
+                if(!saved.ok)throw Error(saved.error);
+`);
+edit(users,'await _writeUnderlyingHomeEntry(spec, rel, localPayload, appId, effectiveMimeType).catch(function () { return false; });','');
 edit('js/modules/websocket-remote.js','function connect() {','function connect() {return;');
 edit('js/app.js','sessionStorage.clear();','sessionStorage.clear(); location.reload(); return;');
 edit('index.html','navigator.serviceWorker.getRegistrations()','Promise.resolve([])');
