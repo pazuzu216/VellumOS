@@ -51,7 +51,11 @@ window.addEventListener('load',()=>{
   navigator.serviceWorker?.register('./sw.js',{scope:'./'}).catch(console.error);
   const tools=document.createElement('nav');
   function wallpaper(){
-    document.documentElement.classList.toggle('twilight-default',!window.appStorage?.getItem(window.getWallpaperSettingsKey?.()||'coc_wallpaper_settings_vellumos-general'));
+    const value=window.appStorage?.getItem(window.getWallpaperSettingsKey?.()||'coc_wallpaper_settings_vellumos-general');
+    let s;
+    try{s=value&&JSON.parse(value)}catch{}
+    const standard=s?.type==='gradient'&&s.gradientColor1==='#f2f3f5'&&s.gradientColor2==='#dfe3e8'&&s.gradientDirection==='to bottom';
+    document.documentElement.classList.toggle('twilight-default',!s||standard);
   }
   wallpaper();
   document.addEventListener('click',()=>setTimeout(wallpaper,50));
@@ -61,10 +65,22 @@ window.addEventListener('load',()=>{
     const b=document.createElement('button');
     b.textContent=name;b.onclick=action;target.append(b);
   };
-  button('Maps',()=>{
+  function openMap(){
+    if(document.getElementById('northwatch'))return;
     const frame=document.createElement('iframe');
     frame.id='northwatch';frame.title='Northwatch';
     frame.src='./apps/ttrpg-map/index.html';document.body.append(frame);
+  }
+  button('Maps',openMap);
+  button('App Store',()=>window.toggleAppStorePanel(true));
+  const launchers=new Map([
+    ['Maps',openMap],['Notepad',()=>window.toggleNotepadPanel()],
+    ['Paint',()=>window.togglePaintPanel()],['Calculator',()=>window.toggleCalculatorPanel()],
+    ['PDF Reader',()=>window.togglePdfReaderPanel()],['Media Player',()=>window.toggleMediaPlayerPanel()]
+  ]);
+  document.getElementById('asAppList').addEventListener('click',e=>{
+    const launch=launchers.get(e.target.closest('[data-local-app]')?.dataset.localApp);
+    if(launch){window.toggleAppStorePanel();launch()}
   });
   const dialog=document.createElement('dialog');
   tools.append(dialog);

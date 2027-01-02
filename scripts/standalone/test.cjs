@@ -39,6 +39,24 @@ server.listen(0,'127.0.0.1',async()=>{
       if(data.data!=='portable')throw Error('Failed storage round trip');
     });
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:process.env.PAGES_TEST_URL?300000:120000});
+    async function checkWindows(){
+      for(const id of ['notepadPanel_1','paintPanel_1']){
+        const panel=page.locator('#'+id);
+        await panel.locator('.btn-minimize').click();
+        await panel.waitFor({state:'hidden'});
+        await page.locator('#taskbar [data-panel-id="'+id+'"]').click();
+        await panel.waitFor({state:'visible'});
+      }
+      await page.waitForTimeout(150);
+      assert.match(await page.locator('#desktopBackground').evaluate(el=>getComputedStyle(el).backgroundImage),/twilight\.png/);
+    }
+    await checkWindows();
+    const store=()=>page.locator('#localTools').getByRole('button',{name:'App Store',exact:true}).click();
+    await store();
+    await page.locator('#asAppList [data-action="store-install"]').click();
+    await page.getByText('Install and Allow',{exact:true}).click();
+    await page.locator('#asAppList [data-action="store-update"]').waitFor();
+    await page.locator('#closeAppStore').click();
     await page.evaluate(async()=>{
       const doc=new window.jspdf.jsPDF();doc.text('Northwatch',10,10);
       await window.openPdfReaderFromBase64(doc.output('datauristring').split(',')[1],'demo.pdf');
@@ -91,6 +109,11 @@ server.listen(0,'127.0.0.1',async()=>{
     await page.waitForTimeout(4200);
     console.log('offline',errors,await page.evaluate(()=>[document.title,document.readyState,!!navigator.serviceWorker?.controller,window.appStorage?.getItem('coc_notepad_instances')?.length]));
     assert.equal(await page.locator('#notepadTextarea_1').inputValue(),'Keep my changes');
+    await checkWindows();
+    await store();
+    await page.locator('[data-local-app="Maps"]').waitFor();
+    assert.equal(await page.locator('#asAppList [data-local-app]').count(),6);
+    await page.locator('#closeAppStore').click();
     await open();
     assert.deepEqual((await saved()).positions,pos);
     for(const [width,height] of [[1920,1080],[768,1024],[390,844],[320,568]]){
@@ -103,6 +126,8 @@ server.listen(0,'127.0.0.1',async()=>{
     assert.equal((await saved()).positions[0].x,300);
     await click('Close');
     await snap('mobile');
+    await page.evaluate(()=>{launchInstalledApp(getInstalledApps().find(a=>a.name.includes('Audiobook')).id)});
+    await page.frameLocator('iframe[src*="audiobook-player-vellum"]').locator('.player-shell').waitFor();
     assert.equal(await page.evaluate(()=>window.testStorage.getItem('tracker-test')),'safe');
     assert.deepEqual(errors,[]);
     console.log('PASS',name);

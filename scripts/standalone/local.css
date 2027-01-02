@@ -1,6 +1,6 @@
 .twilight-default #desktopBackground:not([style*="background-image: url"]) {background:url(./twilight.png) center / cover !important;}
 #toggleChat,#toggleWebBrowserPanel,#toggleRemoteDesktopViewer,#toggleRemoteDesktopSettings,#openUserAccountsBtn,#switchTsimUserBtn,#startMenuUserStrip,#osUserChip,#loginStatusIcon,#toggleAppManager,#toggleServerFiles {display:none!important}
-#toggleAppStorePanel,#toggleRawCommand,#toggleRecoveryCenter,#openBackupSettings,#toggleEmoticons,#exitBtn,#acctOpenLoginBtn,[data-action-id="toggleAppStorePanel"],[data-action-id="toggleWebBrowserPanel"]{display:none!important}
+#asSettingsBtn,#asShowVttAppsLabel,#toggleRawCommand,#toggleRecoveryCenter,#openBackupSettings,#toggleEmoticons,#exitBtn,#acctOpenLoginBtn,[data-action-id="toggleWebBrowserPanel"]{display:none!important}
 #localTools {position:fixed;z-index:50;right:10px;bottom:55px;display:flex;gap:4px;flex-wrap:wrap;max-width:95vw}
 #localTools:has(dialog[open]){z-index:2147483644}
 #localTools dialog{background:#202b31;color:white;padding:18px;border-radius:6px;max-width:85vw}
@@ -10,6 +10,7 @@
 canvas[data-original-id="paintCanvas"]{touch-action:none}
 #mediaPlayerOpenServer,#pdfReaderOpenServer{display:none!important}
 @media(max-width:800px){
+  #appStorePanel{left:0!important;top:40px!important;width:100vw!important;min-width:0!important;max-height:calc(100dvh - 88px)!important}
   #localTools{bottom:auto;top:6px;left:5px;right:auto;z-index:2147483000}
   #localTools>button{font-size:12px;padding:7px}
   #connectionWarningIcon,.login-status-icon{display:none!important}

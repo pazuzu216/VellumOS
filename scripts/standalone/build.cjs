@@ -19,7 +19,26 @@ copy(legacy+'shared/operation-layer.js','shared/operation-layer.js');
 copy(legacy+'apps/ttrpg-map','apps/ttrpg-map');
 copy(legacy+'apps/vellum-app-lifecycle.js','apps/vellum-app-lifecycle.js');
 copy(desktop+'theme-presets/coc-default-look.json.br','themes/vellumos-general/theme.json.br');
-write('test-apps/app-store-catalog.json',JSON.stringify({version:1,name:'Local',apps:[]}));
+const audio='apps/audiobook-player-vellum/';
+copy(legacy+audio,audio);
+const audiobook=JSON.parse(fs.readFileSync(legacy+audio+'manifest.json'));
+// The static worker already caches these files; no server-backed VFS installer.
+delete audiobook.package;
+audiobook.url='./index.html';
+audiobook.icon='./icon.png';
+copy(legacy+'apps/ttrpg-map/menu-icon.svg','icons/menu/map.svg');
+write(audio+'manifest.json',JSON.stringify(audiobook));
+const apps=[
+  ['Maps','map','Explore Northwatch with six movable tokens.'],
+  ['Paint','paint','Sketch and edit images.'],
+  ['Notepad','notepad','Write plain text notes.'],
+  ['Calculator','calculator','Calculate and plot functions.'],
+  ['PDF Reader','shortcut-pdf','Read local PDF files.'],
+  ['Media Player','shortcut-video','Play your audio and video files.']
+].map(([name,iconName,description])=>({name,iconName,description,builtin:true}));
+apps.push({name:audiobook.name,version:audiobook.version,icon:audio+'icon.png',
+  manifestUrl:audio+'manifest.json',description:'Listen to local audiobooks and resume playback.'});
+write('apps/catalog.json',JSON.stringify({version:1,name:'Local',apps}));
 for(const f of ['LICENSE','THIRD_PARTY_NOTICES.md','docs/twilight.png'])copy(f,path.basename(f));
 for(const f of ['local.js','northwatch.js','local.css','backup.js'])copy(__dirname+'/'+f,f);
 const html=fs.readFileSync(desktop+'index.html','utf8')
@@ -57,6 +76,18 @@ const pdf=__dirname+'/node_modules/pdfjs-dist/';
 for(const file of ['pdf.min.mjs','pdf.worker.min.mjs'])copy(pdf+'build/'+file,'pdf/'+file);
 copy(pdf+'LICENSE','pdf/LICENSE');
 const reader='js/features/vellum-pdf-reader.js';
+const wm='js/ui/window-manager.js';
+edit(audio+'index.html','/sheet/4/coc/225/js/','../../js/');
+// Event listeners are not cloned with the panel template. Track bound nodes by identity.
+edit(wm,"if (panel.dataset.vellumPanelControlsSetup === 'true') return;","if (panel._localControlsBound) return;");
+edit(wm,"panel.dataset.vellumPanelControlsSetup = 'true';","panel._localControlsBound = true;");
+edit(wm,"var DEFAULT_APP_STORE_CATALOG_URL = '/apps/catalog.json';","var DEFAULT_APP_STORE_CATALOG_URL = './apps/catalog.json';");
+edit(wm,"addUrl(normalizeAppStoreCatalogUrl(url));","// Browser edition uses only the bundled catalog.");
+edit(wm,"addUrl('test-apps/app-store-catalog.json');","");
+edit(wm,'var actionHtml;\n        if (hasUpdate) {',`var actionHtml;
+        if (app.builtin) {
+            actionHtml = '<button class="am-btn am-btn-install" data-local-app="'+escapeAppText(app.name)+'">Open</button>';
+        } else if (hasUpdate) {`);
 // Lazy first launch can save the example before delayed session restoration runs.
 for(const [app,panel] of [['Paint','paint'],['Notepad','notepad']]){
   edit('js/features/vellum-'+panel+'.js','const panelId = `'+panel+'Panel_${instanceNum}`;',
